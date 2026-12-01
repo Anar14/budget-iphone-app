@@ -207,7 +207,7 @@
 "capture.step2" = "+ (Yeni avtomatlaşdırma) düyməsinə toxun və Transaction (Tranzaksiya) seç.";
 "capture.step3" = "Kartlarını seç və Run Immediately (Dərhal işə sal) seçimini qur.";
 "capture.step4" = "Next (Növbəti), sonra New Blank Automation (Boş avtomatlaşdırma) seç.";
-"capture.step5" = "Budget tətbiqindən \"Log Apple Pay payment\" əməliyyatını əlavə et.";
+"capture.step5" = "Qəpik-quruş tətbiqindən \"Log Apple Pay payment\" əməliyyatını əlavə et.";
 "capture.step6" = "Amount üçün Shortcut Input › Amount, Merchant üçün Shortcut Input › Merchant, Card üçün Shortcut Input › Card or Pass seç.";
 "capture.step7" = "Done (Hazır) düyməsinə toxun. Bir dəfə Apple Pay ilə ödə və Əsas ekrana bax.";
 "capture.openShortcuts" = "Shortcuts-u aç";
@@ -265,11 +265,11 @@
 "export.col.note" = "Qeyd";
 "export.col.tags" = "Etiketlər";
 "export.col.source" = "Mənbə";
-"lock.title" = "Budget kilidlidir";
+"lock.title" = "Qəpik-quruş kilidlidir";
 "lock.unlock" = "Kilidi aç";
 "lock.reason" = "Büdcəni aç";
 "notif.subTitle" = "%@ sabah ödənilməlidir";
-"notif.subBody" = "%1$@, %2$@. Ödəyəndə Budget-i aç və \"Ödənildi\"yə toxun.";
+"notif.subBody" = "%1$@, %2$@. Ödəyəndə Qəpik-quruşu aç və \"Ödənildi\"yə toxun.";
 "notif.limitTitle" = "%@ limitinin 80%%-i";
 "notif.limitBody" = "Bu ay %2$@-dən %1$@ xərclənib.";
 "toast.saved" = "Yadda saxlandı";
@@ -289,5 +289,5 @@
 "onb.otherCard" = "Başqa kartın adı";
 "onb.later" = "Sonra";
 "onb.captureTitle" = "Apple Pay özü yazılsın";
-"onb.captureText" = "Shortcuts avtomatlaşdırması hər Apple Pay ödənişini Budget-ə göndərir. Təxminən iki dəqiqə çəkir.";
+"onb.captureText" = "Shortcuts avtomatlaşdırması hər Apple Pay ödənişini Qəpik-quruşa göndərir. Təxminən iki dəqiqə çəkir.";
 "onb.doLater" = "Sonra edərəm";

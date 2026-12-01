@@ -5,7 +5,7 @@ import Foundation
 /// In the automation, pass Shortcut Input › Amount, Merchant and Card (or Pass).
 struct LogPaymentIntent: AppIntent {
     static var title: LocalizedStringResource = "Log Apple Pay payment"
-    static var description = IntentDescription("Records a payment in Budget. Use it in a Transaction automation in the Shortcuts app.")
+    static var description = IntentDescription("Records a payment in Qəpik-quruş. Use it in a Transaction automation in the Shortcuts app.")
     static var openAppWhenRun: Bool = false
 
     @Parameter(title: "Amount", description: "The payment amount, for example 12.50 AZN.")

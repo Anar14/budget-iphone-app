@@ -229,7 +229,7 @@ S = {
 "capture.step2": ("Tap + (New Automation) and choose Transaction.", "+ (Yeni avtomatlaşdırma) düyməsinə toxun və Transaction (Tranzaksiya) seç.", "Нажмите + (Новая автоматизация) и выберите «Транзакция»."),
 "capture.step3": ("Choose your cards, and set it to Run Immediately.", "Kartlarını seç və Run Immediately (Dərhal işə sal) seçimini qur.", "Выберите карты и включите «Запускать сразу»."),
 "capture.step4": ("Tap Next, then New Blank Automation.", "Next (Növbəti), sonra New Blank Automation (Boş avtomatlaşdırma) seç.", "Нажмите «Далее», затем «Новая пустая автоматизация»."),
-"capture.step5": ("Add the action \"Log Apple Pay payment\" from Budget.", "Budget tətbiqindən \"Log Apple Pay payment\" əməliyyatını əlavə et.", "Добавьте действие «Log Apple Pay payment» из Budget."),
+"capture.step5": ("Add the action \"Log Apple Pay payment\" from Qəpik-quruş.", "Qəpik-quruş tətbiqindən \"Log Apple Pay payment\" əməliyyatını əlavə et.", "Добавьте действие «Log Apple Pay payment» из Qəpik-quruş."),
 "capture.step6": ("Set Amount to Shortcut Input › Amount, Merchant to Shortcut Input › Merchant, and Card to Shortcut Input › Card or Pass.", "Amount üçün Shortcut Input › Amount, Merchant üçün Shortcut Input › Merchant, Card üçün Shortcut Input › Card or Pass seç.", "Для Amount выберите «Входные данные › Сумма», для Merchant — «Продавец», для Card — «Карта или пропуск»."),
 "capture.step7": ("Tap Done. Pay once with Apple Pay and check Home.", "Done (Hazır) düyməsinə toxun. Bir dəfə Apple Pay ilə ödə və Əsas ekrana bax.", "Нажмите «Готово». Оплатите один раз через Apple Pay и проверьте главную."),
 "capture.openShortcuts": ("Open Shortcuts", "Shortcuts-u aç", "Открыть «Команды»"),
@@ -290,12 +290,12 @@ S = {
 "export.col.tags": ("Tags", "Etiketlər", "Метки"),
 "export.col.source": ("Source", "Mənbə", "Источник"),
 
-"lock.title": ("Budget is locked", "Budget kilidlidir", "Budget заблокирован"),
+"lock.title": ("Qəpik-quruş is locked", "Qəpik-quruş kilidlidir", "Qəpik-quruş заблокирован"),
 "lock.unlock": ("Unlock", "Kilidi aç", "Разблокировать"),
 "lock.reason": ("Unlock your budget", "Büdcəni aç", "Откройте свой бюджет"),
 
 "notif.subTitle": ("%@ is due tomorrow", "%@ sabah ödənilməlidir", "%@: оплата завтра"),
-"notif.subBody": ("%1$@ from %2$@. Open Budget and tap Mark as paid when you pay.", "%1$@, %2$@. Ödəyəndə Budget-i aç və \"Ödənildi\"yə toxun.", "%1$@ с %2$@. После оплаты откройте Budget и нажмите «Отметить оплату»."),
+"notif.subBody": ("%1$@ from %2$@. Open Qəpik-quruş and tap Mark as paid when you pay.", "%1$@, %2$@. Ödəyəndə Qəpik-quruşu aç və \"Ödənildi\"yə toxun.", "%1$@ с %2$@. После оплаты откройте Qəpik-quruş и нажмите «Отметить оплату»."),
 "notif.limitTitle": ("80% of your %@ limit", "%@ limitinin 80%-i", "80% лимита «%@»"),
 "notif.limitBody": ("Spent %1$@ of %2$@ this month.", "Bu ay %2$@-dən %1$@ xərclənib.", "В этом месяце потрачено %1$@ из %2$@."),
 "toast.saved": ("Saved", "Yadda saxlandı", "Сохранено"),
@@ -316,7 +316,7 @@ S = {
 "onb.otherCard": ("Another card's name", "Başqa kartın adı", "Название другой карты"),
 "onb.later": ("Do it later", "Sonra", "Позже"),
 "onb.captureTitle": ("Record Apple Pay by itself", "Apple Pay özü yazılsın", "Автоматический учёт Apple Pay"),
-"onb.captureText": ("A Shortcuts automation sends every Apple Pay payment to Budget. It takes about two minutes.", "Shortcuts avtomatlaşdırması hər Apple Pay ödənişini Budget-ə göndərir. Təxminən iki dəqiqə çəkir.", "Автоматизация в «Командах» отправляет каждый платёж Apple Pay в Budget. Это займёт около двух минут."),
+"onb.captureText": ("A Shortcuts automation sends every Apple Pay payment to Qəpik-quruş. It takes about two minutes.", "Shortcuts avtomatlaşdırması hər Apple Pay ödənişini Qəpik-quruşa göndərir. Təxminən iki dəqiqə çəkir.", "Автоматизация в «Командах» отправляет каждый платёж Apple Pay в Qəpik-quruş. Это займёт около двух минут."),
 "onb.doLater": ("Do it later", "Sonra edərəm", "Сделаю позже"),
 }
 

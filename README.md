@@ -1,4 +1,4 @@
-# Budget (iPhone)
+# Qəpik-quruş (iPhone budget app)
 
 A personal budget app for iPhone, in AZN, that records Apple Pay payments by itself.
 Built from the product plan and the clickable design mock-up in the "Budget planner app" project.

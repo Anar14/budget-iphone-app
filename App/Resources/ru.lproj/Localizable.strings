@@ -207,7 +207,7 @@
 "capture.step2" = "Нажмите + (Новая автоматизация) и выберите «Транзакция».";
 "capture.step3" = "Выберите карты и включите «Запускать сразу».";
 "capture.step4" = "Нажмите «Далее», затем «Новая пустая автоматизация».";
-"capture.step5" = "Добавьте действие «Log Apple Pay payment» из Budget.";
+"capture.step5" = "Добавьте действие «Log Apple Pay payment» из Qəpik-quruş.";
 "capture.step6" = "Для Amount выберите «Входные данные › Сумма», для Merchant — «Продавец», для Card — «Карта или пропуск».";
 "capture.step7" = "Нажмите «Готово». Оплатите один раз через Apple Pay и проверьте главную.";
 "capture.openShortcuts" = "Открыть «Команды»";
@@ -265,11 +265,11 @@
 "export.col.note" = "Заметка";
 "export.col.tags" = "Метки";
 "export.col.source" = "Источник";
-"lock.title" = "Budget заблокирован";
+"lock.title" = "Qəpik-quruş заблокирован";
 "lock.unlock" = "Разблокировать";
 "lock.reason" = "Откройте свой бюджет";
 "notif.subTitle" = "%@: оплата завтра";
-"notif.subBody" = "%1$@ с %2$@. После оплаты откройте Budget и нажмите «Отметить оплату».";
+"notif.subBody" = "%1$@ с %2$@. После оплаты откройте Qəpik-quruş и нажмите «Отметить оплату».";
 "notif.limitTitle" = "80%% лимита «%@»";
 "notif.limitBody" = "В этом месяце потрачено %1$@ из %2$@.";
 "toast.saved" = "Сохранено";
@@ -289,5 +289,5 @@
 "onb.otherCard" = "Название другой карты";
 "onb.later" = "Позже";
 "onb.captureTitle" = "Автоматический учёт Apple Pay";
-"onb.captureText" = "Автоматизация в «Командах» отправляет каждый платёж Apple Pay в Budget. Это займёт около двух минут.";
+"onb.captureText" = "Автоматизация в «Командах» отправляет каждый платёж Apple Pay в Qəpik-quruş. Это займёт около двух минут.";
 "onb.doLater" = "Сделаю позже";

@@ -39,7 +39,7 @@ targets:
       properties:
         CFBundleLocalizations: [en, az, ru]
         CFBundleDevelopmentRegion: en
-        CFBundleDisplayName: Budget
+        CFBundleDisplayName: "Qəpik-quruş"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}

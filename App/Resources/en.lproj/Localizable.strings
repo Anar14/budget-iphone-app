@@ -207,7 +207,7 @@
 "capture.step2" = "Tap + (New Automation) and choose Transaction.";
 "capture.step3" = "Choose your cards, and set it to Run Immediately.";
 "capture.step4" = "Tap Next, then New Blank Automation.";
-"capture.step5" = "Add the action \"Log Apple Pay payment\" from Budget.";
+"capture.step5" = "Add the action \"Log Apple Pay payment\" from Qəpik-quruş.";
 "capture.step6" = "Set Amount to Shortcut Input › Amount, Merchant to Shortcut Input › Merchant, and Card to Shortcut Input › Card or Pass.";
 "capture.step7" = "Tap Done. Pay once with Apple Pay and check Home.";
 "capture.openShortcuts" = "Open Shortcuts";
@@ -265,11 +265,11 @@
 "export.col.note" = "Note";
 "export.col.tags" = "Tags";
 "export.col.source" = "Source";
-"lock.title" = "Budget is locked";
+"lock.title" = "Qəpik-quruş is locked";
 "lock.unlock" = "Unlock";
 "lock.reason" = "Unlock your budget";
 "notif.subTitle" = "%@ is due tomorrow";
-"notif.subBody" = "%1$@ from %2$@. Open Budget and tap Mark as paid when you pay.";
+"notif.subBody" = "%1$@ from %2$@. Open Qəpik-quruş and tap Mark as paid when you pay.";
 "notif.limitTitle" = "80%% of your %@ limit";
 "notif.limitBody" = "Spent %1$@ of %2$@ this month.";
 "toast.saved" = "Saved";
@@ -289,5 +289,5 @@
 "onb.otherCard" = "Another card's name";
 "onb.later" = "Do it later";
 "onb.captureTitle" = "Record Apple Pay by itself";
-"onb.captureText" = "A Shortcuts automation sends every Apple Pay payment to Budget. It takes about two minutes.";
+"onb.captureText" = "A Shortcuts automation sends every Apple Pay payment to Qəpik-quruş. It takes about two minutes.";
 "onb.doLater" = "Do it later";

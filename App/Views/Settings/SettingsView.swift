@@ -67,7 +67,7 @@ struct SettingsView: View {
 
             Section {
                 Text(L.t("settings.textSizeHint")).font(.footnote).foregroundStyle(.secondary)
-                Text("Budget \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                Text("Qəpik-quruş \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

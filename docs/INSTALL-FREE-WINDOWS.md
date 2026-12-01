@@ -1,4 +1,4 @@
-# Putting Budget on your iPhone for free (Windows PC + AltStore)
+# Putting Qəpik-quruş on your iPhone for free (Windows PC + AltStore)
 
 This uses your normal, free Apple ID. There's no Developer Program fee.
 The catch: Apple lets a free install run for **7 days**, so it has to be refreshed every week.
@@ -23,17 +23,17 @@ AltStore does that by itself over Wi‑Fi while your PC is on. Your data stays w
 4. Go to **Settings → Privacy & Security → Developer Mode**, turn it on, and let the iPhone restart.
    After the restart, tap **Turn On** when asked.
 
-## Get the Budget app file
+## Get the app file
 
 1. On the iPhone, open Safari and sign in to GitHub.
 2. Open <https://github.com/Anar14/budget-iphone-app/releases/tag/latest>.
-3. Tap **Budget.ipa** and download it. It goes to the Files app, in Downloads.
+3. Tap **Qepik-qurus.ipa** and download it. It goes to the Files app, in Downloads.
 
-## Install Budget
+## Install Qəpik-quruş
 
 1. Make sure the PC is on, AltServer is running, and the iPhone is on the same Wi‑Fi (or plugged in).
 2. Open **AltStore** on the iPhone → **My Apps** → **+** at the top.
-3. Choose **Budget.ipa** from Downloads. After a minute, Budget appears on your Home Screen.
+3. Choose **Qepik-qurus.ipa** from Downloads. After a minute, Qəpik-quruş appears on your Home Screen.
 
 ## Every week
 
@@ -46,13 +46,13 @@ AltStore does that by itself over Wi‑Fi while your PC is on. Your data stays w
 1. Ask for the change. When it's ready, open
    <https://github.com/Anar14/budget-iphone-app/actions/workflows/ipa.yml> and tap **Run workflow**
    (or ask and it will be done for you).
-2. About 10 minutes later, download **Budget.ipa** again from the Releases link above.
+2. About 10 minutes later, download **Qepik-qurus.ipa** again from the Releases link above.
 3. In AltStore → My Apps → **+**, choose the new file. It installs over the old one and keeps your data.
 
 ## Good to know
 
 - A free Apple ID can have **3** sideloaded apps at once, and AltStore counts as one of them.
-- Apple Pay capture, reminders and Face ID all work. Set up the capture in Budget → Settings → Automatic capture.
+- Apple Pay capture, reminders and Face ID all work. Set up the capture in Qəpik-quruş → Settings → Automatic capture.
 - **Sideloadly** (<https://sideloadly.io>) also works with the same iTunes and iCloud setup.
   It doesn't refresh by itself, so you'd reinstall from the PC every 7 days.
 - Later, if you join the Apple Developer Program, you can switch to TestFlight (see `INSTALL-ON-IPHONE.md`),
