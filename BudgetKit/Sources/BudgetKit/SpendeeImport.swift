@@ -80,13 +80,26 @@ public enum SpendeeImporter {
         let names = header.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
         func col(_ n: String) -> Int? { names.firstIndex(of: n) }
 
-        let required = ["date", "type", "amount"]
-        let missing = required.filter { col($0) == nil }
+        // Spendee has used different layouts. Newer exports have "Amount (AZN)" and "Account/Label"
+        // and no Wallet or Currency column.
+        let iAmount = names.firstIndex(where: { $0 == "amount" || $0.hasPrefix("amount ") || $0.hasPrefix("amount(") })
+        var missing: [String] = []
+        if col("date") == nil { missing.append("Date") }
+        if iAmount == nil { missing.append("Amount") }
         if !missing.isEmpty { throw ImportError.missingColumns(missing) }
 
-        let iDate = col("date")!, iType = col("type")!, iAmount = col("amount")!
-        let iWallet = col("wallet"), iCategory = col("category"), iCurrency = col("currency")
-        let iNote = col("note"), iLabels = col("labels")
+        let iDate = col("date")!, iAmountCol = iAmount!
+        let iType = col("type")
+        let iWallet = col("wallet") ?? col("account/label") ?? col("account") ?? col("account / label")
+        let iCategory = col("category"), iCurrency = col("currency")
+        let iNote = col("note") ?? col("notes"), iLabels = col("labels") ?? col("label")
+        // "Amount (AZN)" carries the currency in the header.
+        var headerCurrency = Currency.main
+        let amountName = names[iAmountCol]
+        if let open = amountName.firstIndex(of: "("), let close = amountName.lastIndex(of: ")"), open < close {
+            let inside = String(amountName[amountName.index(after: open)..<close])
+            headerCurrency = Currency.code(forSymbolOrCode: inside) ?? headerCurrency
+        }
 
         var rows: [Row] = []
         var problems: [Problem] = []
@@ -96,13 +109,16 @@ public enum SpendeeImporter {
                 guard let i, i < fields.count else { return "" }
                 return fields[i].trimmingCharacters(in: .whitespacesAndNewlines)
             }
-            guard let date = parseDate(get(iDate), timeZone: timeZone) else {
+            let dateText = get(iDate)
+            guard var date = parseDate(dateText, timeZone: timeZone) else {
                 problems.append(Problem(line: line, message: "date"))
                 continue
             }
+            // A date without a time is placed at midday, so time zones never move it to another day.
+            if dateText.count <= 10 { date = date.addingTimeInterval(12 * 3600) }
             let currencyRaw = get(iCurrency)
-            let currency = currencyRaw.isEmpty ? Currency.main : (Currency.code(forSymbolOrCode: currencyRaw) ?? currencyRaw.uppercased())
-            guard let amount = AmountParser.parse(get(iAmount), defaultCurrency: currency), amount.minor > 0 else {
+            let currency = currencyRaw.isEmpty ? headerCurrency : (Currency.code(forSymbolOrCode: currencyRaw) ?? currencyRaw.uppercased())
+            guard let amount = AmountParser.parse(get(iAmountCol), defaultCurrency: currency), amount.minor > 0 else {
                 problems.append(Problem(line: line, message: "amount"))
                 continue
             }
@@ -178,13 +194,14 @@ public enum SpendeeCategoryMatcher {
         case .expense:
             if has(["grocer", "supermarket", "ərzaq", "продукт", "market"]) { return "groceries" }
             if has(["food", "drink", "restaurant", "cafe", "café", "coffee", "restoran", "ресторан", "кафе", "dining"]) { return "restaurant" }
-            if has(["car", "fuel", "gas", "petrol", "parking", "avtomobil", "авто", "бензин"]) { return "car" }
+            if has(["health", "pharm", "doctor", "medic", "sağlam", "аптек", "здоров"]) { return "health" }
+            if n == "car" || n.hasPrefix("car ") || has(["fuel", "petrol", "parking", "avtomobil", "машин", "бензин"]) { return "car" }
             if has(["transport", "taxi", "bus", "metro", "nəqliyyat", "транспорт", "такси"]) { return "publicTransport" }
             if has(["fee", "bank", "commission", "komissiya", "комисс"]) { return "bankFees" }
             if has(["bill", "utilit", "phone", "internet", "kommunal", "коммун", "связь"]) { return "bills" }
             if has(["subscription", "abunə", "подпис"]) { return "subscriptions" }
             if has(["shop", "cloth", "alış", "покуп", "одежд"]) { return "shopping" }
-            if has(["home", "house", "rent", "ev", "дом", "аренд"]) { return "home" }
+            if n == "ev" || has(["home", "house", "rent", "дом", "аренд"]) { return "home" }
             if has(["health", "pharm", "doctor", "beauty", "sağlam", "аптек", "здоров", "красот"]) { return "health" }
             if has(["entertain", "fun", "game", "cinema", "əyləncə", "развлеч", "кино"]) { return "entertainment" }
             if has(["travel", "trip", "hotel", "flight", "səyahət", "путеш", "отел"]) { return "travel" }

@@ -233,6 +233,8 @@
 "import.totalIncome" = "Доходы: %@";
 "import.skipped" = "Будет пропущено строк: %@ (переводы или нечитаемые строки).";
 "import.into" = "Куда записать историю Spendee";
+"import.intoOther" = "Записи без счёта — в кошелёк";
+"import.accounts" = "Счета и карты из Spendee";
 "import.match" = "Сопоставьте категории Spendee";
 "import.go" = "Импортировать записи: %@";
 "import.done" = "Импортировано записей: %@";

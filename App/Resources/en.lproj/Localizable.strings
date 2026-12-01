@@ -233,6 +233,8 @@
 "import.totalIncome" = "Income: %@";
 "import.skipped" = "%@ rows will be skipped (transfers or unreadable lines).";
 "import.into" = "Put Spendee history into";
+"import.intoOther" = "Entries without an account go into";
+"import.accounts" = "Spendee accounts and cards";
 "import.match" = "Match Spendee categories";
 "import.go" = "Import %@ entries";
 "import.done" = "Imported %@ entries";

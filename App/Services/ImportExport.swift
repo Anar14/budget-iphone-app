@@ -59,8 +59,8 @@ enum ImportService {
     /// Saves the Spendee rows into one wallet, with the category choices made in the preview.
     /// Returns how many entries were added.
     @discardableResult
-    static func importSpendee(_ result: SpendeeImporter.Result, into wallet: Wallet, mapping: [String: Category],
-                              rates: ExchangeRates, _ context: ModelContext) -> Int {
+    static func importSpendee(_ result: SpendeeImporter.Result, into wallet: Wallet, walletMapping: [String: Wallet] = [:],
+                              mapping: [String: Category], rates: ExchangeRates, _ context: ModelContext) -> Int {
         var count = 0
         // Notes that appear at least twice with the same category teach auto-categorisation.
         var noteCategories: [String: [UUID: Int]] = [:]
@@ -74,7 +74,8 @@ enum ImportService {
                 azn = rates.toAZN(minor: row.amountMinor, currency: row.currency) ?? row.amountMinor
                 original = row.amountMinor
             }
-            let e = Entry(date: row.date, kind: kind, amountMinor: azn, wallet: wallet, category: category, source: .spendee)
+            let target = walletMapping[row.wallet] ?? wallet
+            let e = Entry(date: row.date, kind: kind, amountMinor: azn, wallet: target, category: category, source: .spendee)
             e.note = row.note
             e.tagsText = row.labels.joined(separator: ", ")
             if let original {

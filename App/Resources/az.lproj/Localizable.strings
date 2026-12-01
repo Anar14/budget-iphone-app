@@ -233,6 +233,8 @@
 "import.totalIncome" = "Gəlirlər: %@";
 "import.skipped" = "%@ sətir buraxılacaq (köçürmələr və ya oxunmayan sətirlər).";
 "import.into" = "Spendee tarixçəsini bu hesaba yaz";
+"import.intoOther" = "Hesabı olmayan əməliyyatlar bu hesaba yazılsın";
+"import.accounts" = "Spendee hesabları və kartları";
 "import.match" = "Spendee kateqoriyalarını uyğunlaşdır";
 "import.go" = "%@ əməliyyatı idxal et";
 "import.done" = "%@ əməliyyat idxal olundu";

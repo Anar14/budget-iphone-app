@@ -256,6 +256,8 @@ S = {
 "import.totalIncome": ("Income: %@", "Gəlirlər: %@", "Доходы: %@"),
 "import.skipped": ("%@ rows will be skipped (transfers or unreadable lines).", "%@ sətir buraxılacaq (köçürmələr və ya oxunmayan sətirlər).", "Будет пропущено строк: %@ (переводы или нечитаемые строки)."),
 "import.into": ("Put Spendee history into", "Spendee tarixçəsini bu hesaba yaz", "Куда записать историю Spendee"),
+"import.intoOther": ("Entries without an account go into", "Hesabı olmayan əməliyyatlar bu hesaba yazılsın", "Записи без счёта — в кошелёк"),
+"import.accounts": ("Spendee accounts and cards", "Spendee hesabları və kartları", "Счета и карты из Spendee"),
 "import.match": ("Match Spendee categories", "Spendee kateqoriyalarını uyğunlaşdır", "Сопоставьте категории Spendee"),
 "import.go": ("Import %@ entries", "%@ əməliyyatı idxal et", "Импортировать записи: %@"),
 "import.done": ("Imported %@ entries", "%@ əməliyyat idxal olundu", "Импортировано записей: %@"),

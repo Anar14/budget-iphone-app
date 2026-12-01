@@ -141,6 +141,32 @@ final class SpendeeTests: XCTestCase {
         XCTAssertEqual(r.categories.count, 4)
     }
 
+    /// The newer Spendee layout: date only, "Amount (AZN)", "Account/Label", no Wallet or Currency.
+    func testNewerLayout() throws {
+        let text = "\u{FEFF}Date,Category,Note,Account/Label,Type,Amount (AZN)\r\n"
+            + "2026-10-30,Food & Drink,Bulku,,Expense,-1.74\r\n"
+            + "2026-11-01,Car,Maşın yumaq,,Expense,-1.00\r\n"
+            + "2026-11-02,Grocery,Atistirmaliq al market,Visa Classic debit,Expense,-1.20\r\n"
+            + "2026-11-03,Healthcare,Аптека,Birbank Cashback,Expense,-12.40\r\n"
+            + "2026-11-05,Other,Maaş,,Income,850.00\r\n"
+        let tz = TimeZone(identifier: "Asia/Baku")!
+        let r = try SpendeeImporter.parse(text: text, timeZone: tz)
+        XCTAssertEqual(r.problems.count, 0)
+        XCTAssertEqual(r.rows.count, 5)
+        XCTAssertEqual(r.rows[0].amountMinor, 174)
+        XCTAssertEqual(r.rows[0].currency, "AZN")
+        XCTAssertEqual(r.rows[0].wallet, "")
+        XCTAssertEqual(r.rows[2].wallet, "Visa Classic debit")
+        XCTAssertEqual(r.rows[3].note, "Аптека")
+        XCTAssertEqual(r.rows[4].kind, .income)
+        XCTAssertEqual(r.wallets, ["", "Birbank Cashback", "Visa Classic debit"])
+        // Date-only rows stay on the same calendar day.
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz
+        XCTAssertEqual(cal.component(.day, from: r.rows[0].date), 30)
+        XCTAssertEqual(cal.component(.hour, from: r.rows[0].date), 12)
+    }
+
     func testMissingColumns() {
         XCTAssertThrowsError(try SpendeeImporter.parse(text: "Foo,Bar\n1,2"))
     }
@@ -152,6 +178,12 @@ final class SpendeeTests: XCTestCase {
         XCTAssertEqual(SpendeeCategoryMatcher.suggest("Car", kind: .expense), "car")
         XCTAssertEqual(SpendeeCategoryMatcher.suggest("Salary", kind: .income), "salary")
         XCTAssertEqual(SpendeeCategoryMatcher.suggest("Something odd", kind: .expense), "other")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Grocery", kind: .expense), "groceries")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Healthcare", kind: .expense), "health")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Public transport", kind: .expense), "publicTransport")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Subscriptions", kind: .expense), "subscriptions")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Gifts", kind: .expense), "gifts")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Family & Personal", kind: .expense), "other")
     }
 }
 

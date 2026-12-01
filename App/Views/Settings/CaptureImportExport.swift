@@ -115,6 +115,8 @@ struct ImportSpendeeView: View {
     @State private var errorText: String?
     @State private var walletID: UUID?
     @State private var mapping: [String: UUID] = [:]
+    /// Spendee account or card name → wallet, for rows that name one.
+    @State private var walletMapping: [String: UUID] = [:]
     @State private var importedCount: Int?
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived } }
@@ -167,7 +169,33 @@ struct ImportSpendeeView: View {
         .padding(.vertical, 12)
         .card()
 
-        LabeledField(label: L.t("import.into")) { WalletChips(wallets: wallets, selection: $walletID) }
+        LabeledField(label: r.wallets.contains(where: { !$0.isEmpty }) ? L.t("import.intoOther") : L.t("import.into")) {
+            WalletChips(wallets: wallets, selection: $walletID)
+        }
+
+        let named = r.wallets.filter { !$0.isEmpty }
+        if !named.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(text: L.t("import.accounts"))
+                ForEach(named, id: \.self) { account in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(account).font(.body.weight(.semibold))
+                            Text(L.t("import.rows", "\(r.rows.filter { $0.wallet == account }.count)"))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Picker(account, selection: Binding(get: { walletMapping[account] ?? walletID }, set: { walletMapping[account] = $0 })) {
+                            ForEach(wallets) { w in Text(w.displayName).tag(Optional(w.id)) }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    .frame(minHeight: 56)
+                    Divider()
+                }
+            }
+            .card()
+        }
 
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(text: L.t("import.match"))
@@ -212,6 +240,11 @@ struct ImportSpendeeView: View {
                 let r = try SpendeeImporter.parse(data: data)
                 result = r
                 walletID = walletID ?? wallets.first?.id
+                var wm: [String: UUID] = [:]
+                for account in r.wallets where !account.isEmpty {
+                    if let w = EntryService.wallet(forCard: account, context) { wm[account] = w.id }
+                }
+                walletMapping = wm
                 var m: [String: UUID] = [:]
                 for item in r.categories {
                     let key = item.kind.rawValue + "|" + item.name
@@ -237,7 +270,9 @@ struct ImportSpendeeView: View {
         var map: [String: Category] = [:]
         for (k, id) in mapping { if let c = cats.first(where: { $0.id == id }) { map[k] = c } }
         let before = Set(((try? context.fetch(FetchDescriptor<Entry>())) ?? []).map(\.id))
-        let n = ImportService.importSpendee(r, into: wallet, mapping: map, rates: settings.rates, context)
+        var wmap: [String: Wallet] = [:]
+        for (account, id) in walletMapping { if let w = wallets.first(where: { $0.id == id }) { wmap[account] = w } }
+        let n = ImportService.importSpendee(r, into: wallet, walletMapping: wmap, mapping: map, rates: settings.rates, context)
         importedCount = n
         result = nil
         let ctx = context
