@@ -90,20 +90,24 @@ struct QuickAddView: View {
                               selection: $kind, label: L.t("add.type"))
 
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Spacer(minLength: 0)
                         TextField("0", text: $amountText)
                             .keyboardType(.decimalPad)
                             .focused($amountFocused)
                             .font(.system(size: 44, weight: .bold, design: .rounded))
                             .monospacedDigit()
-                            .multilineTextAlignment(.trailing)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.center)
+                            .fixedSize()
                             .accessibilityLabel(L.t("add.amount"))
                         Text(isForeign ? currency : "AZN")
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
+                        Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity, minHeight: 72)
+                    .contentShape(Rectangle())
+                    .onTapGesture { amountFocused = true }
 
                     if kind == .transfer { transferFields } else { entryFields }
 

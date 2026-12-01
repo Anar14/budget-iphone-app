@@ -33,7 +33,7 @@ enum DemoData {
         let cal = Calendar.budget()
         let kapital = Wallet(name: "Kapital Bank", kind: .card, startingBalanceMinor: 60_000, sortOrder: 0, cardMatch: "Kapital")
         let abb = Wallet(name: "ABB", kind: .card, startingBalanceMinor: 90_000, sortOrder: 1, cardMatch: "ABB")
-        let cash = Wallet(name: "Cash", kind: .cash, startingBalanceMinor: 4_000, sortOrder: 2)
+        let cash = Wallet(name: "Cash", kind: .cash, startingBalanceMinor: 30_000, sortOrder: 2)
         [kapital, abb, cash].forEach { context.insert($0) }
 
         func cat(_ key: String) -> Category? { EntryService.category(key: key, context) }
