@@ -1,0 +1,63 @@
+name: Build app file (.ipa) for sideloading
+
+# Run by hand: GitHub → Actions → "Build app file (.ipa) for sideloading" → Run workflow.
+# The file appears under Releases as "Budget.ipa". It is unsigned: AltStore or Sideloadly
+# signs it with your free Apple ID when installing. See docs/INSTALL-FREE-WINDOWS.md.
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    name: Build unsigned Budget.ipa
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen and generate the project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build the app (Release, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Budget.xcodeproj \
+            -scheme Budget \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Budget.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            | tee archive.log | grep -E "error:|\*\* ARCHIVE" || true
+          test -d "$RUNNER_TEMP/Budget.xcarchive/Products/Applications/Budget.app"
+
+      - name: Package Budget.ipa
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/Budget.xcarchive/Products/Applications/Budget.app" "$RUNNER_TEMP/ipa/Payload/"
+          # Free Apple IDs cannot sign special capabilities; make sure none are requested.
+          rm -f "$RUNNER_TEMP/ipa/Payload/Budget.app/embedded.mobileprovision"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Budget.ipa" Payload)
+          ls -lh Budget.ipa
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$RUNNER_TEMP/ipa/Payload/Budget.app/Info.plist"
+
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$RUNNER_TEMP/ipa/Payload/Budget.app/Info.plist")
+          NOTES="Budget ${VERSION} (build ${{ github.run_number }}), made $(date -u '+%Y-%m-%d %H:%M UTC') from commit ${GITHUB_SHA::7}. Install with AltStore or Sideloadly; see docs/INSTALL-FREE-WINDOWS.md."
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest Budget.ipa --title "Budget app (latest)" --notes "$NOTES" --target "$GITHUB_SHA"
+
+      - name: Keep the file as a build artifact too
+        uses: actions/upload-artifact@v4
+        with:
+          name: Budget-ipa
+          path: Budget.ipa
