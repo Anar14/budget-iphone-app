@@ -1,0 +1,82 @@
+import SwiftUI
+
+struct EntryRow: View {
+    let entry: Entry
+
+    var sourceLabel: String { L.t("source.\(entry.source.rawValue)") }
+
+    var subtitle: String {
+        if entry.kind == .transfer {
+            return "\(entry.wallet?.displayName ?? "?") → \(entry.toWallet?.displayName ?? "?")"
+        }
+        return [entry.category?.displayName, entry.wallet?.displayName].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    var amountText: String {
+        switch entry.kind {
+        case .expense: return "−" + L.number(entry.amountMinor)
+        case .income: return "+" + L.number(entry.amountMinor)
+        case .transfer: return L.number(entry.amountMinor)
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if entry.kind == .transfer {
+                PlainIcon(systemName: "arrow.left.arrow.right")
+            } else {
+                CategoryIcon(entry.category)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.title)
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(subtitle).lineLimit(1)
+                    Text("·")
+                    Text(sourceLabel)
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 6)
+                        .background(Color.chip, in: RoundedRectangle(cornerRadius: 6))
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(amountText)
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(entry.kind == .income ? Color.positive : Color.primary)
+                if entry.isForeign, let orig = entry.originalAmountMinor, let cur = entry.originalCurrency {
+                    Text(L.money(orig, currency: cur))
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                if entry.needsAZNCheck {
+                    Text(L.t("entry.checkAZN"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.warning)
+                }
+            }
+        }
+        .padding(.vertical, 9)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityHint(L.t("a11y.tapToEdit"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    var accessibilityText: String {
+        var parts = [entry.title, subtitle]
+        parts.append(L.spokenMoney(entry.signedMinor == 0 ? entry.amountMinor : entry.signedMinor, signed: entry.kind != .transfer))
+        if entry.isForeign, let orig = entry.originalAmountMinor, let cur = entry.originalCurrency {
+            parts.append(L.spokenMoney(orig, currency: cur))
+        }
+        parts.append(sourceLabel)
+        return parts.joined(separator: ", ")
+    }
+}

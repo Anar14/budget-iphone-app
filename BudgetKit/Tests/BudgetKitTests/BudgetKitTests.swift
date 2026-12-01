@@ -1,0 +1,300 @@
+import XCTest
+@testable import BudgetKit
+
+final class MoneyTests: XCTestCase {
+    func testFormatting() {
+        XCTAssertEqual(MoneyFormat.number(124050), "1,240.50")
+        XCTAssertEqual(MoneyFormat.amount(-1250, signed: true), "−12.50 AZN")
+        XCTAssertEqual(MoneyFormat.amount(150000, signed: true), "+1,500.00 AZN")
+        XCTAssertEqual(MoneyFormat.number(124050, style: .european), "1\u{202F}240,50")
+        XCTAssertEqual(MoneyFormat.number(61230, fraction: 0), "612")
+        XCTAssertEqual(MoneyFormat.number(61250, fraction: 0), "613")
+        XCTAssertEqual(MoneyFormat.number(5, currency: "AZN"), "0.05")
+        XCTAssertEqual(MoneyFormat.plain(123456789), "1234567.89")
+        XCTAssertEqual(MoneyFormat.number(1000000000), "10,000,000.00")
+    }
+
+    func testRates() {
+        let r = ExchangeRates.defaults
+        XCTAssertEqual(r.toAZN(minor: 2000, currency: "USD"), 3400)
+        XCTAssertEqual(r.toAZN(minor: 1250, currency: "AZN"), 1250)
+        XCTAssertNil(r.toAZN(minor: 100, currency: "XYZ"))
+    }
+}
+
+final class AmountParserTests: XCTestCase {
+    func check(_ s: String, _ minor: Int, _ cur: String?, negative: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+        let r = AmountParser.parse(s)
+        XCTAssertEqual(r?.minor, minor, s, file: file, line: line)
+        XCTAssertEqual(r?.currency, cur, s, file: file, line: line)
+        XCTAssertEqual(r?.isNegative, negative, s, file: file, line: line)
+    }
+
+    func testCommonForms() {
+        check("12.50", 1250, nil)
+        check("12,50", 1250, nil)
+        check("12,5", 1250, nil)
+        check("₼12.50", 1250, "AZN")
+        check("AZN 1 234,56", 123456, "AZN")
+        check("1,234.56 AZN", 123456, "AZN")
+        check("1.234,56 €", 123456, "EUR")
+        check("$9.99", 999, "USD")
+        check("-18.50", 1850, nil, negative: true)
+        check("1,234", 123400, nil)
+        check("0,500", 50, nil)
+        check("20 USD", 2000, "USD")
+        check("US$20.00", 2000, "USD")
+        check("1 500", 150000, nil)
+        check("12 man", 1200, "AZN")
+    }
+
+    func testRejectsNonsense() {
+        XCTAssertNil(AmountParser.parse(""))
+        XCTAssertNil(AmountParser.parse("abc"))
+    }
+}
+
+final class PeriodTests: XCTestCase {
+    let cal = Calendar.budget(timeZone: TimeZone(identifier: "Asia/Baku")!)
+
+    func date(_ s: String) -> Date {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = cal.timeZone
+        f.dateFormat = s.count > 10 ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd"
+        return f.date(from: s)!
+    }
+
+    func testWeekStartsMonday() {
+        // Thursday 17 December 2026
+        let p = Period.containing(date("2026-12-17 15:00"), kind: .week, calendar: cal)
+        XCTAssertEqual(p.start, date("2026-12-14"))
+        XCTAssertEqual(p.end, date("2026-12-21"))
+        // A Sunday belongs to the week that started on the Monday before.
+        let s = Period.containing(date("2026-12-20 23:00"), kind: .week, calendar: cal)
+        XCTAssertEqual(s.start, date("2026-12-14"))
+        // Monday starts a new week.
+        let m = Period.containing(date("2026-12-21 00:30"), kind: .week, calendar: cal)
+        XCTAssertEqual(m.start, date("2026-12-21"))
+    }
+
+    func testMonthAndShift() {
+        let p = Period.containing(date("2026-12-17"), kind: .month, calendar: cal)
+        XCTAssertEqual(p.start, date("2026-12-01"))
+        XCTAssertEqual(p.end, date("2027-01-01"))
+        XCTAssertEqual(p.shifted(by: -1, calendar: cal).start, date("2026-11-01"))
+        XCTAssertEqual(p.days(calendar: cal).count, 31)
+        XCTAssertEqual(p.elapsedDays(today: date("2026-12-17 10:00"), calendar: cal), 17)
+        let w = Period.containing(date("2026-12-17"), kind: .week, calendar: cal)
+        XCTAssertEqual(w.shifted(by: 1, calendar: cal).start, date("2026-12-21"))
+    }
+
+    func testSafeToSpend() {
+        let r = SafeToSpend.perDay(budgetMinor: 120000, spentThisMonthMinor: 61230, today: date("2026-12-17 12:00"), calendar: cal)
+        XCTAssertEqual(r.daysLeft, 15)
+        XCTAssertEqual(r.perDayMinor, (120000 - 61230) / 15)
+    }
+}
+
+final class CSVTests: XCTestCase {
+    func testQuotesAndNewlines() {
+        let rows = CSV.parse("a,b,c\r\n\"x, y\",\"he said \"\"hi\"\"\",\"line1\nline2\"\r\n")
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertEqual(rows[1], ["x, y", "he said \"hi\"", "line1\nline2"])
+    }
+
+    func testSemicolonAndBOM() {
+        let rows = CSV.parse("\u{FEFF}a;b\n1;2\n")
+        XCTAssertEqual(rows, [["a", "b"], ["1", "2"]])
+    }
+
+    func testRoundTrip() {
+        let table = [["Date", "Note"], ["2026-12-01", "Coffee, large \"to go\""]]
+        XCTAssertEqual(CSV.parse(CSV.write(table)), table)
+    }
+}
+
+final class SpendeeTests: XCTestCase {
+    let sample = """
+    Date,Wallet,Type,Category,Amount,Currency,Note,Labels,Author
+    2026-11-28 14:30:00,Main Wallet,Expense,Food & Drink,-18.50,AZN,Lunch at cafe,dining,User
+    2026-11-28 09:00:00,Main Wallet,Income,Salary,1500,AZN,,,User
+    2026-11-27 20:00:00,Main Wallet,Expense,Groceries,"-1,234.50",AZN,Bravo,"food,weekly",User
+    bad-date,Main Wallet,Expense,Groceries,-5,AZN,,,User
+    2026-11-26 10:00:00,Main Wallet,Transfer,,-100,AZN,,,User
+    2026-11-25 10:00:00,Main Wallet,Expense,Shopping,-9.99,USD,AliExpress,,User
+    """
+
+    func testParse() throws {
+        let r = try SpendeeImporter.parse(text: sample, timeZone: TimeZone(identifier: "Asia/Baku")!)
+        XCTAssertEqual(r.rows.count, 4)
+        XCTAssertEqual(r.problems.count, 2)
+        XCTAssertEqual(r.rows[0].kind, .expense)
+        XCTAssertEqual(r.rows[0].amountMinor, 1850)
+        XCTAssertEqual(r.rows[0].labels, ["dining"])
+        XCTAssertEqual(r.rows[1].kind, .income)
+        XCTAssertEqual(r.rows[2].amountMinor, 123450)
+        XCTAssertEqual(r.rows[2].labels, ["food", "weekly"])
+        XCTAssertEqual(r.rows[3].currency, "USD")
+        XCTAssertEqual(r.total(.expense)["AZN"], 1850 + 123450)
+        XCTAssertEqual(r.wallets, ["Main Wallet"])
+        XCTAssertEqual(r.categories.count, 4)
+    }
+
+    func testMissingColumns() {
+        XCTAssertThrowsError(try SpendeeImporter.parse(text: "Foo,Bar\n1,2"))
+    }
+
+    func testCategorySuggestions() {
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Food & Drink", kind: .expense), "restaurant")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Groceries", kind: .expense), "groceries")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Transport", kind: .expense), "publicTransport")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Car", kind: .expense), "car")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Salary", kind: .income), "salary")
+        XCTAssertEqual(SpendeeCategoryMatcher.suggest("Something odd", kind: .expense), "other")
+    }
+}
+
+final class CategorizerTests: XCTestCase {
+    func testNormalizer() {
+        XCTAssertEqual(MerchantNormalizer.key("BRAVO SUPERMARKET #12, Baku"), "bravo supermarket")
+        XCTAssertEqual(MerchantNormalizer.key("Azərişıq"), "azerisiq")
+        XCTAssertEqual(MerchantNormalizer.key("Araz Market"), "araz")
+    }
+
+    func testBuiltIn() {
+        let c = MerchantCategorizer()
+        XCTAssertEqual(c.suggest(merchant: "Bravo"), .system("groceries"))
+        XCTAssertEqual(c.suggest(merchant: "WOLT"), .system("restaurant"))
+        XCTAssertEqual(c.suggest(merchant: "Bolt Food"), .system("restaurant"))
+        XCTAssertEqual(c.suggest(merchant: "Bolt"), .system("publicTransport"))
+        XCTAssertEqual(c.suggest(merchant: "AZPETROL 15"), .system("car"))
+        XCTAssertEqual(c.suggest(merchant: "CLAUDE.AI SUBSCRIPTION"), .system("subscriptions"))
+        XCTAssertNil(c.suggest(merchant: "Unknown Place"))
+        XCTAssertNil(c.suggest(merchant: ""))
+    }
+
+    func testLearnedWins() {
+        let c = MerchantCategorizer(learnedRules: ["bravo": "my-id"])
+        XCTAssertEqual(c.suggest(merchant: "Bravo"), .learned("my-id"))
+        XCTAssertEqual(c.suggest(merchant: "BRAVO Supermarket"), .learned("my-id"))
+    }
+}
+
+final class MatchingTests: XCTestCase {
+    let cal = Calendar.budget(timeZone: TimeZone(identifier: "Asia/Baku")!)
+
+    func date(_ s: String) -> Date {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = cal.timeZone
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        return f.date(from: s)!
+    }
+
+    func testDuplicates() {
+        let w = UUID()
+        let a = DuplicateDetector.Candidate(id: UUID(), amountMinor: 1250, date: date("2026-12-17 13:40"), walletID: w)
+        let b = DuplicateDetector.Candidate(id: UUID(), amountMinor: 1250, date: date("2026-12-17 15:00"), walletID: w)
+        XCTAssertEqual(DuplicateDetector.findDuplicate(amountMinor: 1250, date: date("2026-12-17 13:45"), walletID: w, among: [a, b]), a.id)
+        XCTAssertNil(DuplicateDetector.findDuplicate(amountMinor: 1250, date: date("2026-12-17 14:20"), walletID: w, among: [a, b]))
+        XCTAssertNil(DuplicateDetector.findDuplicate(amountMinor: 1300, date: date("2026-12-17 13:41"), walletID: w, among: [a]))
+        XCTAssertNil(DuplicateDetector.findDuplicate(amountMinor: 1250, date: date("2026-12-17 13:41"), walletID: UUID(), among: [a]))
+    }
+
+    func testSubscriptionDates() {
+        // Billing day 31 in February moves to the 28th.
+        let feb = SubscriptionSchedule.dueDate(billingDay: 31, inMonthOf: date("2027-02-10 10:00"), calendar: cal)
+        XCTAssertEqual(feb, cal.startOfDay(for: date("2027-02-28 00:00")))
+        let first = SubscriptionSchedule.firstDue(billingDay: 14, onOrAfter: date("2026-12-17 10:00"), calendar: cal)
+        XCTAssertEqual(first, cal.startOfDay(for: date("2027-01-14 00:00")))
+        let next = SubscriptionSchedule.nextDue(after: date("2026-12-18 00:00"), billingDay: 18, calendar: cal)
+        XCTAssertEqual(next, cal.startOfDay(for: date("2027-01-18 00:00")))
+        XCTAssertEqual(SubscriptionSchedule.status(due: date("2026-12-14 00:00"), today: date("2026-12-17 09:00"), calendar: cal), .overdue)
+        XCTAssertEqual(SubscriptionSchedule.status(due: date("2026-12-17 00:00"), today: date("2026-12-17 09:00"), calendar: cal), .dueToday)
+        XCTAssertEqual(SubscriptionSchedule.daysUntil(due: date("2026-12-18 00:00"), today: date("2026-12-17 23:00"), calendar: cal), 1)
+        XCTAssertEqual(SubscriptionSchedule.reminderDate(due: date("2026-12-18 00:00"), calendar: cal), date("2026-12-17 10:00"))
+    }
+
+    func testSubscriptionMatcher() {
+        XCTAssertTrue(SubscriptionMatcher.matches(subscriptionName: "Claude", subscriptionMinor: 2000, subscriptionCurrency: "USD",
+                                                  merchant: "CLAUDE.AI SUBSCRIPTION", paymentMinor: 2000, paymentCurrency: "USD"))
+        XCTAssertTrue(SubscriptionMatcher.matches(subscriptionName: "Netflix", subscriptionMinor: 999, subscriptionCurrency: "USD",
+                                                  merchant: "Netflix.com", paymentMinor: 1720, paymentCurrency: "AZN"))
+        XCTAssertFalse(SubscriptionMatcher.matches(subscriptionName: "Netflix", subscriptionMinor: 999, subscriptionCurrency: "USD",
+                                                   merchant: "Bravo", paymentMinor: 999, paymentCurrency: "USD"))
+        XCTAssertFalse(SubscriptionMatcher.matches(subscriptionName: "Phone", subscriptionMinor: 1500, subscriptionCurrency: "AZN",
+                                                   merchant: "Phone shop", paymentMinor: 50000, paymentCurrency: "AZN"))
+    }
+}
+
+final class ReportTests: XCTestCase {
+    let cal = Calendar.budget(timeZone: TimeZone(identifier: "Asia/Baku")!)
+
+    func date(_ s: String) -> Date {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = cal.timeZone
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        return f.date(from: s)!
+    }
+
+    func testMonthReport() {
+        let entries = [
+            ReportEntry(date: date("2026-12-01 10:00"), kind: .income, amountMinor: 150000, categoryID: "salary", merchant: ""),
+            ReportEntry(date: date("2026-12-02 12:00"), kind: .expense, amountMinor: 18000, categoryID: "restaurant", merchant: "Wolt"),
+            ReportEntry(date: date("2026-12-03 12:00"), kind: .expense, amountMinor: 15000, categoryID: "groceries", merchant: "Bravo"),
+            ReportEntry(date: date("2026-12-04 12:00"), kind: .expense, amountMinor: 5000, categoryID: "groceries", merchant: "BRAVO"),
+            ReportEntry(date: date("2026-12-04 13:00"), kind: .transfer, amountMinor: 10000, categoryID: nil, merchant: "ATM"),
+            ReportEntry(date: date("2026-11-02 12:00"), kind: .expense, amountMinor: 10000, categoryID: "restaurant", merchant: "Wolt"),
+            ReportEntry(date: date("2026-11-25 12:00"), kind: .expense, amountMinor: 99999, categoryID: "restaurant", merchant: "Late")
+        ]
+        let period = Period.containing(date("2026-12-10 10:00"), kind: .month, calendar: cal)
+        let r = ReportBuilder.build(entries: entries, period: period, today: date("2026-12-10 10:00"), calendar: cal)
+        XCTAssertEqual(r.spentMinor, 38000)
+        XCTAssertEqual(r.incomeMinor, 150000)
+        XCTAssertEqual(r.savedMinor, 112000)
+        XCTAssertEqual(r.byCategory.first?.categoryID, "groceries")
+        XCTAssertEqual(r.byCategory.first?.amountMinor, 20000)
+        // Compared with 1–10 November only, so the late-November entry is left out.
+        let restaurant = r.byCategory.first { $0.categoryID == "restaurant" }
+        XCTAssertEqual(restaurant?.change ?? 0, 0.8, accuracy: 0.0001)
+        XCTAssertEqual(r.topMerchants.first, MerchantTotal(name: "Bravo", amountMinor: 20000))
+        XCTAssertEqual(r.bars.count, 31)
+        XCTAssertEqual(r.dayCount, 10)
+        XCTAssertEqual(r.dailyAverageMinor, 3800)
+    }
+}
+
+final class ExportTests: XCTestCase {
+    func testXLSXIsAZip() {
+        let row = ExportRow(date: Date(timeIntervalSince1970: 0), type: "Expense", category: "Groceries & more <ok>", wallet: "Cash",
+                            toWallet: "", amountMinor: -1250, originalAmountMinor: nil, originalCurrency: nil,
+                            merchant: "Bravo", note: "", tags: "", source: "Manual")
+        let data = Exporter.xlsx([row])
+        XCTAssertEqual(Array(data.prefix(4)), [0x50, 0x4B, 0x03, 0x04])
+        let text = String(decoding: data, as: UTF8.self)
+        XCTAssertTrue(text.contains("Groceries &amp; more &lt;ok&gt;"))
+        XCTAssertTrue(text.contains("<v>-12.50</v>"))
+        // End of central directory record is present.
+        XCTAssertTrue(data.suffix(22).starts(with: [0x50, 0x4B, 0x05, 0x06]))
+    }
+
+    func testCRC() {
+        XCTAssertEqual(CRC32.checksum(Data("123456789".utf8)), 0xCBF43926)
+    }
+
+    func testColumnNames() {
+        XCTAssertEqual(XLSXWriter.columnName(0), "A")
+        XCTAssertEqual(XLSXWriter.columnName(25), "Z")
+        XCTAssertEqual(XLSXWriter.columnName(26), "AA")
+    }
+
+    func testCSV() {
+        let row = ExportRow(date: Date(timeIntervalSince1970: 0), type: "Expense", category: "Restaurant", wallet: "ABB",
+                            toWallet: "", amountMinor: -3400, originalAmountMinor: 2000, originalCurrency: "USD",
+                            merchant: "Claude", note: "a, b", tags: "", source: "Apple Pay")
+        let text = String(decoding: Exporter.csv([row], timeZone: TimeZone(identifier: "UTC")!), as: UTF8.self)
+        XCTAssertTrue(text.contains("1970-01-01,00:00,Expense,Restaurant,ABB,,-34.00,20.00,USD,Claude,\"a, b\",,Apple Pay"))
+    }
+}

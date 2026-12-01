@@ -1,0 +1,257 @@
+import Foundation
+import SwiftData
+
+enum WalletKind: String, Codable, CaseIterable {
+    case card, cash
+}
+
+enum EntryKind: String, Codable, CaseIterable, Identifiable {
+    case expense, income, transfer
+    var id: String { rawValue }
+}
+
+enum EntrySource: String, Codable {
+    case manual, applePay, sms, spendee, subscription
+}
+
+enum CategoryKind: String, Codable {
+    case expense, income
+}
+
+@Model
+final class Wallet {
+    var id: UUID = UUID()
+    var name: String = ""
+    var kindRaw: String = WalletKind.card.rawValue
+    /// Balance before the first entry in the app, in qəpik.
+    var startingBalanceMinor: Int = 0
+    var sortOrder: Int = 0
+    var isArchived: Bool = false
+    /// Words that appear in the Apple Pay card name for this wallet, for example "Kapital" or "4821".
+    var cardMatch: String = ""
+    var createdAt: Date = Date()
+
+    @Relationship(deleteRule: .nullify, inverse: \Entry.wallet) var entries: [Entry]? = []
+    @Relationship(deleteRule: .nullify, inverse: \Entry.toWallet) var incomingTransfers: [Entry]? = []
+    @Relationship(deleteRule: .nullify, inverse: \Subscription.wallet) var subscriptions: [Subscription]? = []
+
+    init(name: String, kind: WalletKind, startingBalanceMinor: Int = 0, sortOrder: Int = 0, cardMatch: String = "") {
+        self.id = UUID()
+        self.name = name
+        self.kindRaw = kind.rawValue
+        self.startingBalanceMinor = startingBalanceMinor
+        self.sortOrder = sortOrder
+        self.cardMatch = cardMatch
+        self.createdAt = Date()
+    }
+
+    var kind: WalletKind {
+        get { WalletKind(rawValue: kindRaw) ?? .card }
+        set { kindRaw = newValue.rawValue }
+    }
+
+    var isCash: Bool { kind == .cash }
+
+    /// Current balance in qəpik: starting balance plus everything that came in, minus everything that went out.
+    var balanceMinor: Int {
+        var total = startingBalanceMinor
+        for e in entries ?? [] {
+            switch e.kind {
+            case .income: total += e.amountMinor
+            case .expense, .transfer: total -= e.amountMinor
+            }
+        }
+        for e in incomingTransfers ?? [] where e.kind == .transfer {
+            total += e.amountMinor
+        }
+        return total
+    }
+
+    var displayName: String {
+        if kind == .cash && (name.isEmpty || name == "Cash") { return L.t("wallet.cash") }
+        return name
+    }
+}
+
+@Model
+final class Category {
+    var id: UUID = UUID()
+    /// For the built-in categories ("restaurant", "bankFees" …), so the name follows the app language.
+    var systemKey: String?
+    /// Set when the person renames a category or adds their own.
+    var customName: String?
+    var kindRaw: String = CategoryKind.expense.rawValue
+    var icon: String = "tag"
+    var colorHex: String = "5C636E"
+    var sortOrder: Int = 0
+    var isArchived: Bool = false
+    /// Optional monthly limit in qəpik (Plan tab).
+    var monthlyLimitMinor: Int?
+
+    @Relationship(deleteRule: .nullify, inverse: \Entry.category) var entries: [Entry]? = []
+    @Relationship(deleteRule: .cascade, inverse: \MerchantRule.category) var rules: [MerchantRule]? = []
+    @Relationship(deleteRule: .nullify, inverse: \Subscription.category) var subscriptions: [Subscription]? = []
+
+    init(systemKey: String?, customName: String? = nil, kind: CategoryKind, icon: String, colorHex: String, sortOrder: Int) {
+        self.id = UUID()
+        self.systemKey = systemKey
+        self.customName = customName
+        self.kindRaw = kind.rawValue
+        self.icon = icon
+        self.colorHex = colorHex
+        self.sortOrder = sortOrder
+    }
+
+    var kind: CategoryKind {
+        get { CategoryKind(rawValue: kindRaw) ?? .expense }
+        set { kindRaw = newValue.rawValue }
+    }
+
+    var displayName: String {
+        if let n = customName?.trimmingCharacters(in: .whitespaces), !n.isEmpty { return n }
+        if let key = systemKey { return L.t("cat.\(key)") }
+        return "?"
+    }
+}
+
+@Model
+final class Entry {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var kindRaw: String = EntryKind.expense.rawValue
+    /// Always positive, in qəpik. This is the AZN the bank actually took (or gave).
+    var amountMinor: Int = 0
+    /// For payments in another currency: the original amount and currency, for example 20.00 USD.
+    var originalAmountMinor: Int?
+    var originalCurrency: String?
+    /// True when the AZN amount was estimated from a rate and should be checked against the bank.
+    var needsAZNCheck: Bool = false
+    var merchant: String = ""
+    var note: String = ""
+    var tagsText: String = ""
+    var sourceRaw: String = EntrySource.manual.rawValue
+    /// "Settle up with a friend": a payment to a friend that counts as spending in the category.
+    var isSettleUp: Bool = false
+    var friendName: String = ""
+    /// Set when an automatic payment looks like a subscription; the app asks the person to confirm.
+    var suggestedSubscriptionID: UUID?
+    var createdAt: Date = Date()
+
+    var wallet: Wallet?
+    var toWallet: Wallet?
+    var category: Category?
+
+    init(date: Date, kind: EntryKind, amountMinor: Int, wallet: Wallet?, category: Category?, source: EntrySource = .manual) {
+        self.id = UUID()
+        self.date = date
+        self.kindRaw = kind.rawValue
+        self.amountMinor = amountMinor
+        self.wallet = wallet
+        self.category = category
+        self.sourceRaw = source.rawValue
+        self.createdAt = Date()
+    }
+
+    var kind: EntryKind {
+        get { EntryKind(rawValue: kindRaw) ?? .expense }
+        set { kindRaw = newValue.rawValue }
+    }
+
+    var source: EntrySource {
+        get { EntrySource(rawValue: sourceRaw) ?? .manual }
+        set { sourceRaw = newValue.rawValue }
+    }
+
+    var isForeign: Bool {
+        if let c = originalCurrency, c != "AZN", originalAmountMinor != nil { return true }
+        return false
+    }
+
+    /// Positive for income, negative for spending, zero for transfers between own wallets.
+    var signedMinor: Int {
+        switch kind {
+        case .expense: return -amountMinor
+        case .income: return amountMinor
+        case .transfer: return 0
+        }
+    }
+
+    var tags: [String] {
+        tagsText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    /// The main line shown in lists.
+    var title: String {
+        if kind == .transfer {
+            if toWallet?.isCash == true && wallet?.isCash == false { return L.t("entry.atm") }
+            return merchant.isEmpty ? L.t("kind.transfer") : merchant
+        }
+        if isSettleUp {
+            let name = friendName.isEmpty ? L.t("add.friend") : friendName
+            return L.t("entry.settleTitle", name)
+        }
+        if !merchant.isEmpty { return merchant }
+        if !note.isEmpty { return note }
+        return category?.displayName ?? L.t("cat.other")
+    }
+}
+
+@Model
+final class Subscription {
+    var id: UUID = UUID()
+    var name: String = ""
+    /// Price in minor units of `currency`.
+    var amountMinor: Int = 0
+    var currency: String = "AZN"
+    var billingDay: Int = 1
+    /// The next unpaid due date (start of day).
+    var nextDueDate: Date = Date()
+    var lastPaidDate: Date?
+    var isActive: Bool = true
+    var createdAt: Date = Date()
+
+    var wallet: Wallet?
+    var category: Category?
+
+    init(name: String, amountMinor: Int, currency: String, billingDay: Int, nextDueDate: Date, wallet: Wallet?, category: Category?) {
+        self.id = UUID()
+        self.name = name
+        self.amountMinor = amountMinor
+        self.currency = currency
+        self.billingDay = billingDay
+        self.nextDueDate = nextDueDate
+        self.wallet = wallet
+        self.category = category
+        self.createdAt = Date()
+    }
+}
+
+/// "Bravo always means Groceries": learned when the person changes a merchant's category.
+@Model
+final class MerchantRule {
+    var merchantKey: String = ""
+    var updatedAt: Date = Date()
+    var category: Category?
+
+    init(merchantKey: String, category: Category) {
+        self.merchantKey = merchantKey
+        self.category = category
+        self.updatedAt = Date()
+    }
+}
+
+@Model
+final class SavingsGoal {
+    var id: UUID = UUID()
+    var name: String = ""
+    var targetMinor: Int = 0
+    var savedMinor: Int = 0
+    var createdAt: Date = Date()
+
+    init(name: String, targetMinor: Int) {
+        self.id = UUID()
+        self.name = name
+        self.targetMinor = targetMinor
+        self.createdAt = Date()
+    }
+}

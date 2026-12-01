@@ -1,0 +1,53 @@
+import Foundation
+import Observation
+import BudgetKit
+
+/// Small settings kept in UserDefaults (everything else lives in the database).
+@Observable
+final class AppSettings {
+    static let shared = AppSettings()
+
+    private let defaults: UserDefaults
+
+    var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: "language")
+            L.setLanguage(language)
+        }
+    }
+    var faceIDEnabled: Bool { didSet { defaults.set(faceIDEnabled, forKey: "faceID") } }
+    var onboardingDone: Bool { didSet { defaults.set(onboardingDone, forKey: "onboardingDone") } }
+    var lastWalletID: String? { didSet { defaults.set(lastWalletID, forKey: "lastWallet") } }
+    /// Monthly budget for "Safe to spend today", in qəpik. Zero means off.
+    var monthlyBudgetMinor: Int { didSet { defaults.set(monthlyBudgetMinor, forKey: "monthlyBudget") } }
+    var notifySubscriptions: Bool { didSet { defaults.set(notifySubscriptions, forKey: "notifySubs") } }
+    var notifyMonthly: Bool { didSet { defaults.set(notifyMonthly, forKey: "notifyMonthly") } }
+    var notifyLimits: Bool { didSet { defaults.set(notifyLimits, forKey: "notifyLimits") } }
+    var rates: ExchangeRates {
+        didSet {
+            if let data = try? JSONEncoder().encode(rates) { defaults.set(data, forKey: "rates") }
+        }
+    }
+    /// When the last Apple Pay payment came in, shown in the capture setup screen.
+    var lastAutoCapture: Date? { didSet { defaults.set(lastAutoCapture, forKey: "lastAutoCapture") } }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let lang = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:)) ?? AppLanguage.fromDevice
+        self.language = lang
+        self.faceIDEnabled = defaults.bool(forKey: "faceID")
+        self.onboardingDone = defaults.bool(forKey: "onboardingDone")
+        self.lastWalletID = defaults.string(forKey: "lastWallet")
+        self.monthlyBudgetMinor = defaults.integer(forKey: "monthlyBudget")
+        self.notifySubscriptions = defaults.object(forKey: "notifySubs") as? Bool ?? true
+        self.notifyMonthly = defaults.object(forKey: "notifyMonthly") as? Bool ?? true
+        self.notifyLimits = defaults.object(forKey: "notifyLimits") as? Bool ?? true
+        if let data = defaults.data(forKey: "rates"), let r = try? JSONDecoder().decode(ExchangeRates.self, from: data) {
+            self.rates = r
+        } else {
+            self.rates = .defaults
+        }
+        self.lastAutoCapture = defaults.object(forKey: "lastAutoCapture") as? Date
+        L.setLanguage(lang)
+    }
+}

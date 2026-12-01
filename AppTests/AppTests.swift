@@ -1,0 +1,151 @@
+import XCTest
+import SwiftData
+import BudgetKit
+@testable import Budget
+
+/// Tests for the database rules, run on an iPhone simulator in the cloud build.
+@MainActor
+final class AppTests: XCTestCase {
+    var store: DataStore!
+    var context: ModelContext { store.context }
+    var settings: AppSettings!
+
+    override func setUp() async throws {
+        store = DataStore(inMemory: true)
+        settings = AppSettings(defaults: UserDefaults(suiteName: "tests-\(UUID().uuidString)")!)
+        L.setLanguage(.en)
+    }
+
+    private func makeWallets() -> (Wallet, Wallet, Wallet) {
+        let kapital = Wallet(name: "Kapital Bank", kind: .card, startingBalanceMinor: 100_000, sortOrder: 0, cardMatch: "Kapital")
+        let abb = Wallet(name: "ABB", kind: .card, startingBalanceMinor: 50_000, sortOrder: 1, cardMatch: "ABB, 4821")
+        let cash = Wallet(name: "Cash", kind: .cash, startingBalanceMinor: 2_000, sortOrder: 2)
+        [kapital, abb, cash].forEach { context.insert($0) }
+        try? context.save()
+        return (kapital, abb, cash)
+    }
+
+    func testCategoriesAreSeeded() {
+        let all = EntryService.categories(context)
+        XCTAssertEqual(all.count, 19)
+        XCTAssertNotNil(EntryService.category(key: "bankFees", context))
+        XCTAssertNotNil(EntryService.category(key: "publicTransport", context))
+        XCTAssertNotNil(EntryService.category(key: "car", context))
+    }
+
+    func testTransferIsNotSpendingAndMovesMoney() {
+        let (_, abb, cash) = makeWallets()
+        let atm = Entry(date: Date(), kind: .transfer, amountMinor: 10_000, wallet: abb, category: nil)
+        atm.toWallet = cash
+        context.insert(atm)
+        let fee = Entry(date: Date(), kind: .expense, amountMinor: 50, wallet: abb, category: EntryService.category(key: "bankFees", context))
+        context.insert(fee)
+        try? context.save()
+
+        XCTAssertEqual(abb.balanceMinor, 50_000 - 10_000 - 50)
+        XCTAssertEqual(cash.balanceMinor, 2_000 + 10_000)
+        let month = Period.containing(Date(), kind: .month)
+        XCTAssertEqual(EntryService.spentMinor(in: month, context), 50, "Only the fee counts as spending")
+        XCTAssertEqual(atm.title, "Cash from ATM")
+    }
+
+    func testApplePayCaptureUsesCardAndCategory() throws {
+        let (kapital, abb, _) = makeWallets()
+        let r1 = try EntryService.capturePayment(amountText: "₼12.50", merchant: "BRAVO SUPERMARKET", card: "ABB Visa •••• 4821", context, settings: settings)
+        guard case .recorded(let e1) = r1 else { return XCTFail("should record") }
+        XCTAssertEqual(e1.amountMinor, 1250)
+        XCTAssertEqual(e1.wallet?.id, abb.id)
+        XCTAssertEqual(e1.category?.systemKey, "groceries")
+        XCTAssertEqual(e1.source, .applePay)
+
+        let r2 = try EntryService.capturePayment(amountText: "5,00 AZN", merchant: "Coffee Moffie", card: "Kapital Bank Mastercard", context, settings: settings)
+        guard case .recorded(let e2) = r2 else { return XCTFail("should record") }
+        XCTAssertEqual(e2.wallet?.id, kapital.id)
+        XCTAssertEqual(e2.category?.systemKey, "restaurant")
+    }
+
+    func testDuplicateCaptureIsIgnored() throws {
+        _ = makeWallets()
+        _ = try EntryService.capturePayment(amountText: "20", merchant: "Wolt", card: "Kapital", context, settings: settings)
+        let again = try EntryService.capturePayment(amountText: "20", merchant: "Wolt", card: "Kapital", context, settings: settings)
+        guard case .duplicate = again else { return XCTFail("should be a duplicate") }
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 1)
+    }
+
+    func testForeignCaptureIsEstimatedAndFlagged() throws {
+        _ = makeWallets()
+        let r = try EntryService.capturePayment(amountText: "$20.00", merchant: "CLAUDE.AI", card: "Kapital", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.originalAmountMinor, 2000)
+        XCTAssertEqual(e.originalCurrency, "USD")
+        XCTAssertEqual(e.amountMinor, 3400)
+        XCTAssertTrue(e.needsAZNCheck)
+    }
+
+    func testLearningMerchantCategory() throws {
+        _ = makeWallets()
+        let shopping = try XCTUnwrap(EntryService.category(key: "shopping", context))
+        EntryService.learn(merchant: "Bravo", category: shopping, context)
+        let r = try EntryService.capturePayment(amountText: "9.99", merchant: "BRAVO", card: "Kapital", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.category?.id, shopping.id)
+    }
+
+    func testCaptureSuggestsSubscription() throws {
+        let (kapital, _, _) = makeWallets()
+        let due = SubscriptionSchedule.firstDue(billingDay: Calendar.budget().component(.day, from: Date()), onOrAfter: Date())
+        let sub = Subscription(name: "Claude", amountMinor: 2000, currency: "USD", billingDay: 1, nextDueDate: due, wallet: kapital,
+                               category: EntryService.category(key: "subscriptions", context))
+        context.insert(sub)
+        let r = try EntryService.capturePayment(amountText: "20 USD", merchant: "CLAUDE.AI SUBSCRIPTION", card: "Kapital", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.suggestedSubscriptionID, sub.id)
+
+        EntryService.markPaid(sub, wallet: kapital, aznMinor: e.amountMinor, existing: e, context)
+        XCTAssertNil(e.suggestedSubscriptionID)
+        XCTAssertNotNil(sub.lastPaidDate)
+        XCTAssertGreaterThan(sub.nextDueDate, due)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 1, "Marking paid from a capture must not add a second entry")
+    }
+
+    func testMarkPaidRecordsOnlyThen() throws {
+        let (kapital, _, _) = makeWallets()
+        let sub = Subscription(name: "Netflix", amountMinor: 999, currency: "USD", billingDay: 14, nextDueDate: Date(), wallet: kapital, category: nil)
+        context.insert(sub)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 0)
+        let e = EntryService.markPaid(sub, wallet: kapital, aznMinor: 1720, context)
+        XCTAssertEqual(e.amountMinor, 1720)
+        XCTAssertEqual(e.originalAmountMinor, 999)
+        XCTAssertEqual(e.category?.systemKey, "subscriptions")
+        XCTAssertEqual(e.source, .subscription)
+    }
+
+    func testDeleteAndUndo() throws {
+        let (kapital, _, _) = makeWallets()
+        let e = Entry(date: Date(), kind: .expense, amountMinor: 700, wallet: kapital, category: EntryService.category(key: "restaurant", context))
+        e.merchant = "Mado"
+        context.insert(e)
+        try context.save()
+        let undo = UndoCenter()
+        EntryService.delete([e], context, undo: undo)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 0)
+        undo.performUndo()
+        let back = try context.fetch(FetchDescriptor<Entry>())
+        XCTAssertEqual(back.count, 1)
+        XCTAssertEqual(back.first?.merchant, "Mado")
+        XCTAssertEqual(back.first?.wallet?.id, kapital.id)
+        XCTAssertEqual(back.first?.category?.systemKey, "restaurant")
+    }
+
+    func testAllLanguagesHaveTheSameKeys() throws {
+        func keys(_ lang: String) throws -> Set<String> {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: lang))
+            let dict = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            return Set(dict.keys)
+        }
+        let en = try keys("en")
+        XCTAssertGreaterThan(en.count, 200)
+        XCTAssertEqual(try keys("az"), en)
+        XCTAssertEqual(try keys("ru"), en)
+    }
+}

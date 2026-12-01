@@ -1,0 +1,36 @@
+# Budget (iPhone)
+
+A personal budget app for iPhone, in AZN, that records Apple Pay payments by itself.
+Built from the product plan and the clickable design mock-up in the "Budget planner app" project.
+
+## What is in the first version
+
+- A wallet for each bank card plus Cash, with an "All cards" total. Transfers and ATM withdrawals are not spending; fees go to Bank fees.
+- Payments in other currencies keep the original amount (for example 20 USD) next to the AZN the bank took.
+- Apple Pay capture through the Shortcuts "Transaction" automation and the app's **Log Apple Pay payment** action, with a duplicate check.
+- Quick add on one screen, with "Settle up with a friend".
+- Auto-categorisation by merchant that learns from your changes.
+- Subscriptions that are recorded only when you tap **Mark as paid**, with a reminder the day before.
+- Reports by day, week (Monday to Sunday) and month, with categories, change against last period and top places.
+- Optional monthly budget ("Safe to spend today"), category limits with an 80% warning, and savings goals.
+- Optional Face ID lock, Spendee CSV import, Excel (.xlsx) and CSV export.
+- Azerbaijani, English and Russian, switchable inside the app. Dynamic Type and VoiceOver labels throughout.
+- Not yet: bank SMS capture (next update), home screen widget, monthly summary notification.
+
+## Layout
+
+| Folder | What it holds |
+| --- | --- |
+| `App/` | The SwiftUI app: screens, SwiftData models, Apple Pay action, notifications, Face ID. |
+| `App/Resources/*.lproj` | Texts in each language. Edit `tools/make_strings.py` and run it to regenerate all three. |
+| `BudgetKit/` | Plain Swift logic with no UI: money, amounts, dates, reports, CSV, Spendee import, Excel export. |
+| `AppTests/` | Tests for the database rules (run on the simulator). |
+| `project.yml` | XcodeGen description of the Xcode project. |
+
+## Building
+
+No Mac is needed day to day: every push runs `.github/workflows/ci.yml` on GitHub, which tests `BudgetKit` on Linux and builds and tests the app on an iPhone simulator.
+
+On a Mac: `brew install xcodegen && xcodegen generate && open Budget.xcodeproj`.
+
+Installing on a real iPhone (TestFlight) needs an Apple Developer account; that step comes later.
