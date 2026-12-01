@@ -60,13 +60,27 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: az.anar.budget.tests
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Budget.app/Budget"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  BudgetUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Budget
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: az.anar.budget.uitests
+        TEST_TARGET_NAME: Budget
 schemes:
   Budget:
     build:
       targets:
         Budget: all
         BudgetTests: [test]
+        BudgetUITests: [test]
     test:
       targets:
         - BudgetTests
+        - BudgetUITests
       gatherCoverageData: false

@@ -4,7 +4,7 @@ import SwiftData
 /// One shared database, used by the app screens and by the Apple Pay shortcut action.
 @MainActor
 final class AppDatabase {
-    static let shared = AppDatabase()
+    static let shared = AppDatabase(inMemory: DemoData.isOn)
 
     let container: ModelContainer
 
@@ -20,6 +20,7 @@ final class AppDatabase {
             fatalError("Could not open the database: \(error)")
         }
         Seed.insertCategoriesIfNeeded(container.mainContext)
+        if DemoData.isOn && inMemory { DemoData.seed(container.mainContext, settings: .shared) }
     }
 
     var context: ModelContext { container.mainContext }

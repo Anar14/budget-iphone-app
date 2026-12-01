@@ -5,7 +5,7 @@ import BudgetKit
 /// Small settings kept in UserDefaults (everything else lives in the database).
 @Observable
 final class AppSettings {
-    static let shared = AppSettings()
+    static let shared = AppSettings(defaults: DemoData.isOn ? (UserDefaults(suiteName: "demo") ?? .standard) : .standard)
 
     private let defaults: UserDefaults
 

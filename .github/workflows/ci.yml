@@ -25,6 +25,8 @@ jobs:
     name: iPhone app build and tests (simulator)
     runs-on: macos-15
     timeout-minutes: 40
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Show Xcode version
@@ -40,6 +42,8 @@ jobs:
           echo "Using $NAME"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
       - name: Build and test
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
           STATUS=0
           xcodebuild test \
@@ -47,8 +51,23 @@ jobs:
             -scheme Budget \
             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
             CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1 || STATUS=$?
-          grep -E "error:|Test Case .* (passed|failed)|\*\* (BUILD|TEST)|Executed [0-9]+ test" xcodebuild.log | head -300 || true
+          echo "::group::Errors and warnings in our code"
+          grep -E "(error|warning): " xcodebuild.log | grep -E "/(App|AppTests|UITests|BudgetKit)/" | sort -u | head -200 || true
+          echo "::endgroup::"
+          grep -E "Test Case .* (passed|failed)|\*\* (BUILD|TEST)|Executed [0-9]+ test" xcodebuild.log | grep -v CoreData | head -200 || true
           exit $STATUS
+      - name: Publish screenshots to the "screenshots" branch
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -d screenshots ] && ls screenshots/*.png >/dev/null 2>&1; then
+            cd screenshots
+            git init -q -b screenshots
+            git add *.png
+            git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Screenshots for ${GITHUB_SHA}"
+            git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots
+          else
+            echo "No screenshots were made"
+          fi
       - name: Upload log
         if: always()
         uses: actions/upload-artifact@v4
