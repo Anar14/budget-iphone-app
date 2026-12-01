@@ -23,7 +23,7 @@ struct LogPaymentIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let context = DataStore.shared.context
+        let context = AppDatabase.shared.context
         let result = try EntryService.capturePayment(amountText: amount, merchant: merchant, card: card, context)
         switch result {
         case .recorded(let e):

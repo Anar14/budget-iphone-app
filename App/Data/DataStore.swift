@@ -3,8 +3,8 @@ import SwiftData
 
 /// One shared database, used by the app screens and by the Apple Pay shortcut action.
 @MainActor
-final class DataStore {
-    static let shared = DataStore()
+final class AppDatabase {
+    static let shared = AppDatabase()
 
     let container: ModelContainer
 

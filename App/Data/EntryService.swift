@@ -123,7 +123,7 @@ enum EntryService {
             throw CaptureError.badAmount(amountText)
         }
         let currency = parsed.currency ?? "AZN"
-        let wallet = wallet(forCard: card, context) ?? wallets(context).first { $0.kind == .card } ?? wallets(context).first
+        let targetWallet = self.wallet(forCard: card, context) ?? wallets(context).first { $0.kind == .card } ?? wallets(context).first
 
         // Refunds arrive with a minus sign; they are income.
         let kind: EntryKind = parsed.isNegative ? .income : .expense
@@ -141,7 +141,7 @@ enum EntryService {
         let candidates = nearby.filter { $0.kind == kind }.map {
             DuplicateDetector.Candidate(id: $0.id, amountMinor: $0.amountMinor, date: $0.date, walletID: $0.wallet?.id)
         }
-        if let dupID = DuplicateDetector.findDuplicate(amountMinor: aznMinor, date: date, walletID: wallet?.id, among: candidates),
+        if let dupID = DuplicateDetector.findDuplicate(amountMinor: aznMinor, date: date, walletID: targetWallet?.id, among: candidates),
            let dup = nearby.first(where: { $0.id == dupID }) {
             if dup.merchant.isEmpty { dup.merchant = merchant }
             try? context.save()
@@ -152,7 +152,7 @@ enum EntryService {
         let category = suggestCategory(merchant: merchant, kind: catKind, context)
             ?? (kind == .income ? self.category(key: "refunds", context) : nil)
             ?? otherCategory(for: catKind, context)
-        let entry = Entry(date: date, kind: kind, amountMinor: aznMinor, wallet: wallet, category: category, source: .applePay)
+        let entry = Entry(date: date, kind: kind, amountMinor: aznMinor, wallet: targetWallet, category: category, source: .applePay)
         entry.merchant = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
         if currency != "AZN" {
             entry.originalAmountMinor = parsed.minor

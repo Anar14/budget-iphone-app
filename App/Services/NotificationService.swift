@@ -15,10 +15,7 @@ enum NotificationService {
     /// Clears and re-creates the reminders for every active subscription.
     static func rescheduleSubscriptions(_ context: ModelContext, settings: AppSettings = .shared) {
         let subs = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
-        center.getPendingNotificationRequests { requests in
-            let ids = requests.map(\.identifier).filter { $0.hasPrefix("sub-") }
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
-        }
+        center.removePendingNotificationRequests(withIdentifiers: subs.map { "sub-\($0.id.uuidString)" })
         guard settings.notifySubscriptions else { return }
         let cal = Calendar.budget()
         for s in subs where s.isActive {

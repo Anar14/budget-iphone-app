@@ -6,12 +6,12 @@ import BudgetKit
 /// Tests for the database rules, run on an iPhone simulator in the cloud build.
 @MainActor
 final class AppTests: XCTestCase {
-    var store: DataStore!
+    var store: AppDatabase!
     var context: ModelContext { store.context }
     var settings: AppSettings!
 
     override func setUp() async throws {
-        store = DataStore(inMemory: true)
+        store = AppDatabase(inMemory: true)
         settings = AppSettings(defaults: UserDefaults(suiteName: "tests-\(UUID().uuidString)")!)
         L.setLanguage(.en)
     }

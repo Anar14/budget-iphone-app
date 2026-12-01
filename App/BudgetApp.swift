@@ -22,6 +22,6 @@ struct BudgetApp: App {
                 // Rebuild every screen when the language changes.
                 .id(settings.language)
         }
-        .modelContainer(DataStore.shared.container)
+        .modelContainer(AppDatabase.shared.container)
     }
 }
