@@ -8,7 +8,14 @@ AltStore does that by itself over Wi‑Fi while your PC is on. Your data stays w
 
 1. **Install iTunes and iCloud from Apple's website, not the Microsoft Store.**
    AltServer cannot see the Microsoft Store versions. If you have them, uninstall them first.
-   The AltStore install guide links the right downloads: <https://faq.altstore.io> → *AltStore Classic* → *How to install AltStore (Windows)*.
+   Apple's own pages now only point to the Microsoft Store, so use these direct links (the same ones the
+   [AltStore Windows guide](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows) gives):
+   - iTunes (64-bit Windows): <https://www.apple.com/itunes/download/win64>
+     (also on apple.com/itunes under *Looking for other versions?* → Windows)
+   - iCloud: <https://updates.cdn-apple.com/2020/windows/001-39935-20200911-1A70AA56-F448-11EA-8CC0-99D41950005E/iCloudSetup.exe>
+     (an older 2020 version; that is fine, AltServer only uses it in the background)
+
+   Restart the PC after installing both.
 2. **Install AltServer** from <https://altstore.io> (choose *AltStore Classic* → Windows). Run it.
    It appears as a small diamond icon next to the clock (it may hide under the **^** arrow).
 3. Connect the iPhone with a cable. On the iPhone, tap **Trust** and enter your passcode.
