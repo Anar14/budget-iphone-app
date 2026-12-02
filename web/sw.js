@@ -1,5 +1,5 @@
 // Keeps the app working offline. Bump VERSION when any file below changes.
-const VERSION = 'qq-web-2';
+const VERSION = 'qq-web-3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'category-icons.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
