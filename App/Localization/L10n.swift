@@ -75,6 +75,7 @@ enum L {
         return sign + body + " " + currency
     }
 
+    /// Used for the time of day ("14:05"); names of months and days come from `DateNames` below.
     static func date(_ d: Date, _ template: String) -> String {
         let f = DateFormatter()
         f.locale = locale
@@ -87,20 +88,98 @@ enum L {
         return first.uppercased() + s.dropFirst()
     }
 
-    /// "Today", "Yesterday" or "Monday, 14 December".
+    private static var names: DateNames { DateNames.for(language) }
+    private static func parts(_ d: Date) -> (day: Int, month: Int, weekday: Int, year: Int) {
+        let c = Calendar.budget().dateComponents([.day, .month, .weekday, .year], from: d)
+        return (c.day ?? 1, (c.month ?? 1) - 1, (c.weekday ?? 1) - 1, c.year ?? 2000)
+    }
+
+    /// "Thursday, 19 November" · "19 noyabr, cümə axşamı" · "19 ноября, четверг".
+    static func fullDate(_ d: Date, withYear: Bool = false) -> String {
+        let p = parts(d), n = names
+        let year = withYear ? " \(p.year)" : ""
+        if language == .en { return "\(n.weekdays[p.weekday]), \(p.day) \(n.months[p.month])\(year)" }
+        return "\(p.day) \(n.monthsInDate[p.month])\(year), \(n.weekdays[p.weekday])"
+    }
+
+    /// "Today", "Yesterday" or the full date, e.g. "19 noyabr, cümə axşamı".
     static func dayTitle(_ d: Date, calendar: Calendar = .budget()) -> String {
         if calendar.isDateInToday(d) { return t("common.today") }
         if calendar.isDateInYesterday(d) { return t("common.yesterday") }
-        return capitalized(date(d, "EEEEdMMMM"))
+        let otherYear = calendar.component(.year, from: d) != calendar.component(.year, from: Date())
+        return capitalized(fullDate(d, withYear: otherYear))
     }
 
-    static func shortDay(_ d: Date) -> String { date(d, "dMMM") }
+    /// "19 Nov" · "19 noy" · "19 нояб."
+    static func shortDay(_ d: Date) -> String {
+        let p = parts(d)
+        return "\(p.day) \(names.shortMonths[p.month])"
+    }
+
+    /// "17–23 Nov" within one month, "28 Oct – 3 Nov" across two.
+    static func dayRange(_ a: Date, _ b: Date) -> String {
+        let p = parts(a), q = parts(b)
+        if p.month == q.month && p.year == q.year { return "\(p.day)–\(q.day) \(names.shortMonths[q.month])" }
+        return "\(shortDay(a)) – \(shortDay(b))"
+    }
+
+    /// "November 2026" · "Noyabr 2026" · "Ноябрь 2026"
+    static func monthYear(_ d: Date) -> String {
+        let p = parts(d)
+        return capitalized(names.months[p.month]) + " \(p.year)"
+    }
+
+    /// Short weekday for chart labels: "Thu" · "C.a" · "Чт"
+    static func shortWeekday(_ d: Date) -> String {
+        var s = names.shortWeekdays[parts(d).weekday]
+        if s.hasSuffix(".") { s.removeLast() }
+        return capitalized(s)
+    }
 
     static func monthName(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = locale
-        f.dateFormat = "LLLL"
-        let m = f.string(from: d)
-        return language == .ru ? m.lowercased() : capitalized(m)
+        let m = names.months[parts(d).month]
+        return language == .ru ? m : capitalized(m)
     }
+}
+
+/// Month and weekday names, written out so dates always follow the app's language
+/// (the phone's own date data may not match the language picked in the app).
+struct DateNames {
+    let months: [String]        // standalone: "noyabr", "ноябрь"
+    let monthsInDate: [String]  // inside a date: "19 ноября"
+    let shortMonths: [String]
+    let weekdays: [String]      // Sunday first
+    let shortWeekdays: [String]
+
+    static func `for`(_ lang: AppLanguage) -> DateNames {
+        switch lang {
+        case .en: return en
+        case .az: return az
+        case .ru: return ru
+        }
+    }
+
+    static let en: DateNames = {
+        let m = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        return DateNames(months: m, monthsInDate: m,
+                         shortMonths: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                         weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                         shortWeekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])
+    }()
+
+    static let az: DateNames = {
+        let m = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"]
+        return DateNames(months: m, monthsInDate: m,
+                         shortMonths: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avq", "sen", "okt", "noy", "dek"],
+                         weekdays: ["bazar", "bazar ertəsi", "çərşənbə axşamı", "çərşənbə", "cümə axşamı", "cümə", "şənbə"],
+                         shortWeekdays: ["B.", "B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş."])
+    }()
+
+    static let ru = DateNames(
+        months: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
+        monthsInDate: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+        shortMonths: ["янв.", "февр.", "мар.", "апр.", "мая", "июн.", "июл.", "авг.", "сент.", "окт.", "нояб.", "дек."],
+        weekdays: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
+        shortWeekdays: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"])
+
 }
