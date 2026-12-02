@@ -14,6 +14,10 @@ struct SettingsView: View {
                 NavigationLink { CaptureSetupView() } label: { automationCard }
             }
 
+            if CloudConfig.isOn {
+                CloudSyncSection()
+            }
+
             Section(L.t("settings.language")) {
                 Picker(L.t("settings.language"), selection: $settings.language) {
                     ForEach(AppLanguage.allCases) { lang in

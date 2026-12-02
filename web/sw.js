@@ -1,6 +1,6 @@
 // Keeps the app working offline. Bump VERSION when any file below changes.
-const VERSION = 'qq-web-1';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
+const VERSION = 'qq-web-2';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'sync.js', 'firebase-config.js', 'auth.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {

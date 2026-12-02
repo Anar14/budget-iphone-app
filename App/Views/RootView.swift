@@ -58,12 +58,21 @@ struct RootView: View {
                 LockScreen()
             }
         }
+        .onAppear { CloudSync.shared.appBecameActive() }
+        // Messages from Google sign-in and sync ("Signed in", "Could not sign in" …).
+        .onChange(of: CloudSync.shared.message) { _, text in
+            guard let text else { return }
+            undo.show(text)
+            CloudSync.shared.message = nil
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
                 lock.lockIfNeeded(settings)
+                CloudSync.shared.appWentToBackground()
             case .active:
                 NotificationService.rescheduleSubscriptions(context)
+                CloudSync.shared.appBecameActive()
             default:
                 break
             }

@@ -126,7 +126,8 @@ function upgrade(s) {
   for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; }
   return s;
 }
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } };
+let Sync = null; // Google sign-in and cloud sync (sync.js); null when it is not set up
+const persist = () => { const j = JSON.stringify(S); try { localStorage.setItem(KEY, j); } catch (e) { storageOK = false; } if (Sync) Sync.changed(j); };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const ui = { tab: 'home', page: null, f: { w: 'all', type: 'all', q: '' }, rep: { mode: 'month', a: TD }, sheet: null, toast: null, onb: null };
@@ -353,7 +354,8 @@ function setScr() {
   <h2 class="h">${t('appearance')}</h2>${seg('theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]], S.theme, t('appearance'))}
   ${tr('large', S.large, t('large'), t('largeHint'))}</section>
   <section class="card">${nav('wallets', t('walletsCats'), S.wallets.filter(w => !w.hidden).map(w => wn(w.id)).join(', '), 'card')}${nav('rates', t('rates'), Object.entries(S.rates).slice(0, 2).map(([c, r]) => `${c} ${nf(r, 2)}`).join(' · '), 'globe')}${nav('import', t('import'), 'CSV', 'inc')}${nav('export', t('export'), t('exportSub'), 't_rep')}</section>
-  <section class="card pad"><h2 class="h" style="margin-top:0">${t('data')}</h2><p class="t2 para" style="margin:0 0 4px">${t('dataHint')}</p><p class="t2" style="margin:0 0 10px">${t('lastBackup', { d: S.lastBackup ? short(S.lastBackup) : t('never') })}</p>
+  ${Sync ? Sync.section() : ''}
+  <section class="card pad"><h2 class="h" style="margin-top:0">${t('data')}</h2><p class="t2 para" style="margin:0 0 4px">${t(Sync && Sync.signedIn() ? 'dataHintSync' : 'dataHint')}</p><p class="t2" style="margin:0 0 10px">${t('lastBackup', { d: S.lastBackup ? short(S.lastBackup) : t('never') })}</p>
   <div class="btns"><button class="btn" data-act="backup">${svg('dl', 'ico')} ${t('backup')}</button><button class="btn sec" data-act="restore">${svg('up', 'ico')} ${t('restore')}</button></div>
   <div style="height:14px"></div><button class="btn danger" data-act="erase">${t('erase')}</button></section>
   ${standalone() ? '' : `<section class="card pad"><h2 class="h" style="margin-top:0">${t('install')}</h2><p class="t2 para" style="margin:0">${t('installHint')}</p>${installEvt ? `<button class="btn" style="margin-top:10px" data-act="install">${t('installBtn')}</button>` : ''}</section>`}
@@ -370,7 +372,7 @@ function onboarding() {
   <button class="link" data-act="onbcard">+ ${t('addCard')}</button>
   <div class="two"><div class="t1" style="padding-left:4px">${t('cash')}</div><input class="in num" data-ob="cash" value="${esc(o.cash)}" inputmode="decimal" placeholder="${t('balToday')}" aria-label="${t('cash')}, ${t('balToday')}"></div></section>
   <button class="btn wide" data-act="onbstart">${t('start')}</button>
-  <div class="btns" style="justify-content:center;margin-top:12px"><button class="link" data-act="sample">${t('trySample')}</button><button class="link" data-act="restore">${t('restore')}</button></div></div>`;
+  <div class="btns" style="justify-content:center;margin-top:12px"><button class="link" data-act="sample">${t('trySample')}</button><button class="link" data-act="restore">${t('restore')}</button>${Sync ? Sync.onboardingButton() : ''}</div></div>`;
 }
 function finishOnboarding() {
   const o = ui.onb; S.wallets = [];
@@ -930,11 +932,11 @@ document.addEventListener('click', e => {
           const j = JSON.parse(text); const data = j && j.data ? j.data : j;
           if (!data || !Array.isArray(data.tx) || !Array.isArray(data.wallets)) throw 0;
           if (S.onboarded && S.tx.length && !confirm(t('restoreAsk'))) return;
-          const before = snap(); S = upgrade(data); S.onboarded = true; ui.sheet = null; ui.page = null; ui.tab = 'home'; toast(t('restored'), before); render();
+          const before = snap(); S = upgrade(data); S.onboarded = true; if (Sync) Sync.relink(); ui.sheet = null; ui.page = null; ui.tab = 'home'; toast(t('restored'), before); render();
         } catch (err) { alert(t('badFile')); }
       });
       return;
-    case 'erase': if (!confirm(t('eraseAsk'))) return; { const l = S.lang; S = blank(l); ui.sheet = null; ui.page = null; ui.tab = 'home'; ui.toast = null; } break;
+    case 'erase': if (!confirm(t('eraseAsk'))) return; if (Sync) Sync.beforeErase(); { const l = S.lang; S = blank(l); ui.sheet = null; ui.page = null; ui.tab = 'home'; ui.toast = null; } break;
     case 'install': if (installEvt) { installEvt.prompt(); installEvt = null; } break;
     case 'onbcard': ui.onb.cards.push({ name: '', bal: '' }); break;
     case 'onbstart': finishOnboarding(); break;
@@ -944,7 +946,7 @@ document.addEventListener('click', e => {
     case 'rnav': ui.rep.a = shift(ui.rep.mode, ui.rep.a, +v); if (ui.rep.a > TD) ui.rep.a = TD; break;
     case 'rday': ui.rep = { mode: 'day', a: v }; scrollTop(); break;
     case 'undo': if (ui.toast && ui.toast.undo) { S = JSON.parse(ui.toast.undo); ui.toast = null; if (ui.sheet && !['wallets', 'wallet', 'cat'].includes(ui.sheet.kind)) ui.sheet = null; else if (ui.sheet) ui.sheet = { kind: 'wallets' }; } break;
-    default: return;
+    default: if (Sync) Sync.act(a); return;
   }
   if (full) render(); else renderSheet();
   // Keep keyboard focus on the control that was used.
@@ -986,6 +988,16 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const before = TD; refreshToday(); if (TD !== before && !ui.sheet) render(); } });
 window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { S = upgrade(JSON.parse(e.newValue)); if (!ui.sheet) render(); } catch (err) {} } });
 
+if (window.QQSync) Sync = window.QQSync({
+  D, t, esc, loc, BASE_CATS, blank,
+  today: () => TD,
+  get: () => S,
+  set: s => { S = upgrade(s); },
+  save: persist,
+  toast: msg => toast(msg),
+  // After a sync: redraw, unless the person is in the middle of something (an open sheet).
+  refresh: soft => { if (soft && ui.tab !== 'settings') return; if (!ui.sheet) render(); },
+});
 render();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

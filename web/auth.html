@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Qəpik-quruş</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:48px 16px;background:#FAF8F5;color:#1E1A1A}a{color:#7A1F2B;font-weight:600}@media(prefers-color-scheme:dark){body{background:#121010;color:#F2EEEA}a{color:#E8B4A0}}</style>
+</head>
+<body>
+<p>Qəpik-quruş…</p>
+<p><a id="back" href="./">Qəpik-quruş</a></p>
+<script>
+// Google sends the sign-in result here (after "#"). Pass it on to the iPhone app or to the website.
+(function () {
+  var h = location.hash.slice(1), state = new URLSearchParams(h).get('state') || '';
+  if (/\.app$/.test(state)) {
+    var u = 'qepikqurus://auth#' + h;
+    document.getElementById('back').href = u;
+    location.replace(u);
+  } else {
+    try { localStorage.setItem('qepik-qurus-auth-return', JSON.stringify(h)); } catch (e) {}
+    location.replace('./');
+  }
+})();
+</script>
+</body>
+</html>

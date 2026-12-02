@@ -14,6 +14,7 @@ Built from the product plan and the clickable design mock-up in the "Budget plan
 - Reports by day, week (Monday to Sunday) and month, with categories, change against last period and top places.
 - Optional monthly budget ("Safe to spend today"), category limits with an 80% warning, and savings goals.
 - Optional Face ID lock, Spendee CSV import, Excel (.xlsx) and CSV export.
+- Optional Google sign-in that keeps the history in Firebase (free plan) and syncs it with the website: see `docs/CLOUD-SYNC.md` and, for the one-time setup, `docs/CLOUD-SYNC-SETUP.md`.
 - Azerbaijani, English and Russian, switchable inside the app. Dynamic Type and VoiceOver labels throughout.
 - Not yet: bank SMS capture (next update), home screen widget, monthly summary notification.
 
