@@ -24,7 +24,7 @@ final class CloudRecordsTests: XCTestCase {
         let kapital = Wallet(name: "Kapital Bank", kind: .card, startingBalanceMinor: 100_000, sortOrder: 0, cardMatch: "Kapital")
         let cash = Wallet(name: "Cash", kind: .cash, startingBalanceMinor: 2_000, sortOrder: 1)
         ctx.insert(kapital); ctx.insert(cash)
-        let pets = Category(systemKey: nil, customName: "Pets", kind: .expense, icon: "pawprint", colorHex: "0E7C86", sortOrder: 30)
+        let pets = Budget.Category(systemKey: nil, customName: "Pets", kind: .expense, icon: "pawprint", colorHex: "0E7C86", sortOrder: 30)
         pets.monthlyLimitMinor = 5_000
         ctx.insert(pets)
         let groceries = try XCTUnwrap(EntryService.category(key: "groceries", ctx))
@@ -64,7 +64,7 @@ final class CloudRecordsTests: XCTestCase {
         let wallets = try b.context.fetch(FetchDescriptor<Wallet>())
         XCTAssertEqual(wallets.first { $0.name == "Kapital Bank" }?.balanceMinor, kapital.balanceMinor)
         XCTAssertEqual(sb.monthlyBudgetMinor, 120_000)
-        XCTAssertEqual(try b.context.fetchCount(FetchDescriptor<Category>()), 20, "19 built-in plus Pets, no duplicates")
+        XCTAssertEqual(try b.context.fetchCount(FetchDescriptor<Budget.Category>()), 20, "19 built-in plus Pets, no duplicates")
     }
 
     func testWebsiteRecordIsUnderstood() throws {
