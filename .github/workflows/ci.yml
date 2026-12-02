@@ -68,6 +68,16 @@ jobs:
           else
             echo "No screenshots were made"
           fi
+      - name: Print screenshots into the log (small JPEGs, for reviewing a pull request)
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          [ -d screenshots ] || exit 0
+          for f in screenshots/*.png; do
+            sips -Z 1000 -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "SHOT-BEGIN $(basename "${f%.png}")"
+            base64 -i "${f%.png}.jpg" | tr -d '\n'; echo
+            echo "SHOT-END"
+          done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
