@@ -148,4 +148,28 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(try keys("az"), en)
         XCTAssertEqual(try keys("ru"), en)
     }
+
+    /// Dates follow the language picked in the app, with names written out by the app itself.
+    func testDatesUseAppLanguage() {
+        var c = DateComponents(); c.year = 2026; c.month = 11; c.day = 19; c.hour = 12
+        let thu = Calendar.budget().date(from: c)!
+        var e = DateComponents(); e.year = 2026; e.month = 11; e.day = 23; e.hour = 12
+        let mon = Calendar.budget().date(from: e)!
+
+        L.setLanguage(.az)
+        XCTAssertEqual(L.capitalized(L.fullDate(thu)), "Cümə axşamı, 19 noyabr")
+        XCTAssertEqual(L.shortDay(thu), "19 noy")
+        XCTAssertEqual(L.monthYear(thu), "Noyabr 2026")
+        XCTAssertEqual(L.dayRange(thu, mon), "19–23 noy")
+
+        L.setLanguage(.ru)
+        XCTAssertEqual(L.capitalized(L.fullDate(thu)), "Четверг, 19 ноября")
+        XCTAssertEqual(L.shortDay(thu), "19 нояб.")
+        XCTAssertEqual(L.monthYear(thu), "Ноябрь 2026")
+
+        L.setLanguage(.en)
+        XCTAssertEqual(L.fullDate(thu), "Thursday, 19 November")
+        XCTAssertEqual(L.shortDay(thu), "19 Nov")
+        XCTAssertEqual(L.shortWeekday(thu), "Thu")
+    }
 }

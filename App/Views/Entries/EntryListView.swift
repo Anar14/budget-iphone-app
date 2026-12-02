@@ -14,9 +14,21 @@ struct EntryListView: View {
     @State private var categoryID: UUID?
     @State private var search = ""
     @State private var editing: Entry?
+    /// Set when opened from a report: only this stretch of days, shown as a pill that clears it.
+    @State private var period: Period?
+    private let periodTitle: String
 
     init(walletFilter: Wallet?) {
         _walletID = State(initialValue: walletFilter?.id)
+        periodTitle = ""
+    }
+
+    /// From Reports: one category's spending in the period being looked at.
+    init(categoryID: UUID?, period: Period, periodTitle: String) {
+        _categoryID = State(initialValue: categoryID)
+        _kindFilter = State(initialValue: "expense")
+        _period = State(initialValue: period)
+        self.periodTitle = periodTitle
     }
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived } }
@@ -27,6 +39,7 @@ struct EntryListView: View {
             if let w = walletID, e.wallet?.id != w && e.toWallet?.id != w { return false }
             if kindFilter != "all" && e.kindRaw != kindFilter { return false }
             if let c = categoryID, e.category?.id != c { return false }
+            if let p = period, !p.contains(e.date) { return false }
             if !q.isEmpty {
                 let hay = [e.merchant, e.note, e.friendName, e.tagsText, e.category?.displayName ?? "",
                            e.wallet?.displayName ?? "", e.toWallet?.displayName ?? ""].joined(separator: " ").lowercased()
@@ -114,6 +127,22 @@ struct EntryListView: View {
 
     private var filters: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if period != nil {
+                Button { period = nil; categoryID = nil; kindFilter = "all" } label: {
+                    HStack(spacing: 6) {
+                        Text(L.t("reports.allIn", categoryID.flatMap { id in EntryService.categories(context).first { $0.id == id }?.displayName } ?? L.t("cat.other"), periodTitle))
+                            .lineLimit(1)
+                        Image(systemName: "xmark").font(.caption.weight(.bold))
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 40)
+                    .foregroundStyle(Color.brand)
+                    .background(Color.brandTint, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(L.t("list.clearFilter"))
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ChipButton(title: L.t("common.all"), selected: walletID == nil) { walletID = nil }

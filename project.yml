@@ -23,11 +23,14 @@ targets:
     platform: iOS
     sources:
       - path: App
+      - path: Shared
     dependencies:
       - package: BudgetKit
+      - target: BudgetWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: az.anar.budget
+        CODE_SIGN_ENTITLEMENTS: App/Budget.entitlements
         PRODUCT_NAME: Budget
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -47,6 +50,35 @@ targets:
         NSFaceIDUsageDescription: "Face ID keeps your budget private."
         LSApplicationCategoryType: public.app-category.finance
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: az.anar.budget
+            CFBundleURLSchemes: [qepikqurus]
+  # The Home Screen widget: today's spending and what is safe to spend.
+  BudgetWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Shared
+      - path: App/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: az.anar.budget.widget
+        PRODUCT_NAME: BudgetWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Widget/BudgetWidget.entitlements
+        SKIP_INSTALL: YES
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: "Qəpik-quruş"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleLocalizations: [en, az, ru]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   BudgetTests:
     type: bundle.unit-test
     platform: iOS

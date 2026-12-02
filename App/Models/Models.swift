@@ -262,6 +262,8 @@ final class SavingsGoal {
     var name: String = ""
     var targetMinor: Int = 0
     var savedMinor: Int = 0
+    /// A reached goal the person put away; it is folded under "Archived".
+    var isArchived: Bool = false
     var createdAt: Date = Date()
 
     init(name: String, targetMinor: Int) {

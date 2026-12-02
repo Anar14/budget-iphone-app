@@ -8,6 +8,7 @@ struct CategoryPicker: View {
     let kind: CategoryKind
     @Binding var selection: UUID?
     var compact = false
+    var guessed: UUID? = nil
     var onPick: (() -> Void)? = nil
 
     @State private var showAll = false
@@ -22,7 +23,7 @@ struct CategoryPicker: View {
         return VStack(alignment: .leading, spacing: 4) {
             FlowLayout {
                 ForEach(shown) { c in
-                    ChipButton(title: c.displayName, colorHex: c.colorHex, selected: selection == c.id) {
+                    ChipButton(title: c.displayName, colorHex: c.colorHex, selected: selection == c.id, guessed: guessed == c.id && selection == c.id) {
                         selection = c.id
                         onPick?()
                     }
@@ -57,12 +58,14 @@ struct QuickAddView: View {
     @Environment(UndoCenter.self) private var undo
     @Query(sort: [SortDescriptor(\Wallet.sortOrder), SortDescriptor(\Wallet.createdAt)]) private var allWallets: [Wallet]
 
-    @State private var kind: EntryKind = .expense
+    @State private var kind: EntryKind
     @State private var amountText = ""
     @State private var currency = "AZN"
     @State private var aznText = ""
     @State private var categoryID: UUID?
     @State private var userPickedCategory = false
+    /// The place name the category was guessed from, shown as "Guessed from Bravo".
+    @State private var guessedFrom: String?
     @State private var walletID: UUID?
     @State private var toWalletID: UUID?
     @State private var feeText = ""
@@ -72,6 +75,11 @@ struct QuickAddView: View {
     @State private var settleUp = false
     @State private var friendName = ""
     @State private var loaded = false
+    @State private var savedCount = 0
+
+    init(initialKind: EntryKind = .expense) {
+        _kind = State(initialValue: initialKind)
+    }
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived } }
     private var amountMinor: Int? { MoneyField.minor(amountText, currency: kind == .expense ? currency : "AZN") }
@@ -80,6 +88,13 @@ struct QuickAddView: View {
         amountMinor != nil && walletID != nil && !sameWallets && (kind != .transfer || toWalletID != nil)
     }
     private var isForeign: Bool { kind == .expense && currency != "AZN" }
+    private static let quickCurrencies = ["AZN", "USD", "EUR"]
+
+    /// "Save 12.50 AZN" on the big button, so the amount is checked once more before saving.
+    private var saveTitle: String {
+        guard !amountText.isEmpty else { return L.t("common.save") }
+        return L.t("add.saveAmount", AmountKeypad.display(amountText) + " " + (isForeign ? currency : "AZN"))
+    }
 
     var body: some View {
         NavigationStack {
@@ -91,11 +106,12 @@ struct QuickAddView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Spacer(minLength: 0)
                         Text(AmountKeypad.display(amountText))
-                            .font(.system(size: 44, weight: .bold, design: .rounded))
+                            .font(.system(size: 48, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(amountText.isEmpty ? Color.secondary : Color.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
+                            .contentTransition(.numericText())
                         Text(isForeign ? currency : "AZN")
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.secondary)
@@ -106,7 +122,7 @@ struct QuickAddView: View {
                     .accessibilityLabel(L.t("add.amount"))
                     .accessibilityValue(AmountKeypad.display(amountText) + " " + (isForeign ? currency : "AZN"))
 
-                    AmountKeypad(text: $amountText)
+                    if kind == .expense { currencyRow }
 
                     if kind == .transfer { transferFields } else { entryFields }
 
@@ -121,17 +137,25 @@ struct QuickAddView: View {
                                 .datePickerStyle(.compact)
                         }
                     }
-
-                    Button(L.t("common.save"), action: save)
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(!canSave)
-                        .padding(.top, 6)
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, 16)
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.screen)
+            // The save button and the keypad stay at the bottom, under the thumb.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 8) {
+                    Button(saveTitle, action: save)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(!canSave)
+                    AmountKeypad(text: $amountText)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+                .background(Color.screen.shadow(.drop(color: .black.opacity(0.06), radius: 8, y: -4)))
+            }
             .navigationTitle(L.t("add.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -141,9 +165,11 @@ struct QuickAddView: View {
                 }
             }
         }
+        .sensoryFeedback(.success, trigger: savedCount)
         .onAppear(perform: load)
         .onChange(of: kind) { _, newKind in
             userPickedCategory = false
+            guessedFrom = nil
             settleUp = false
             if newKind == .transfer {
                 if toWalletID == nil || toWalletID == walletID {
@@ -156,50 +182,75 @@ struct QuickAddView: View {
         }
         .onChange(of: merchant) { _, text in
             guard !userPickedCategory, kind != .transfer else { return }
-            if let c = EntryService.suggestCategory(merchant: text, kind: kind == .income ? .income : .expense, context) {
+            let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let c = EntryService.suggestCategory(merchant: name, kind: kind == .income ? .income : .expense, context) {
                 categoryID = c.id
+                guessedFrom = name.isEmpty ? nil : name
+            } else {
+                guessedFrom = nil
             }
         }
     }
 
     // MARK: Fields
 
+    /// AZN, USD, EUR and "…" right under the amount, then the AZN the bank took for foreign payments.
+    @ViewBuilder private var currencyRow: some View {
+        HStack(spacing: 8) {
+            Spacer(minLength: 0)
+            ForEach(Self.quickCurrencies, id: \.self) { c in
+                ChipButton(title: c, selected: currency == c) { currency = c; aznText = "" }
+            }
+            Menu {
+                ForEach(Currency.common.filter { !Self.quickCurrencies.contains($0) }, id: \.self) { c in
+                    Button(c) { currency = c; aznText = "" }
+                }
+            } label: {
+                ChipLabel(title: Self.quickCurrencies.contains(currency) ? "…" : currency,
+                          selected: !Self.quickCurrencies.contains(currency))
+            }
+            .accessibilityLabel(L.t("add.otherCurrency"))
+            Spacer(minLength: 0)
+        }
+        if isForeign {
+            LabeledField(label: L.t("add.aznCharged")) {
+                HStack(spacing: 8) {
+                    TextField(estimateText, text: $aznText)
+                        .keyboardType(.decimalPad)
+                        .monospacedDigit()
+                        .accessibilityLabel(L.t("add.aznCharged"))
+                    if aznText.isEmpty {
+                        Pill(text: L.t("add.estimate"), color: .goldText, background: .goldTint)
+                    }
+                    Text("AZN").foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 12)
+                .frame(minHeight: 48)
+                .background(Color.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.line, lineWidth: 1.5))
+                Text(aznText.isEmpty ? L.t("add.aznEstimate", estimateText) : L.t("add.aznChargedHint"))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
     @ViewBuilder private var entryFields: some View {
+        LabeledField(label: L.t("add.note")) {
+            TextInput(title: L.t("add.note"), text: $merchant)
+        }
+
         LabeledField(label: L.t("add.category")) {
-            CategoryPicker(kind: kind == .income ? .income : .expense, selection: $categoryID, compact: true) {
+            if let guessedFrom, !userPickedCategory {
+                Label(L.t("add.guessed", guessedFrom), systemImage: "sparkles")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.goldText)
+            }
+            CategoryPicker(kind: kind == .income ? .income : .expense, selection: $categoryID, compact: true,
+                           guessed: userPickedCategory || guessedFrom == nil ? nil : categoryID) {
                 userPickedCategory = true
             }
         }
         LabeledField(label: L.t("add.wallet")) { WalletChips(wallets: wallets, selection: $walletID) }
-
-        if kind == .expense {
-            LabeledField(label: L.t("add.currency")) {
-                FlowLayout {
-                    ForEach(["AZN", "USD", "EUR"], id: \.self) { c in
-                        ChipButton(title: c, selected: currency == c) { currency = c; aznText = "" }
-                    }
-                    Menu {
-                        ForEach(Currency.common.filter { !["AZN", "USD", "EUR"].contains($0) }, id: \.self) { c in
-                            Button(c) { currency = c; aznText = "" }
-                        }
-                    } label: {
-                        ChipLabel(title: ["AZN", "USD", "EUR"].contains(currency) ? L.t("common.more") : currency,
-                                  selected: !["AZN", "USD", "EUR"].contains(currency))
-                    }
-                    .accessibilityLabel(L.t("add.otherCurrency"))
-                }
-                if isForeign {
-                    Text(L.t("add.aznCharged")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary).padding(.top, 6)
-                    MoneyField(title: L.t("add.aznCharged"), text: $aznText)
-                    Text(aznText.isEmpty ? L.t("add.aznEstimate", estimateText) : L.t("add.aznChargedHint"))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-        }
-
-        LabeledField(label: L.t("add.note")) {
-            TextInput(title: L.t("add.note"), text: $merchant)
-        }
 
         if kind == .expense {
             Toggle(isOn: $settleUp) {
@@ -306,6 +357,8 @@ struct QuickAddView: View {
         try? context.save()
         settings.lastWalletID = walletID?.uuidString
         for e in created where e.kind == .expense { EntryService.checkLimit(for: e, context, settings: settings) }
+        savedCount += 1
+        WidgetSnapshot.refresh(context, settings: settings)
 
         let ctx = context
         undo.show(L.t("toast.saved")) {
