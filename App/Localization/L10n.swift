@@ -94,15 +94,14 @@ enum L {
         return (c.day ?? 1, (c.month ?? 1) - 1, (c.weekday ?? 1) - 1, c.year ?? 2000)
     }
 
-    /// "Thursday, 19 November" · "19 noyabr, cümə axşamı" · "19 ноября, четверг".
+    /// Weekday first in every language: "Thursday, 19 November" · "cümə axşamı, 19 noyabr" · "четверг, 19 ноября".
     static func fullDate(_ d: Date, withYear: Bool = false) -> String {
         let p = parts(d), n = names
         let year = withYear ? " \(p.year)" : ""
-        if language == .en { return "\(n.weekdays[p.weekday]), \(p.day) \(n.months[p.month])\(year)" }
-        return "\(p.day) \(n.monthsInDate[p.month])\(year), \(n.weekdays[p.weekday])"
+        return "\(n.weekdays[p.weekday]), \(p.day) \(n.monthsInDate[p.month])\(year)"
     }
 
-    /// "Today", "Yesterday" or the full date, e.g. "19 noyabr, cümə axşamı".
+    /// "Today", "Yesterday" or the full date, e.g. "Cümə axşamı, 19 noyabr".
     static func dayTitle(_ d: Date, calendar: Calendar = .budget()) -> String {
         if calendar.isDateInToday(d) { return t("common.today") }
         if calendar.isDateInYesterday(d) { return t("common.yesterday") }

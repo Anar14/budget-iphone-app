@@ -99,11 +99,10 @@ const DN = {
         w: ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'], ws: ['вс','пн','вт','ср','чт','пт','сб'] }
 };
 const dn = () => DN[S.lang] || DN.en;
-// "Thursday, 19 November" · "19 noyabr, cümə axşamı" · "19 ноября, четверг" (year added when asked)
+// Weekday first in every language: "Thursday, 19 November" · "Cümə axşamı, 19 noyabr" · "Четверг, 19 ноября"
 const fullDate = (d, withYear) => {
-  const n = dn(), day = d.getDate(), y = withYear ? ' ' + d.getFullYear() : '';
-  if (S.lang === 'en') return `${n.w[d.getDay()]}, ${day} ${n.m[d.getMonth()]}${y}`;
-  return `${day} ${(n.mg || n.m)[d.getMonth()]}${y}, ${n.w[d.getDay()]}`;
+  const n = dn(), y = withYear ? ' ' + d.getFullYear() : '';
+  return `${n.w[d.getDay()]}, ${d.getDate()} ${(n.mg || n.m)[d.getMonth()]}${y}`;
 };
 // "19 Nov" · "19 noy" · "19 нояб."
 const shortDate = d => `${d.getDate()} ${dn().ms[d.getMonth()]}`;

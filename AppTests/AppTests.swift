@@ -157,13 +157,13 @@ final class AppTests: XCTestCase {
         let mon = Calendar.budget().date(from: e)!
 
         L.setLanguage(.az)
-        XCTAssertEqual(L.fullDate(thu), "19 noyabr, cümə axşamı")
+        XCTAssertEqual(L.capitalized(L.fullDate(thu)), "Cümə axşamı, 19 noyabr")
         XCTAssertEqual(L.shortDay(thu), "19 noy")
         XCTAssertEqual(L.monthYear(thu), "Noyabr 2026")
         XCTAssertEqual(L.dayRange(thu, mon), "19–23 noy")
 
         L.setLanguage(.ru)
-        XCTAssertEqual(L.fullDate(thu), "19 ноября, четверг")
+        XCTAssertEqual(L.capitalized(L.fullDate(thu)), "Четверг, 19 ноября")
         XCTAssertEqual(L.shortDay(thu), "19 нояб.")
         XCTAssertEqual(L.monthYear(thu), "Ноябрь 2026")
 
