@@ -39,7 +39,7 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(L.capitalized(L.date(today, "EEEEdMMMM")))
+                Text(L.capitalized(L.fullDate(today)))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
 

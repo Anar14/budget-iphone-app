@@ -164,7 +164,7 @@ struct ReportsView: View {
     }
 
     private func barLabel(_ day: Date, index: Int) -> String {
-        if kind == .week { return L.capitalized(L.date(day, "EEE")).replacingOccurrences(of: ".", with: "") }
+        if kind == .week { return L.shortWeekday(day) }
         return index % 7 == 0 ? "\(calendar.component(.day, from: day))" : ""
     }
 
@@ -229,12 +229,9 @@ struct ReportsView: View {
     private func periodTitle(_ p: Period) -> String {
         switch p.kind {
         case .day: return L.dayTitle(p.start)
-        case .month: return L.capitalized(L.date(p.start, "LLLLyyyy"))
+        case .month: return L.monthYear(p.start)
         case .week:
-            let f = DateIntervalFormatter()
-            f.locale = L.locale
-            f.dateTemplate = "dMMM"
-            return f.string(from: p.start, to: calendar.date(byAdding: .day, value: -1, to: p.end)!)
+            return L.dayRange(p.start, calendar.date(byAdding: .day, value: -1, to: p.end)!)
         }
     }
 
@@ -243,9 +240,6 @@ struct ReportsView: View {
         if kind == .day { return L.dayTitle(c.start) }
         let full = Period.containing(c.start, kind: kind, calendar: calendar)
         if c.end == full.end { return periodTitle(full) }
-        let f = DateIntervalFormatter()
-        f.locale = L.locale
-        f.dateTemplate = "dMMM"
-        return f.string(from: c.start, to: calendar.date(byAdding: .day, value: -1, to: c.end)!)
+        return L.dayRange(c.start, calendar.date(byAdding: .day, value: -1, to: c.end)!)
     }
 }

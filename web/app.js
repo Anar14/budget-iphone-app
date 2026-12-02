@@ -90,11 +90,38 @@ const loc = () => LOC[S.lang] || 'en-GB';
 const tn = (k, n) => { let f = 'other'; try { f = new Intl.PluralRules(loc()).select(n); } catch (e) {} return t(D[k + '_' + f] ? k + '_' + f : k + '_other', { n }); };
 const nf = (n, f) => { try { return new Intl.NumberFormat(loc(), { minimumFractionDigits: f, maximumFractionDigits: f }).format(n); } catch (e) { return n.toFixed(f); } };
 const fmt = n => nf(n, 2), fmt0 = n => nf(Math.round(n), 0);
-const df = (d, o) => { try { return new Intl.DateTimeFormat(loc(), o).format(d); } catch (e) { return d.toDateString(); } };
+/* ---------- dates in the app's language ----------
+   Month and weekday names are written out here rather than taken from the browser,
+   because many browsers have no Azerbaijani date names and show things like "M11 19, Thu". */
+const DN = {
+  en: { m: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+        mg: null, ms: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        w: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], ws: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] },
+  az: { m: ['yanvar','fevral','mart','aprel','may','iyun','iyul','avqust','sentyabr','oktyabr','noyabr','dekabr'],
+        mg: null, ms: ['yan','fev','mar','apr','may','iyn','iyl','avq','sen','okt','noy','dek'],
+        w: ['bazar','bazar ertəsi','çərşənbə axşamı','çərşənbə','cümə axşamı','cümə','şənbə'], ws: ['B.','B.e.','Ç.a.','Ç.','C.a.','C.','Ş.'] },
+  ru: { m: ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],
+        mg: ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
+        ms: ['янв.','февр.','мар.','апр.','мая','июн.','июл.','авг.','сент.','окт.','нояб.','дек.'],
+        w: ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'], ws: ['вс','пн','вт','ср','чт','пт','сб'] }
+};
+const dn = () => DN[S.lang] || DN.en;
+// Weekday first in every language: "Thursday, 19 November" · "Cümə axşamı, 19 noyabr" · "Четверг, 19 ноября"
+const fullDate = (d, withYear) => {
+  const n = dn(), y = withYear ? ' ' + d.getFullYear() : '';
+  return `${n.w[d.getDay()]}, ${d.getDate()} ${(n.mg || n.m)[d.getMonth()]}${y}`;
+};
+// "19 Nov" · "19 noy" · "19 нояб."
+const shortDate = d => `${d.getDate()} ${dn().ms[d.getMonth()]}`;
+// "November 2026" · "Noyabr 2026" · "Ноябрь 2026"
+const monthYear = d => cap(dn().m[d.getMonth()]) + ' ' + d.getFullYear();
+// "17–23 Nov" in one month, "28 Oct – 3 Nov" across two
+const dateRange = (s, e) => s.getMonth() === e.getMonth() && s.getFullYear() === e.getFullYear()
+  ? `${s.getDate()}–${e.getDate()} ${dn().ms[e.getMonth()]}` : `${shortDate(s)} – ${shortDate(e)}`;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const monthName = d => { const m = df(d, { month: 'long' }); return S.lang === 'ru' ? m.toLowerCase() : cap(m); };
-const short = s => df(parse(s), { day: 'numeric', month: 'short' });
-const dayLabel = s => s === TD ? t('today') : s === iso(addDays(TODAY, -1)) ? t('yesterday') : cap(df(parse(s), { weekday: 'long', day: 'numeric', month: 'long', year: s.slice(0, 4) === TD.slice(0, 4) ? undefined : 'numeric' }));
+const monthName = d => { const m = dn().m[d.getMonth()]; return S.lang === 'ru' ? m : cap(m); };
+const short = s => shortDate(parse(s));
+const dayLabel = s => s === TD ? t('today') : s === iso(addDays(TODAY, -1)) ? t('yesterday') : cap(fullDate(parse(s), s.slice(0, 4) !== TD.slice(0, 4)));
 
 /* ---------- icons (24px line icons) ---------- */
 const P = {rest:'M7 3v8M5 3v4a2 2 0 004 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 3 3 3v9',groc:'M4 9h16l-2 11H6zM8 9l4-6 4 6',bus:'M6 4h12v13H6zM6 12h12M8 20v-3M16 20v-3',car:'M3 15l2-6h14l2 6v4H3zM7 19v2M17 19v2M3 15h18',bag:'M5 8h14l-1 13H6zM9 8a3 3 0 016 0',home:'M3 11l9-8 9 8M5 10v10h14V10',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',rep:'M4 12a8 8 0 0114-5l2-2v6h-6M20 12a8 8 0 01-14 5l-2 2v-6h6',heart:'M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',play:'M6 4l13 8-13 8z',globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',book:'M12 7v13M4 5h5a3 3 0 013 3 3 3 0 013-3h5v13h-6a2 2 0 00-2 2 2 2 0 00-2-2H4z',gift:'M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7C10 3 7 4 8 6M12 7c2-4 5-3 4-1',pct:'M19 5L5 19M7 5a2 2 0 100 4 2 2 0 000-4zM17 15a2 2 0 100 4 2 2 0 000-4z',dots:'M6 12h.01M12 12h.01M18 12h.01',inc:'M12 3v12M7 10l5 5 5-5M4 20h16',tr:'M4 8h15l-4-4M20 16H5l4 4',card:'M3 6h18v12H3zM3 10h18M7 15h4',cash:'M3 7h18v10H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',chev:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',
@@ -276,7 +303,7 @@ function home() {
   const latest = sorted().filter(x => !hw || x.w === hw || x.to === hw).slice(0, 8);
   const g = {}; latest.forEach(x => (g[x.d] = g[x.d] || []).push(x));
   const groups = Object.keys(g).map(d => { const sp = sumE(g[d].filter(x => x.type === 'exp')); return `<div class="dayh"><span>${esc(dayLabel(d))}</span><span class="num">${sp ? '−' + fmt(sp) + ' AZN' : ''}</span></div><section class="card">${g[d].map(txRow).join('')}</section>`; }).join('');
-  const left = `<div class="date">${esc(cap(df(TODAY, { weekday: 'long', day: 'numeric', month: 'long' })))}</div><h1 class="lt">${t('home')}</h1>
+  const left = `<div class="date">${esc(cap(fullDate(TODAY)))}</div><h1 class="lt">${t('home')}</h1>
   ${ws.length ? `<div class="wallets" role="group" aria-label="${t('wallets')}">${allCard}${cards.map(wcard).join('')}${ws.filter(w => w.kind !== 'card').map(wcard).join('')}</div>` : ''}
   ${hero}${month}
   ${due.length ? `<section class="card">${due.map(subRow).join('')}</section>` : ''}`;
@@ -308,10 +335,10 @@ function range(mode, a) {
 }
 const shift = (mode, a, n) => { const d = parse(a); if (mode === 'day') return iso(addDays(d, n)); if (mode === 'week') return iso(addDays(d, 7 * n)); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)); };
 const within = (s, e) => x => x.d >= iso(s) && x.d <= iso(e);
-const fmtRange = (s, e) => { try { return new Intl.DateTimeFormat(loc(), { day: 'numeric', month: 'short' }).formatRange(s, e); } catch (err) { return short(iso(s)) + ' – ' + short(iso(e)); } };
+const fmtRange = dateRange;
 function periodName(mode, s, e) {
   if (mode === 'day') return dayLabel(iso(s));
-  if (mode === 'month') return cap(df(s, { month: 'long', year: 'numeric' }));
+  if (mode === 'month') return monthYear(s);
   return fmtRange(s, e);
 }
 function reports() {
@@ -328,7 +355,7 @@ function reports() {
   if (mode !== 'day') {
     const days = []; for (let d = new Date(s); d <= e; d = addDays(d, 1)) days.push(iso(d));
     const v = days.map(d => sumE(exp.filter(x => x.d === d))); const mx = Math.max(...v, 1);
-    const lab = (d, i) => mode === 'week' ? cap(df(parse(d), { weekday: 'short' })).replace('.', '') : ((i % 7 === 0) ? String(parse(d).getDate()) : '');
+    const lab = (d, i) => mode === 'week' ? cap(dn().ws[parse(d).getDay()]).replace(/\.$/, '') : ((i % 7 === 0) ? String(parse(d).getDate()) : '');
     chart = `<div class="bars" role="group" aria-label="${t('totalSpent')}">${days.map((d, i) => `<button class="bar${d === TD ? ' on' : ''}" data-act="rday" data-v="${d}" ${d > TD ? 'disabled' : ''} aria-label="${esc(dayLabel(d))}: ${fmt(v[i])} AZN"><i style="height:${v[i] / mx * 100}%"></i></button>`).join('')}</div><div class="blab" aria-hidden="true">${days.map((d, i) => `<span>${lab(d, i)}</span>`).join('')}</div><p class="hint" style="margin-top:-4px">${t('tapBar')}</p>`;
   }
   const bc = {}; exp.forEach(x => bc[x.cat] = (bc[x.cat] || 0) + x.amt);
