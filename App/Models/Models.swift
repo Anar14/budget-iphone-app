@@ -272,6 +272,8 @@ final class SavingsGoal {
     var savedMinor: Int = 0
     /// Id shared with the website and other devices (cloud sync). Nil until first synced.
     var cloudID: String?
+    /// A reached goal the person put away; it is folded under "Archived".
+    var isArchived: Bool = false
     var createdAt: Date = Date()
 
     init(name: String, targetMinor: Int) {

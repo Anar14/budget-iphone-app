@@ -188,6 +188,14 @@ final class CloudSync {
         appBecameActive()
     }
 
+    /// After a backup is restored: join it with the account on the next sync instead of replacing the account.
+    func relink() {
+        guard CloudConfig.isOn, account != nil else { return }
+        state.linked = false
+        state.save()
+        dataChanged()
+    }
+
     func signOut() {
         ticker?.cancel(); pending?.cancel()
         account = nil; idToken = nil; status = .idle; lastSync = nil

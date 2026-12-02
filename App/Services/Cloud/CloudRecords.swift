@@ -129,7 +129,7 @@ enum CloudRecords {
             ])
         }
         for g in goals {
-            out[ids.of(g)] = CloudRecord(kind: "goal", d: ["name": g.name, "target": g.targetMinor, "saved": g.savedMinor])
+            out[ids.of(g)] = CloudRecord(kind: "goal", d: ["name": g.name, "target": g.targetMinor, "saved": g.savedMinor, "archived": g.isArchived])
         }
         var map: [String: Any] = [:]
         for r in rules { if let c = r.category { map[r.merchantKey] = ids.of(c) } }
@@ -199,14 +199,14 @@ enum CloudRecords {
             }
             let cat: Category
             if let c { cat = c } else {
-                cat = Category(systemKey: key, kind: .expense, icon: "tag", colorHex: "7A7274", sortOrder: int(d["order"]))
+                cat = Category(systemKey: key, kind: .expense, icon: "ph-tag", colorHex: "7A7274", sortOrder: int(d["order"]))
                 ctx.insert(cat)
             }
             cat.cloudID = cid; lk.cats[cid] = cat
             let name = str(d["name"]).trimmingCharacters(in: .whitespaces)
             cat.customName = name.isEmpty ? nil : name
             cat.kindRaw = bool(d["inc"]) ? CategoryKind.income.rawValue : CategoryKind.expense.rawValue
-            if let icon = optStr(d["icon"]) { cat.icon = icon }
+            if let icon = optStr(d["icon"]), icon.hasPrefix("ph-") { cat.icon = icon }
             if let color = optStr(d["color"]) { cat.colorHex = color.replacingOccurrences(of: "#", with: "").uppercased() }
             cat.isArchived = bool(d["hidden"])
             cat.sortOrder = int(d["order"])
@@ -290,6 +290,7 @@ enum CloudRecords {
             g.name = str(d["name"])
             g.targetMinor = int(d["target"])
             g.savedMinor = int(d["saved"])
+            g.isArchived = bool(d["archived"])
 
         case "rules":
             guard let map = d?["map"] as? [String: Any] else { return }

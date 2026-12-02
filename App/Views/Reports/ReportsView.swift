@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Charts
 import BudgetKit
 
 struct ReportsView: View {
@@ -10,6 +11,12 @@ struct ReportsView: View {
     @State private var kind: PeriodKind = .month
     @State private var anchor = Date()
     @State private var editing: Entry?
+    /// Set from outside (the monthly summary) to open a given month.
+    @Binding var jump: Date?
+
+    init(jump: Binding<Date?> = .constant(nil)) {
+        _jump = jump
+    }
 
     private let calendar = Calendar.budget()
     private var period: Period { Period.containing(anchor, kind: kind, calendar: calendar) }
@@ -56,20 +63,7 @@ struct ReportsView: View {
                 if kind == .day {
                     dayEntries
                 } else if !s.topMerchants.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        SectionTitle(text: L.t("reports.topPlaces"))
-                        ForEach(Array(s.topMerchants.prefix(3).enumerated()), id: \.offset) { i, m in
-                            HStack {
-                                Text(m.name).font(.body.weight(.semibold))
-                                Spacer()
-                                Text(L.money(m.amountMinor)).monospacedDigit()
-                            }
-                            .frame(minHeight: 48)
-                            .accessibilityElement(children: .combine)
-                            if i < min(3, s.topMerchants.count) - 1 { Divider() }
-                        }
-                    }
-                    .card()
+                    topPlaces(s)
                 }
             }
             .padding(.horizontal, 16)
@@ -78,19 +72,104 @@ struct ReportsView: View {
         .background(Color.screen)
         .navigationTitle(L.t("tab.reports"))
         .sheet(item: $editing) { e in EditEntryView(entry: e) }
+        // Swipe left or right to move between periods.
+        .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { v in
+            guard abs(v.translation.width) > abs(v.translation.height) * 2, abs(v.translation.width) > 80 else { return }
+            if v.translation.width < 0 {
+                if canGoNext { anchor = period.shifted(by: 1, calendar: calendar).start }
+            } else {
+                anchor = period.shifted(by: -1, calendar: calendar).start
+            }
+        })
+        .sensoryFeedback(.selection, trigger: period.start)
+        .onAppear(perform: applyJump)
+        .onChange(of: jump) { _, _ in applyJump() }
+    }
+
+    private func applyJump() {
+        guard let j = jump else { return }
+        kind = .month
+        anchor = j
+        jump = nil
+    }
+
+    private func topPlaces(_ s: ReportSummary) -> some View {
+        let top = Array(s.topMerchants.prefix(3))
+        let most = max(1, top.first?.amountMinor ?? 1)
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(text: L.t("reports.topPlaces"))
+            ForEach(Array(top.enumerated()), id: \.offset) { i, m in
+                HStack(spacing: 12) {
+                    Text("\(i + 1)")
+                        .font(.subheadline.weight(.bold))
+                        .frame(width: 30, height: 30)
+                        .foregroundStyle(i == 0 ? Color.goldText : Color.secondary)
+                        .background(i == 0 ? Color.goldTint : Color.chip, in: Circle())
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(m.name).font(.body.weight(.semibold)).lineLimit(1)
+                            Spacer()
+                            Text(L.number(m.amountMinor)).font(.body.weight(.semibold)).monospacedDigit()
+                        }
+                        HStack(spacing: 8) {
+                            Text(visitsText(m.visits)).font(.footnote).foregroundStyle(.secondary)
+                            Meter(value: Double(m.amountMinor) / Double(most), color: i == 0 ? Color.gold : Color.brandFill.opacity(0.5), height: 4)
+                        }
+                    }
+                }
+                .frame(minHeight: 56)
+                .accessibilityElement(children: .combine)
+                if i < top.count - 1 { Divider() }
+            }
+        }
+        .card()
+    }
+
+    private func visitsText(_ n: Int) -> String {
+        let key: String
+        switch L.language {
+        case .ru:
+            if n % 10 == 1 && n % 100 != 11 { key = "reports.visitsOne" }
+            else if (2...4).contains(n % 10) && !(12...14).contains(n % 100) { key = "reports.visitsFew" }
+            else { key = "reports.visitsMany" }
+        default:
+            key = n == 1 ? "reports.visitsOne" : "reports.visitsMany"
+        }
+        return L.t(key, "\(n)")
     }
 
     // MARK: Pieces
 
+    private func previousSpent(_ s: ReportSummary) -> Int {
+        entries.filter { $0.kind == .expense && s.comparedWith.contains($0.date) }.reduce(0) { $0 + $1.amountMinor }
+    }
+
+    /// The spent figure big, the change against the same days before, then income and saved small.
     private func totalsCard(_ s: ReportSummary) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top) {
-                figure(L.t("reports.spent"), L.number(s.spentMinor, fraction: 0), color: .primary)
-                figure(L.t("common.income"), "+" + L.number(s.incomeMinor, fraction: 0), color: .positive)
-                figure(L.t("reports.saved"), L.number(s.savedMinor, fraction: 0), color: .primary)
+            Text(L.t("reports.spent")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(L.number(s.spentMinor, fraction: 0))
+                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                Text("AZN").font(.headline).foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                changePill(s)
             }
-            changePill(s)
+            .accessibilityElement(children: .combine)
+            let prev = previousSpent(s)
+            if prev > 0 {
+                Text(L.t("reports.sameDays", comparedTitle(s), L.money(prev, fraction: 0)))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            HStack(alignment: .top) {
+                figure(L.t("common.income"), "+" + L.number(s.incomeMinor, fraction: 0), color: .positive)
+                figure(L.t("reports.saved"), L.number(s.savedMinor, fraction: 0), color: s.savedMinor < 0 ? .negative : .primary)
+            }
+            .padding(.top, 4)
             if kind != .day {
+                Divider().padding(.vertical, 4)
                 Text(L.t("reports.dailyAvg", L.number(s.dailyAverageMinor)))
                     .font(.footnote).foregroundStyle(.secondary)
                 bars(s)
@@ -103,20 +182,21 @@ struct ReportsView: View {
 
     /// Spending against the same stretch of the previous period: green when lower, amber when higher.
     @ViewBuilder private func changePill(_ s: ReportSummary) -> some View {
-        let previous = entries.filter { $0.kind == .expense && s.comparedWith.contains($0.date) }.reduce(0) { $0 + $1.amountMinor }
+        let previous = previousSpent(s)
         if previous > 0 {
             let pct = Int((Double(s.spentMinor - previous) / Double(previous) * 100).rounded())
-            Pill(text: L.t("reports.change", "\(pct > 0 ? "+" : (pct < 0 ? "−" : ""))\(abs(pct))%", comparedTitle(s)),
+            Pill(text: "\(pct > 0 ? "+" : (pct < 0 ? "−" : ""))\(abs(pct))%",
                  systemImage: pct > 0 ? "arrow.up" : (pct < 0 ? "arrow.down" : nil),
                  color: pct > 0 ? .warning : .positive,
                  background: pct > 0 ? .warningTint : .positiveTint)
+                .accessibilityLabel(L.t("reports.change", "\(pct > 0 ? "+" : (pct < 0 ? "−" : ""))\(abs(pct))%", comparedTitle(s)))
         }
     }
 
     private func figure(_ title: String, _ value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-            Text(value).font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(color)
+            Text(value).font(.headline).monospacedDigit().foregroundStyle(color)
                 .minimumScaleFactor(0.6).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,50 +244,70 @@ struct ReportsView: View {
     }
 
     private func barLabel(_ day: Date, index: Int) -> String {
-        if kind == .week { return L.capitalized(L.date(day, "EEE")).replacingOccurrences(of: ".", with: "") }
+        if kind == .week { return L.shortWeekday(day) }
         return index % 7 == 0 ? "\(calendar.component(.day, from: day))" : ""
     }
 
+    /// A ring of where the money went, then one row per category. Tapping opens those entries.
     private func categoryCard(_ s: ReportSummary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(text: L.t("reports.byCategory"))
             if s.byCategory.isEmpty {
                 Text(L.t("reports.noSpend")).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60)
             } else {
+                Chart(s.byCategory, id: \.categoryID) { c in
+                    SectorMark(angle: .value("AZN", c.amountMinor), innerRadius: .ratio(0.62), angularInset: 1.5)
+                        .cornerRadius(3)
+                        .foregroundStyle(Color(hex: category(c.categoryID)?.colorHex ?? "5C636E"))
+                }
+                .chartBackground { _ in
+                    VStack(spacing: 0) {
+                        Text(L.number(s.spentMinor, fraction: 0)).font(.title3.weight(.bold)).monospacedDigit()
+                        Text("AZN").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(height: 180)
+                .padding(.vertical, 8)
+                .accessibilityHidden(true)
+
                 Text(L.t("reports.vs", comparedTitle(s)))
                     .font(.footnote).foregroundStyle(.secondary).padding(.bottom, 4)
-                let top = s.byCategory.first?.amountMinor ?? 1
                 ForEach(s.byCategory, id: \.categoryID) { c in
-                    let cat = categories.first { $0.id.uuidString == c.categoryID }
-                    HStack(spacing: 12) {
-                        CategoryIcon(cat)
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(cat?.displayName ?? L.t("cat.other")).font(.body.weight(.semibold))
-                                Spacer()
-                                Text(L.number(c.amountMinor)).font(.body.weight(.semibold)).monospacedDigit()
+                    let cat = category(c.categoryID)
+                    NavigationLink {
+                        EntryListView(categoryID: cat?.id, period: period, periodTitle: periodTitle(period))
+                    } label: {
+                        HStack(spacing: 12) {
+                            CategoryIcon(cat)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(cat?.displayName ?? L.t("cat.other")).font(.body.weight(.semibold)).foregroundStyle(Color.primary)
+                                Text("\(Int((c.share * 100).rounded()))%").font(.footnote).foregroundStyle(.secondary)
                             }
-                            Meter(value: Double(c.amountMinor) / Double(max(1, top)), color: Color(hex: cat?.colorHex ?? "5C636E"))
-                            HStack {
-                                Text("\(Int((c.share * 100).rounded()))%")
-                                Spacer()
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(L.number(c.amountMinor)).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Color.primary)
                                 if let ch = c.change {
                                     let pct = Int((ch * 100).rounded())
-                                    Text((pct > 0 ? "+" : "") + "\(pct)%")
-                                        .fontWeight(.semibold)
+                                    Text((pct > 0 ? "+" : (pct < 0 ? "−" : "")) + "\(abs(pct))%")
+                                        .font(.footnote.weight(.semibold))
                                         .foregroundStyle(pct > 0 ? Color.warning : Color.positive)
                                 }
                             }
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                         }
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.vertical, 8)
+                    .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                 }
             }
         }
         .card()
+    }
+
+    private func category(_ id: String?) -> Category? {
+        categories.first { $0.id.uuidString == id }
     }
 
     private var dayEntries: some View {
@@ -229,12 +329,9 @@ struct ReportsView: View {
     private func periodTitle(_ p: Period) -> String {
         switch p.kind {
         case .day: return L.dayTitle(p.start)
-        case .month: return L.capitalized(L.date(p.start, "LLLLyyyy"))
+        case .month: return L.monthYear(p.start)
         case .week:
-            let f = DateIntervalFormatter()
-            f.locale = L.locale
-            f.dateTemplate = "dMMM"
-            return f.string(from: p.start, to: calendar.date(byAdding: .day, value: -1, to: p.end)!)
+            return L.dayRange(p.start, calendar.date(byAdding: .day, value: -1, to: p.end)!)
         }
     }
 
@@ -243,9 +340,6 @@ struct ReportsView: View {
         if kind == .day { return L.dayTitle(c.start) }
         let full = Period.containing(c.start, kind: kind, calendar: calendar)
         if c.end == full.end { return periodTitle(full) }
-        let f = DateIntervalFormatter()
-        f.locale = L.locale
-        f.dateTemplate = "dMMM"
-        return f.string(from: c.start, to: calendar.date(byAdding: .day, value: -1, to: c.end)!)
+        return L.dayRange(c.start, calendar.date(byAdding: .day, value: -1, to: c.end)!)
     }
 }

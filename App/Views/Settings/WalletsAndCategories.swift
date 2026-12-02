@@ -230,7 +230,8 @@ struct EditCategoryView: View {
     let kind: CategoryKind
 
     @State private var name = ""
-    @State private var icon = "tag"
+    @State private var icon = "ph-tag"
+    @State private var iconSearch = ""
     @State private var color = "5C636E"
     @State private var loaded = false
 
@@ -246,18 +247,26 @@ struct EditCategoryView: View {
                 }
                 LabeledField(label: L.t("cats.name")) { TextInput(title: L.t("cats.name"), text: $name) }
                 LabeledField(label: L.t("cats.icon")) {
-                    LazyVGrid(columns: columns, spacing: 8) {
-                        ForEach(Seed.iconChoices, id: \.self) { i in
-                            Button { icon = i } label: {
-                                Image(systemName: i)
-                                    .font(.title3)
-                                    .frame(width: 52, height: 52)
-                                    .background(icon == i ? Color.brandTint : Color.card, in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(icon == i ? Color.brand : .clear, lineWidth: 2))
+                    TextInput(title: L.t("cats.iconSearch"), text: $iconSearch, placeholder: L.t("cats.iconSearch"))
+                    let groups = filteredIconGroups
+                    if groups.isEmpty {
+                        Text(L.t("cats.iconNone")).font(.footnote).foregroundStyle(.secondary).padding(.vertical, 8)
+                    }
+                    ForEach(groups, id: \.title) { g in
+                        Text(g.title).font(.footnote.weight(.bold)).foregroundStyle(.secondary).padding(.top, 8)
+                        LazyVGrid(columns: columns, spacing: 8) {
+                            ForEach(g.icons, id: \.self) { i in
+                                Button { icon = i } label: {
+                                    CategoryGlyph(name: i, size: 24)
+                                        .foregroundStyle(icon == i ? Color.white : Color.primary)
+                                        .frame(width: 52, height: 52)
+                                        .background(icon == i ? Color.brandFill : Color.card, in: RoundedRectangle(cornerRadius: 12))
+                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(icon == i ? Color.brandFill : Color.line, lineWidth: 1.5))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(String(i.dropFirst(3)).replacingOccurrences(of: "-", with: " "))
+                                .accessibilityAddTraits(icon == i ? .isSelected : [])
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(i.replacingOccurrences(of: ".", with: " "))
-                            .accessibilityAddTraits(icon == i ? .isSelected : [])
                         }
                     }
                 }
@@ -303,9 +312,33 @@ struct EditCategoryView: View {
             loaded = true
             if let c = category {
                 name = c.displayName
-                icon = c.icon
+                icon = c.icon.hasPrefix("ph-") ? c.icon : (CategoryIcons.fromSymbol[c.icon] ?? "ph-tag")
                 color = c.colorHex
             }
+        }
+    }
+
+    private struct IconGroup {
+        let title: String
+        let icons: [String]
+    }
+
+    /// The icon groups, narrowed by the search box. Matches the English name and the Azerbaijani and Russian words.
+    private var filteredIconGroups: [IconGroup] {
+        let words = iconSearch.lowercased().split(whereSeparator: { $0 == " " }).map(String.init)
+        return CategoryIcons.groups.compactMap { g in
+            let title: String
+            switch L.language {
+            case .az: title = g.names.az
+            case .ru: title = g.names.ru
+            case .en: title = g.names.en
+            }
+            let icons = g.icons.filter { name in
+                guard !words.isEmpty else { return true }
+                let hay = (name.dropFirst(3).replacingOccurrences(of: "-", with: " ") + " " + (CategoryIcons.words[name] ?? "")).lowercased()
+                return words.allSatisfy { hay.contains($0) }
+            }
+            return icons.isEmpty ? nil : IconGroup(title: title, icons: icons)
         }
     }
 

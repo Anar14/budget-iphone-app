@@ -69,8 +69,7 @@ const WEB2KEY = { transport: 'publicTransport', subs: 'subscriptions', fun: 'ent
 const BASE_IDS = host.BASE_CATS.map(c => c.id);
 const keyOf = webId => WEB2KEY[webId] || webId;
 const webIdOfKey = key => BASE_IDS.find(id => keyOf(id) === key);
-const ICON = { tag: 'tag', rest: 'fork.knife', groc: 'cart', bus: 'bus', car: 'car', bag: 'bag', home: 'house', bolt: 'bolt', rep: 'arrow.triangle.2.circlepath', heart: 'heart', play: 'play', globe: 'globe', book: 'book', gift: 'gift', pct: 'percent', cup: 'cup.and.saucer', shirt: 'tshirt', plane: 'airplane', dumb: 'dumbbell', paw: 'pawprint', kid: 'figure.and.child.holdinghands', phone: 'phone', card: 'creditcard', cash: 'banknote', inc: 'arrow.down.to.line', dots: 'ellipsis' };
-const ICON_IN = Object.assign({ 'arrow.uturn.backward': 'inc', graduationcap: 'book', stethoscope: 'heart', wrench: 'tag' }, Object.fromEntries(Object.entries(ICON).map(([a, b]) => [b, a])));
+const phIcon = ic => ic && String(ic).startsWith('ph-') ? String(ic) : 'ph-tag'; // both apps use the same Phosphor icon ids
 const SRC_OUT = { man: 'manual', ap: 'applePay', sp: 'spendee' }, SRC_IN = { manual: 'man', applePay: 'ap', spendee: 'sp' };
 const TYPE_OUT = { exp: 'expense', inc: 'income', tr: 'transfer' }, TYPE_IN = { expense: 'exp', income: 'inc', transfer: 'tr' };
 const KNOWN = {
@@ -78,7 +77,7 @@ const KNOWN = {
   category: ['key', 'name', 'inc', 'color', 'hidden', 'order', 'limit'],
   entry: ['date', 'time', 'type', 'amount', 'wallet', 'to', 'category', 'cur', 'orig', 'settle', 'friend', 'source'],
   subscription: ['name', 'amount', 'cur', 'day', 'wallet', 'category', 'paid'],
-  goal: ['name', 'target', 'saved'],
+  goal: ['name', 'target', 'saved', 'archived'],
 };
 const ORDER = { settings: 0, wallet: 1, category: 2, rules: 3, goal: 4, subscription: 5, entry: 6 };
 const catCid = c => c.cid || (c.cid = BASE_IDS.includes(c.id) ? 'c-' + keyOf(c.id) : rid('c-'));
@@ -96,7 +95,7 @@ function records(S) {
   S.wallets.forEach((w, i) => put(cid(w, 'w-'), 'wallet', Object.assign({}, w._x, { name: w.name || '', kind: w.kind === 'cash' ? 'cash' : 'card', open: M(w.open), hidden: !!w.hidden, order: i })));
   S.cats.forEach((c, i) => {
     const lim = S.limits.find(l => l.cat === c.id), base = BASE_IDS.includes(c.id), x = c._x || {};
-    put(cc(c.id), 'category', Object.assign({}, x, { key: base ? keyOf(c.id) : null, name: c.name || '', inc: !!c.inc, icon: x.icon && ICON_IN[x.icon] === c.ic ? x.icon : (ICON[c.ic] || 'tag'), color: String(c.col || '#7A7274').replace('#', '').toUpperCase(), hidden: !!c.hidden, order: i, limit: lim ? M(lim.amt) : null }));
+    put(cc(c.id), 'category', Object.assign({}, x, { key: base ? keyOf(c.id) : null, name: c.name || '', inc: !!c.inc, icon: phIcon(c.ic), color: String(c.col || '#7A7274').replace('#', '').toUpperCase(), hidden: !!c.hidden, order: i, limit: lim ? M(lim.amt) : null }));
   });
   for (const x of S.tx) {
     const e = x._x || {}, shown = e.merchant || e.note || '', note = x.note || '';
@@ -114,7 +113,7 @@ function records(S) {
     }
     put(cid(s, 's-'), 'subscription', Object.assign({ active: true }, e, { name: s.name || '', amount: M(s.price), cur: s.cur || 'AZN', day: +s.day || 1, wallet: wc(s.w), category: cc(s.cat || 'subs'), paid, next, last }));
   }
-  for (const g of S.goals) put(cid(g, 'g-'), 'goal', Object.assign({}, g._x, { name: g.name || '', target: M(g.target), saved: M(g.saved) }));
+  for (const g of S.goals) put(cid(g, 'g-'), 'goal', Object.assign({}, g._x, { name: g.name || '', target: M(g.target), saved: M(g.saved), archived: !!g.archived }));
   const rules = {}; for (const k in S.rules) rules[k] = cc(S.rules[k]);
   put('rules', 'rules', { map: rules });
   put('settings', 'settings', Object.assign({}, S._setx, { budget: M(S.budget), rates: Object.assign({}, S.rates) }));
@@ -140,7 +139,7 @@ function apply(S, cid, k, d, del) {
       if (del) { if (c && !BASE_IDS.includes(c.id)) { if (S.tx.some(x => x.cat === c.id)) c.hidden = true; else { drop(S.cats, c); S.limits = S.limits.filter(l => l.cat !== c.id); } } return; }
       if (!c) { c = { id: (d.key && webIdOfKey(d.key)) || cid }; S.cats.push(c); }
       c.cid = cid;
-      Object.assign(c, { name: d.name || '', col: '#' + String(d.color || '7A7274').replace('#', ''), ic: ICON_IN[d.icon] || 'tag', inc: !!d.inc, hidden: !!d.hidden, _x: extra(d, KNOWN.category) });
+      Object.assign(c, { name: d.name || '', col: '#' + String(d.color || '7A7274').replace('#', ''), ic: phIcon(d.icon), inc: !!d.inc, hidden: !!d.hidden, _x: extra(d, KNOWN.category) });
       S.limits = S.limits.filter(l => l.cat !== c.id);
       if (d.limit > 0) S.limits.push({ cat: c.id, amt: A(d.limit) });
       return;
@@ -168,7 +167,7 @@ function apply(S, cid, k, d, del) {
       let g = S.goals.find(y => y.cid === cid);
       if (del) { if (g) drop(S.goals, g); return; }
       if (!g) { g = { id: nextNum(S.goals), cid }; S.goals.push(g); }
-      Object.assign(g, { name: d.name || '', target: A(d.target), saved: A(d.saved), _x: extra(d, KNOWN.goal) });
+      Object.assign(g, { name: d.name || '', target: A(d.target), saved: A(d.saved), archived: !!d.archived, _x: extra(d, KNOWN.goal) });
       return;
     }
     case 'rules': if (!del && d && d.map) { S.rules = {}; for (const key in d.map) S.rules[key] = cl(d.map[key]); } return;

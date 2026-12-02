@@ -12,18 +12,20 @@ struct PlanView: View {
     @Query(sort: \Entry.date, order: .reverse) private var entries: [Entry]
 
     enum SheetKind: Identifiable {
-        case budget, limit, goal, putAside(SavingsGoal)
+        case budget, limit, goal, putAside(SavingsGoal), goalDone(SavingsGoal)
         var id: String {
             switch self {
             case .budget: return "budget"
             case .limit: return "limit"
             case .goal: return "goal"
             case .putAside(let g): return "aside-\(g.id)"
+            case .goalDone(let g): return "done-\(g.id)"
             }
         }
     }
 
     @State private var sheet: SheetKind?
+    @State private var archivedOpen = false
 
     private var month: Period { Period.containing(Date(), kind: .month) }
     private var limited: [Category] { categories.filter { ($0.monthlyLimitMinor ?? 0) > 0 && !$0.isArchived } }
@@ -52,12 +54,33 @@ struct PlanView: View {
         }
     }
 
+    private var daysLeft: Int {
+        let cal = Calendar.budget()
+        let today = cal.startOfDay(for: Date())
+        return max(1, cal.dateComponents([.day], from: today, to: month.end).day ?? 1)
+    }
+
+    /// The month's budget with a thick bar, and what is left for the days that remain.
     private var budgetCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L.t("plan.budget")).font(.headline).accessibilityAddTraits(.isHeader)
             if settings.monthlyBudgetMinor > 0 {
-                Text(L.money(settings.monthlyBudgetMinor, fraction: 0)).font(.title.weight(.bold)).monospacedDigit()
-                LimitMeter(spentMinor: spent(nil), limitMinor: settings.monthlyBudgetMinor)
+                let used = spent(nil), budget = settings.monthlyBudgetMinor
+                let ratio = Double(used) / Double(budget)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(L.number(used, fraction: 0)).font(.title.weight(.bold)).monospacedDigit()
+                    Text("/ " + L.money(budget, fraction: 0)).font(.headline).foregroundStyle(.secondary).monospacedDigit()
+                    Spacer()
+                    Text("\(Int((ratio * 100).rounded()))%").font(.headline).monospacedDigit()
+                        .foregroundStyle(ratio >= 1 ? Color.negative : (ratio >= 0.8 ? Color.warning : Color.secondary))
+                }
+                .accessibilityElement(children: .combine)
+                Meter(value: ratio, color: ratio >= 1 ? .negative : (ratio >= 0.8 ? .warning : .brandFill), height: 14)
+                if used > budget {
+                    Text(L.t("plan.overBudget", L.number(used - budget))).font(.subheadline.weight(.semibold)).foregroundStyle(Color.negative)
+                } else {
+                    Text(L.t("plan.leftDays", L.number(budget - used), "\(daysLeft)")).font(.subheadline.weight(.semibold))
+                }
                 HStack {
                     Text(L.t("plan.budgetHint")).font(.footnote).foregroundStyle(.secondary)
                     Spacer()
@@ -67,6 +90,8 @@ struct PlanView: View {
                         settings.monthlyBudgetMinor = 0
                         undo.show(L.t("toast.deleted")) { settings.monthlyBudgetMinor = old }
                     }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                     .frame(minHeight: 44)
                 }
             } else {
@@ -79,14 +104,29 @@ struct PlanView: View {
         .card()
     }
 
+    /// One row per limit: icon, name, a status pill, the bar, and "spent of limit" with the percent.
     private var limitsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L.t("plan.limits")).font(.headline).accessibilityAddTraits(.isHeader)
             Text(L.t("plan.limitHint")).font(.footnote).foregroundStyle(.secondary)
             ForEach(limited) { c in
-                VStack(alignment: .leading, spacing: 4) {
+                let used = spent(c), limit = c.monthlyLimitMinor ?? 0
+                let ratio = limit > 0 ? Double(used) / Double(limit) : 0
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        CategoryIcon(c)
+                        Text(c.displayName).font(.body.weight(.semibold)).lineLimit(1)
+                        Spacer(minLength: 4)
+                        if ratio >= 1 {
+                            Pill(text: L.t("plan.overLimit", L.number(used - limit)), systemImage: "exclamationmark.triangle.fill", color: .negative, background: .negativeTint)
+                        } else if ratio >= 0.8 {
+                            Pill(text: L.t("plan.near"), systemImage: "bell.fill", color: .warning, background: .warningTint)
+                        }
+                    }
+                    Meter(value: ratio, color: ratio >= 1 ? .negative : (ratio >= 0.8 ? .warning : .brandFill), height: 8)
                     HStack {
-                        Text(c.displayName).font(.body.weight(.semibold))
+                        Text(L.t("plan.spentOf", L.number(used), L.number(limit))).monospacedDigit()
+                        Text("· \(Int((ratio * 100).rounded()))%").monospacedDigit()
                         Spacer()
                         Button(L.t("common.remove")) {
                             let old = c.monthlyLimitMinor
@@ -95,11 +135,14 @@ struct PlanView: View {
                             let ctx = context
                             undo.show(L.t("toast.deleted")) { c.monthlyLimitMinor = old; try? ctx.save() }
                         }
+                        .font(.footnote)
                         .frame(minHeight: 44)
                     }
-                    LimitMeter(spentMinor: spent(c), limitMinor: c.monthlyLimitMinor ?? 0)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
+                .accessibilityElement(children: .contain)
             }
             Button { sheet = .limit } label: { Label(L.t("plan.addLimit"), systemImage: "plus") }
                 .buttonStyle(SecondaryButtonStyle())
@@ -108,10 +151,13 @@ struct PlanView: View {
         .card()
     }
 
+    private var activeGoals: [SavingsGoal] { goals.filter { !$0.isArchived } }
+    private var archivedGoals: [SavingsGoal] { goals.filter(\.isArchived) }
+
     private var goalsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L.t("plan.goals")).font(.headline).accessibilityAddTraits(.isHeader)
-            ForEach(goals) { g in
+            ForEach(activeGoals) { g in
                 let ratio = g.targetMinor > 0 ? Double(g.savedMinor) / Double(g.targetMinor) : 0
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
@@ -126,23 +172,12 @@ struct PlanView: View {
                     Meter(value: ratio, color: .gold, height: 10)
                     Text("\(L.number(g.savedMinor, fraction: 0)) / \(L.money(g.targetMinor, fraction: 0))")
                         .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
-                    HStack {
+                    if ratio >= 1 {
+                        Button { sheet = .goalDone(g) } label: { Label(L.t("plan.useArchive"), systemImage: "archivebox") }
+                            .buttonStyle(SecondaryButtonStyle(tint: .goldText, background: .goldTint))
+                    } else {
                         Button { sheet = .putAside(g) } label: { Label(L.t("plan.putAside"), systemImage: "plus") }
                             .buttonStyle(SecondaryButtonStyle(tint: .goldText, background: .goldTint))
-                        Spacer()
-                        Button(L.t("common.remove")) {
-                            let name = g.name, target = g.targetMinor, saved = g.savedMinor
-                            context.delete(g)
-                            try? context.save()
-                            let ctx = context
-                            undo.show(L.t("toast.deleted")) {
-                                let restored = SavingsGoal(name: name, targetMinor: target)
-                                restored.savedMinor = saved
-                                ctx.insert(restored)
-                                try? ctx.save()
-                            }
-                        }
-                        .frame(minHeight: 44)
                     }
                 }
                 .padding(.vertical, 6)
@@ -150,6 +185,22 @@ struct PlanView: View {
             }
             Button { sheet = .goal } label: { Label(L.t("plan.addGoal"), systemImage: "plus") }
                 .buttonStyle(SecondaryButtonStyle())
+            if !archivedGoals.isEmpty {
+                DisclosureGroup(isExpanded: $archivedOpen) {
+                    ForEach(archivedGoals) { g in
+                        HStack {
+                            Text(g.name)
+                            Spacer()
+                            Text(L.money(g.savedMinor, fraction: 0)).monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                } label: {
+                    Text("\(L.t("plan.archived")) · \(archivedGoals.count)").font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
+                }
+                .tint(.secondary)
+                .frame(minHeight: 44)
+            }
         }
         .padding(.vertical, 10)
         .card()
@@ -185,11 +236,24 @@ private struct PlanSheet: View {
                 case .putAside(let g):
                     Text(g.name).font(.headline)
                     LabeledField(label: L.t("plan.amountAside")) { MoneyField(title: L.t("plan.amountAside"), text: $amountText) }
+                case .goalDone(let g):
+                    Label(L.t("plan.reached"), systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(Color.goldText)
+                    Text(L.t("plan.archiveHint", g.name)).foregroundStyle(.secondary)
                 }
-                Button(L.t("common.save"), action: save)
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(!canSave)
-                    .padding(.top, 8)
+                if case .goalDone(let g) = kind {
+                    Button { archive(g) } label: { Label(L.t("plan.archiveGoal"), systemImage: "archivebox") }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .padding(.top, 8)
+                } else {
+                    Button(L.t("common.save"), action: save)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(!canSave)
+                        .padding(.top, 8)
+                }
+                if let g = goal {
+                    Button(L.t("common.remove"), role: .destructive) { remove(g) }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
             }
             .padding(16)
         }
@@ -212,7 +276,37 @@ private struct PlanSheet: View {
         case .limit: return L.t("plan.addLimit")
         case .goal: return L.t("plan.addGoal")
         case .putAside: return L.t("plan.putAside")
+        case .goalDone(let g): return g.name
         }
+    }
+
+    private var goal: SavingsGoal? {
+        switch kind {
+        case .putAside(let g), .goalDone(let g): return g
+        default: return nil
+        }
+    }
+
+    private func archive(_ g: SavingsGoal) {
+        g.isArchived = true
+        try? context.save()
+        let ctx = context
+        undo.show(L.t("plan.archived")) { g.isArchived = false; try? ctx.save() }
+        dismiss()
+    }
+
+    private func remove(_ g: SavingsGoal) {
+        let name = g.name, target = g.targetMinor, saved = g.savedMinor
+        context.delete(g)
+        try? context.save()
+        let ctx = context
+        undo.show(L.t("toast.deleted")) {
+            let restored = SavingsGoal(name: name, targetMinor: target)
+            restored.savedMinor = saved
+            ctx.insert(restored)
+            try? ctx.save()
+        }
+        dismiss()
     }
 
     private var canSave: Bool {
@@ -235,6 +329,8 @@ private struct PlanSheet: View {
             }
         case .goal:
             context.insert(SavingsGoal(name: name.trimmingCharacters(in: .whitespaces), targetMinor: amount))
+        case .goalDone:
+            return
         case .putAside(let g):
             g.savedMinor += amount
             let ctx = context

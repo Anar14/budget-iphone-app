@@ -43,10 +43,10 @@ The Firestore security rule allows each signed-in user to read and write only un
 Record fields (money in qəpik; amounts in other currencies in hundredths; references are cids):
 
 - **wallet** `name, kind (card|cash), open, hidden, order, match`
-- **category** `key (built-in: restaurant, groceries, publicTransport …, else null), name, inc, icon (SF Symbol name), color (RRGGBB), hidden, order, limit`
+- **category** `key (built-in: restaurant, groceries, publicTransport …, else null), name, inc, icon (Phosphor id, ph-…, the same on both apps), color (RRGGBB), hidden, order, limit`
 - **entry** `date (yyyy-MM-dd), time (HH:mm), type (expense|income|transfer), amount, wallet, to, category, cur, orig, merchant, note, check, settle, friend, source, tags`
 - **subscription** `name, amount, cur, day, wallet, category, active, next, last, paid {yyyy-MM: date}`
-- **goal** `name, target, saved`; **rules** `map {merchant key: category cid}`; **settings** `budget, rates`
+- **goal** `name, target, saved, archived`; **rules** `map {merchant key: category cid}`; **settings** `budget, rates`
 
 Cids: built-in categories are `c-<key>` on every device; everything else gets `w-`, `c-`, `e-`, `s-` or `g-` plus a random id.
 

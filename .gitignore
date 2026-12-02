@@ -8,3 +8,4 @@ DerivedData/
 xcodebuild.log
 .swiftpm/
 .DS_Store
+Widget/Info.plist

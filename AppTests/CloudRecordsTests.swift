@@ -24,7 +24,7 @@ final class CloudRecordsTests: XCTestCase {
         let kapital = Wallet(name: "Kapital Bank", kind: .card, startingBalanceMinor: 100_000, sortOrder: 0, cardMatch: "Kapital")
         let cash = Wallet(name: "Cash", kind: .cash, startingBalanceMinor: 2_000, sortOrder: 1)
         ctx.insert(kapital); ctx.insert(cash)
-        let pets = Budget.Category(systemKey: nil, customName: "Pets", kind: .expense, icon: "pawprint", colorHex: "0E7C86", sortOrder: 30)
+        let pets = Budget.Category(systemKey: nil, customName: "Pets", kind: .expense, icon: "ph-paw-print", colorHex: "0E7C86", sortOrder: 30)
         pets.monthlyLimitMinor = 5_000
         ctx.insert(pets)
         let groceries = try XCTUnwrap(EntryService.category(key: "groceries", ctx))

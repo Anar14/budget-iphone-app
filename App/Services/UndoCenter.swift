@@ -17,7 +17,7 @@ final class UndoCenter {
         let t = Toast(message: message, undo: undo)
         toast = t
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(6))
+            try? await Task.sleep(for: .seconds(4))
             if self.toast?.id == t.id { self.toast = nil }
         }
     }

@@ -6,6 +6,8 @@ import BudgetKit
 struct SubscriptionRow: View {
     let subscription: Subscription
     var showPayButton = true
+    /// For a paid row: takes the payment back.
+    var onUndo: (() -> Void)? = nil
     let onPay: () -> Void
 
     private var status: SubscriptionSchedule.Status {
@@ -76,7 +78,14 @@ struct SubscriptionRow: View {
     }
 
     @ViewBuilder private var payButton: some View {
-        if showPayButton {
+        if !showPayButton, let onUndo {
+            Button(L.t("common.undo"), action: onUndo)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.brand)
+                .frame(minWidth: 44, minHeight: 44)
+                .buttonStyle(.plain)
+                .accessibilityLabel(L.t("common.undo") + ", " + subscription.name)
+        } else if showPayButton {
             Button(action: onPay) {
                 Label(L.t("subs.markPaid"), systemImage: "checkmark")
             }
@@ -104,10 +113,14 @@ struct MarkPaidButtonStyle: ButtonStyle {
 
 struct SubscriptionsView: View {
     @Environment(\.modelContext) private var context
+    @Environment(UndoCenter.self) private var undo
     @Query(sort: \Subscription.nextDueDate) private var subscriptions: [Subscription]
+    @Query(sort: [SortDescriptor(\Wallet.sortOrder)]) private var wallets: [Wallet]
     @State private var paying: Subscription?
     @State private var editing: Subscription?
     @State private var adding = false
+    @State private var paidOpen = false
+    @State private var paidCount = 0
 
     private var active: [Subscription] { subscriptions.filter(\.isActive) }
     private var overdue: [Subscription] {
@@ -129,10 +142,10 @@ struct SubscriptionsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L.t("subs.perMonth", L.number(monthlyTotal, fraction: 0)))
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .font(.system(.title2, design: .rounded).weight(.bold))
                         .monospacedDigit()
                     Label(L.t("subs.note"), systemImage: "lock")
                         .font(.footnote)
@@ -141,32 +154,61 @@ struct SubscriptionsView: View {
                 .padding(.vertical, 10)
                 .card()
 
-                group(L.t("subs.overdue"), overdue, canPay: true)
+                group(L.t("subs.overdue"), overdue, canPay: true, alert: true)
                 group(L.t("subs.upcoming"), upcoming, canPay: true)
-                group(L.t("subs.paidMonth"), paidThisMonth, canPay: false)
+
+                if !paidThisMonth.isEmpty {
+                    DisclosureGroup(isExpanded: $paidOpen) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(paidThisMonth) { s in
+                                SubscriptionRow(subscription: s, showPayButton: false, onUndo: { unpay(s) }) {}
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { editing = s }
+                                if s.id != paidThisMonth.last?.id { Divider() }
+                            }
+                        }
+                        .card()
+                        .padding(.top, 6)
+                    } label: {
+                        Text("\(L.t("subs.paidMonth")) · \(paidThisMonth.count)")
+                            .font(.headline)
+                            .foregroundStyle(Color.primary)
+                            .frame(minHeight: 44)
+                    }
+                    .tint(.secondary)
+                    .padding(.top, 8)
+                }
 
                 Button { adding = true } label: {
                     Label(L.t("subs.add"), systemImage: "plus")
                 }
                 .buttonStyle(SecondaryButtonStyle(wide: true))
+                .padding(.top, 8)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 100)
         }
         .background(Color.screen)
         .navigationTitle(L.t("tab.subscriptions"))
+        .sensoryFeedback(.success, trigger: paidCount)
         .sheet(item: $paying) { s in MarkPaidView(subscription: s, existing: nil) }
         .sheet(item: $editing) { s in NavigationStack { EditSubscriptionView(subscription: s) } }
         .sheet(isPresented: $adding) { NavigationStack { EditSubscriptionView(subscription: nil) } }
     }
 
+    /// The section name sits above the card; overdue is red so it is seen first.
     @ViewBuilder
-    private func group(_ title: String, _ list: [Subscription], canPay: Bool) -> some View {
+    private func group(_ title: String, _ list: [Subscription], canPay: Bool, alert: Bool = false) -> some View {
         if !list.isEmpty {
+            Label(title, systemImage: alert ? "exclamationmark.triangle.fill" : "calendar")
+                .labelStyle(TitleOnlyIfNotAlert(alert: alert))
+                .font(.headline)
+                .foregroundStyle(alert ? Color.negative : Color.primary)
+                .padding(.top, 10)
+                .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) {
-                SectionTitle(text: title)
                 ForEach(list) { s in
-                    SubscriptionRow(subscription: s, showPayButton: canPay) { paying = s }
+                    SubscriptionRow(subscription: s, showPayButton: canPay) { pay(s) }
                         .contentShape(Rectangle())
                         .onTapGesture { editing = s }
                         .accessibilityAction(named: L.t("common.edit")) { editing = s }
@@ -174,6 +216,54 @@ struct SubscriptionsView: View {
                 }
             }
             .card()
+        }
+    }
+
+    /// AZN bills are paid with one tap from their card, with Undo. Other currencies ask what the bank took.
+    private func pay(_ s: Subscription) {
+        guard s.currency == "AZN" else { paying = s; return }
+        let wallet = s.wallet ?? wallets.first { !$0.isArchived }
+        let oldDue = s.nextDueDate, oldPaid = s.lastPaidDate
+        let entry = EntryService.markPaid(s, wallet: wallet, aznMinor: s.amountMinor, context)
+        paidCount += 1
+        let ctx = context
+        undo.show(L.t("subs.markedPaid", s.name)) {
+            s.nextDueDate = oldDue
+            s.lastPaidDate = oldPaid
+            ctx.delete(entry)
+            try? ctx.save()
+            NotificationService.rescheduleSubscriptions(ctx)
+        }
+    }
+
+    /// Takes back this month's payment: removes the entry and moves the due date back one cycle.
+    private func unpay(_ s: Subscription) {
+        guard let paid = s.lastPaidDate else { return }
+        let cal = Calendar.budget()
+        let day = cal.startOfDay(for: paid)
+        let entries = (try? context.fetch(FetchDescriptor<Entry>())) ?? []
+        if let e = entries.first(where: { $0.source == .subscription && $0.merchant == s.name && cal.startOfDay(for: $0.date) == day }) {
+            context.delete(e)
+        }
+        if let back = cal.date(byAdding: .month, value: -1, to: s.nextDueDate) {
+            var comps = cal.dateComponents([.year, .month], from: back)
+            let days = cal.range(of: .day, in: .month, for: back)?.count ?? 28
+            comps.day = min(s.billingDay, days)
+            s.nextDueDate = cal.date(from: comps).map { cal.startOfDay(for: $0) } ?? back
+        }
+        s.lastPaidDate = nil
+        try? context.save()
+        NotificationService.rescheduleSubscriptions(context)
+        undo.show(L.t("subs.unpaid", s.name), undo: nil)
+    }
+}
+
+private struct TitleOnlyIfNotAlert: LabelStyle {
+    let alert: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            if alert { configuration.icon }
+            configuration.title
         }
     }
 }

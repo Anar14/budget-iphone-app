@@ -37,25 +37,25 @@ enum Seed {
 
     /// The starting list from the plan. Names come from the language files ("cat.<key>").
     static let categories: [CategorySeed] = [
-        .init(key: "restaurant", kind: .expense, icon: "fork.knife", color: "D2551E"),
-        .init(key: "groceries", kind: .expense, icon: "cart", color: "2F8A4E"),
-        .init(key: "publicTransport", kind: .expense, icon: "bus", color: "1F6FB2"),
-        .init(key: "car", kind: .expense, icon: "car", color: "3F4A56"),
-        .init(key: "shopping", kind: .expense, icon: "bag", color: "B8336A"),
-        .init(key: "home", kind: .expense, icon: "house", color: "9C4A1A"),
-        .init(key: "bills", kind: .expense, icon: "bolt", color: "C27A0E"),
-        .init(key: "subscriptions", kind: .expense, icon: "arrow.triangle.2.circlepath", color: "6A4BC4"),
-        .init(key: "health", kind: .expense, icon: "heart", color: "C4314B"),
-        .init(key: "entertainment", kind: .expense, icon: "play", color: "0E7C86"),
-        .init(key: "travel", kind: .expense, icon: "globe", color: "4F5BD5"),
-        .init(key: "education", kind: .expense, icon: "book", color: "5C7CFA"),
-        .init(key: "gifts", kind: .expense, icon: "gift", color: "A61E4D"),
-        .init(key: "bankFees", kind: .expense, icon: "percent", color: "8A6A3A"),
-        .init(key: "other", kind: .expense, icon: "ellipsis", color: "7A7274"),
-        .init(key: "salary", kind: .income, icon: "arrow.down.to.line", color: "2F8A4E"),
-        .init(key: "giftsReceived", kind: .income, icon: "gift", color: "2F8A4E"),
-        .init(key: "refunds", kind: .income, icon: "arrow.uturn.backward", color: "2F8A4E"),
-        .init(key: "otherIncome", kind: .income, icon: "ellipsis", color: "2F8A4E")
+        .init(key: "restaurant", kind: .expense, icon: "ph-fork-knife", color: "D2551E"),
+        .init(key: "groceries", kind: .expense, icon: "ph-shopping-cart", color: "2F8A4E"),
+        .init(key: "publicTransport", kind: .expense, icon: "ph-bus", color: "1F6FB2"),
+        .init(key: "car", kind: .expense, icon: "ph-car", color: "3F4A56"),
+        .init(key: "shopping", kind: .expense, icon: "ph-shopping-bag", color: "B8336A"),
+        .init(key: "home", kind: .expense, icon: "ph-house", color: "9C4A1A"),
+        .init(key: "bills", kind: .expense, icon: "ph-lightning", color: "C27A0E"),
+        .init(key: "subscriptions", kind: .expense, icon: "ph-repeat", color: "6A4BC4"),
+        .init(key: "health", kind: .expense, icon: "ph-heart", color: "C4314B"),
+        .init(key: "entertainment", kind: .expense, icon: "ph-film-slate", color: "0E7C86"),
+        .init(key: "travel", kind: .expense, icon: "ph-airplane", color: "4F5BD5"),
+        .init(key: "education", kind: .expense, icon: "ph-book-open", color: "5C7CFA"),
+        .init(key: "gifts", kind: .expense, icon: "ph-gift", color: "A61E4D"),
+        .init(key: "bankFees", kind: .expense, icon: "ph-percent", color: "8A6A3A"),
+        .init(key: "other", kind: .expense, icon: "ph-dots-three", color: "7A7274"),
+        .init(key: "salary", kind: .income, icon: "ph-arrow-down", color: "2F8A4E"),
+        .init(key: "giftsReceived", kind: .income, icon: "ph-gift", color: "2F8A4E"),
+        .init(key: "refunds", kind: .income, icon: "ph-arrows-left-right", color: "2F8A4E"),
+        .init(key: "otherIncome", kind: .income, icon: "ph-dots-three", color: "2F8A4E")
     ]
 
     static let colorChoices = ["D2551E", "2F8A4E", "1F6FB2", "3F4A56", "B8336A", "9C4A1A", "C27A0E", "6A4BC4",
@@ -63,9 +63,6 @@ enum Seed {
 
     /// The colours the built-in categories had before the burgundy redesign.
     static let previousColors: [String: String] = ["restaurant": "D9480F", "groceries": "2B8A3E", "publicTransport": "1864AB", "car": "495057", "shopping": "C2255C", "home": "9C4A1A", "bills": "B35C00", "subscriptions": "6741D9", "health": "C92A2A", "entertainment": "0B7285", "travel": "1971C2", "education": "4C6EF5", "gifts": "A61E4D", "bankFees": "5C636E", "other": "5C636E", "salary": "2B8A3E", "giftsReceived": "2B8A3E", "refunds": "2B8A3E", "otherIncome": "2B8A3E"]
-    static let iconChoices = ["tag", "fork.knife", "cart", "bus", "car", "bag", "house", "bolt", "heart", "play", "globe",
-                              "book", "gift", "percent", "pawprint", "figure.and.child.holdinghands", "tshirt", "wrench",
-                              "airplane", "cup.and.saucer", "dumbbell", "graduationcap", "stethoscope", "creditcard"]
 
     @MainActor
     static func insertCategoriesIfNeeded(_ context: ModelContext) {
@@ -88,6 +85,11 @@ enum Seed {
                   c.colorHex.uppercased() == old,
                   let seed = categories.first(where: { $0.key == key }), seed.color != old else { continue }
             c.colorHex = seed.color
+            changed = true
+        }
+        // The solid icon set from the design: SF Symbols used before move to the matching drawing.
+        for c in all where !c.icon.hasPrefix("ph-") {
+            c.icon = CategoryIcons.fromSymbol[c.icon] ?? "ph-tag"
             changed = true
         }
         if changed { try? context.save() }
