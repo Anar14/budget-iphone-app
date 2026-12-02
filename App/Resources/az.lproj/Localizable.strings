@@ -305,6 +305,8 @@
 "subs.dueToday" = "Bu gün ödənilir";
 "plan.reached" = "Çatıldı";
 "subs.paidOn" = "%@ ödənilib";
+"subs.paidDate" = "Ödəniş tarixi";
+"subs.changeDate" = "Tarixi dəyiş";
 "reports.change" = "%2$@ ilə müqayisədə %1$@";
 "capture.working" = "İşləyir · son ödəniş %@";
 "capture.notSetUp" = "Hələ qurulmayıb";
