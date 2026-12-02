@@ -197,6 +197,8 @@
 "cats.add" = "Kateqoriya əlavə et";
 "cats.name" = "Ad";
 "cats.icon" = "Simvol";
+"cats.iconSearch" = "İkon axtar, məsələn qəhvə";
+"cats.iconNone" = "Uyğun ikon yoxdur. Başqa söz yoxla.";
 "cats.color" = "Rəng";
 "cats.colorN" = "Rəng %@";
 "cats.hide" = "Bu kateqoriyanı gizlət";

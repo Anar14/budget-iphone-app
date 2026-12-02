@@ -347,3 +347,12 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .sumvis{display:flex;gap:10px;align-items:center;margin-top:10px}
 .sumvis .gold{color:var(--goldt);display:flex}
 .btn.plain{background:none;color:var(--acc);box-shadow:none;margin-top:4px}
+
+/* Category icons (Phosphor, solid): filled shapes, not strokes */
+svg.ph{fill:currentColor!important;stroke:none!important}
+.icg{margin-top:10px}
+.icg[hidden]{display:none}
+.icgh{font-size:.8em;font-weight:700;color:var(--mute);margin-bottom:6px}
+.icons svg.ph{width:22px;height:22px}
+#f-icq{margin-bottom:2px}
+.icons button[hidden]{display:none}
