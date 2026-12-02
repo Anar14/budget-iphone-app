@@ -24,6 +24,7 @@ home:['Home','Əsas','Главная'],spentOfB:['Spent {a} of {b}','Xərclənib
 notSpending:['not spending','xərc deyil','не расход'],nCards:['{n} cards','{n} kart','карт: {n}'],remindTomorrow:['Reminder · Tomorrow','Xatırlatma · Sabah','Напоминание · Завтра'],dueTodayB:['Due today','Bu gün ödənilir','Оплата сегодня'],
 vsPrevPill:['vs {p}','{p} ilə müqayisədə','к периоду {p}'],reached:['Reached','Çatıldı','Достигнуто'],setBudgetHero:['See how much you can spend each day.','Hər gün nə qədər xərcləyə biləcəyini gör.','Узнайте, сколько можно тратить в день.'],
 guessed:['Guessed from {m}','{m} üzrə təxmin edildi','Угадано по «{m}»'],checkAZN:['Check AZN','AZN-i yoxla','Проверьте AZN'],estimate:['estimate, tap to edit','təxmini, dəyişmək üçün toxun','оценка, нажмите, чтобы изменить'],
+sumTitle:['{m} summary','{m} xülasəsi','Итоги: {m}'],sumSub:['Your month in short','Ayın qısa xülasəsi','Ваш месяц коротко'],sumSpent:['Spent in {m}','{m} xərcləri','Расходы за {m}'],sumBudget:['Budget','Büdcə','Бюджет'],sumUnder:['under budget','büdcədən az','меньше бюджета'],sumOver:['over budget','büdcədən çox','больше бюджета'],sumNoBudget:['no budget set','büdcə yoxdur','бюджет не задан'],sumSaved:['Saved','Qənaət','Сбережено'],sumSavedS:['income − spending','gəlir − xərc','доход − расходы'],sumTop:['Top category','Ən çox xərc','Больше всего'],sumChange:['Biggest change','Ən böyük dəyişiklik','Самое большое изменение'],sumVisited:['Most visited: {p}, {n}','Ən çox gedilən: {p}, {n}','Чаще всего: {p}, {n}'],sumReport:['See {m} report','{m} hesabatına bax','Открыть отчёт за {m}'],sumDone:['Done','Hazırdır','Готово'],sumCard:['{m} summary is ready','{m} xülasəsi hazırdır','Итоги за {m} готовы'],
 saveAmt:['Save {a}','{a} yadda saxla','Сохранить {a}'],visits_one:['{n} visit','{n} dəfə','{n} раз'],visits_few:['{n} visits','{n} dəfə','{n} раза'],visits_other:['{n} visits','{n} dəfə','{n} раз'],leftDays:['{a} AZN left · {d} days','{a} AZN qalıb · {d} gün','Осталось {a} AZN · дней: {d}'],overBy:['{a} AZN over budget','Büdcədən {a} AZN artıq','Бюджет превышен на {a} AZN'],
 useArchive:['Use or archive','İstifadə et və ya arxivlə','Использовать или в архив'],archiveGoal:['Archive this goal','Məqsədi arxivlə','Отправить цель в архив'],archiveHint:['You reached {g}. Archive it to keep it out of the way; the amount stays in the history.','{g} məqsədinə çatdın. Arxivləsən, siyahıdan çıxacaq; məbləğ tarixçədə qalır.','Цель «{g}» достигнута. В архиве она не мешает; сумма останется в истории.'],archived:['Archived','Arxiv','Архив'],
 apT:['Apple Pay automation','Apple Pay avtomatlaşdırması','Автоматизация Apple Pay'],apWeb:['Automatic Apple Pay recording works in the iPhone app.','Apple Pay ödənişlərinin avtomatik yazılması iPhone tətbiqində işləyir.','Автоматическая запись Apple Pay работает в приложении для iPhone.'],
@@ -334,6 +335,44 @@ function txRow(x) {
 
 /* ---------- screens ---------- */
 const BUTA = '<svg class="buta" viewBox="0 0 120 150" aria-hidden="true"><path d="M70 10c32 4 46 40 38 74-8 36-42 58-70 50C14 127 4 102 12 80c8-22 34-28 46-14 10 11 4 28-10 26"/><path d="M68 32c20 6 28 32 22 54-6 22-28 36-46 30" stroke-dasharray="1 9"/></svg>';
+/* ---------- monthly summary (the 1st to the 3rd) ---------- */
+// The month that just ended, while its summary is offered: the 1st to the 3rd, with at least 5 entries.
+function readyMonth() {
+  if (TODAY.getDate() > 3) return null;
+  const lm = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1), ym = iso(lm).slice(0, 7);
+  return S.tx.filter(x => x.d.startsWith(ym)).length >= 5 ? ym : null;
+}
+function monthSummary(ym) {
+  const start = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1), prev = iso(new Date(start.getFullYear(), start.getMonth() - 1, 1)).slice(0, 7);
+  const inM = S.tx.filter(x => x.d.startsWith(ym)), ex = inM.filter(x => x.type === 'exp');
+  const pex = S.tx.filter(x => x.type === 'exp' && x.d.startsWith(prev));
+  const by = {}, pby = {}; ex.forEach(x => by[x.cat] = (by[x.cat] || 0) + x.amt); pex.forEach(x => pby[x.cat] = (pby[x.cat] || 0) + x.amt);
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+  let big = null; for (const c in by) if (pby[c] > 0) { const ch = (by[c] - pby[c]) / pby[c]; if (!big || Math.abs(ch) > Math.abs(big[1])) big = [c, ch]; }
+  const vis = {}; ex.filter(x => !x.settle && x.note).forEach(x => { const k = x.note.trim().toLowerCase(); vis[k] = vis[k] || [x.note.trim(), 0]; vis[k][1]++; });
+  const most = Object.values(vis).filter(v => v[1] > 1).sort((a, b) => b[1] - a[1])[0];
+  return { ym, start, prevStart: new Date(start.getFullYear(), start.getMonth() - 1, 1), spent: sumE(ex), prevSpent: sumE(pex), inc: sumE(inM.filter(x => x.type === 'inc')), top, big, most };
+}
+function sheetSummary(q) {
+  const m = monthSummary(q.ym), mx = Math.max(m.spent, m.prevSpent, 1), mn = monthName(m.start), pn = monthName(m.prevStart);
+  const ch = m.prevSpent > 0 ? Math.round((m.spent - m.prevSpent) / m.prevSpent * 100) : null;
+  const sign = n => n > 0 ? '+' : n < 0 ? '−' : '';
+  const diff = S.budget - m.spent, saved = m.inc - m.spent;
+  const stat = (k, v, sub, col) => `<div class="stat"><div class="k">${k}</div><div class="v num"${col ? ` style="color:${col}"` : ''}>${v}</div><div class="s">${sub}</div></div>`;
+  return `<div class="grab"></div><div class="shd"><div><h3 id="sh-t">${t('sumTitle', { m: mn })}</h3><div class="t2">${t('sumSub')}</div></div><button class="link" data-act="close">${t('sumDone')}</button></div>
+  <section class="sumhero">${BUTA}<div class="lab" style="color:var(--onhero2)">${t('sumSpent', { m: mn })}</div><div class="huge num">${fmt(m.spent)} <small>AZN</small></div>
+  ${ch !== null ? `<span class="ppill">${svg(ch > 0 ? 'arrup' : 'arrdn')}${sign(ch)}${Math.abs(ch)}%</span>` : ''}
+  <div class="cmpbars"><div><span>${esc(pn)}</span><span class="tr"><i style="width:${m.prevSpent / mx * 100}%;background:rgba(255,255,255,.45)"></i></span><span class="num">${fmt0(m.prevSpent)}</span></div><div><span>${esc(mn)}</span><span class="tr"><i style="width:${m.spent / mx * 100}%;background:var(--gold)"></i></span><span class="num">${fmt0(m.spent)}</span></div></div></section>
+  <div class="stats">
+  ${S.budget > 0 ? stat(t('sumBudget'), fmt0(Math.abs(diff)), diff >= 0 ? t('sumUnder') : t('sumOver'), diff >= 0 ? 'var(--pos)' : 'var(--neg)') : stat(t('sumBudget'), '—', t('sumNoBudget'))}
+  ${stat(t('sumSaved'), fmt0(saved), t('sumSavedS'), saved < 0 ? 'var(--neg)' : 'var(--goldt)')}
+  ${m.top ? `<div class="stat"><div class="k">${t('sumTop')}</div><div class="v num" style="display:flex;gap:6px;align-items:center">${catIc(m.top[0])}${fmt0(m.top[1])}</div><div class="s">${esc(cn(m.top[0]))}</div></div>` : ''}
+  ${m.big ? stat(t('sumChange'), sign(Math.round(m.big[1] * 100)) + Math.abs(Math.round(m.big[1] * 100)) + '%', esc(cn(m.big[0])), m.big[1] > 0 ? 'var(--warn)' : 'var(--pos)') : ''}
+  </div>
+  ${m.most ? `<section class="card pad sumvis"><span class="gold">${svg('trophy')}</span><span>${t('sumVisited', { p: esc(m.most[0]), n: tn('visits', m.most[1]) })}</span></section>` : ''}
+  <button class="btn wide" style="margin-top:14px" data-act="sumrep" data-v="${m.ym}">${t('sumReport', { m: mn })}</button>
+  <button class="btn plain wide" data-act="close">${t('sumDone')}</button>`;
+}
 function home() {
   const b = bal(), ws = visWallets(), cards = ws.filter(w => w.kind === 'card');
   const monthTx = S.tx.filter(x => x.d.startsWith(YM));
@@ -362,6 +401,7 @@ function home() {
   const groups = Object.keys(g).map(d => { const sp = sumE(g[d].filter(x => x.type === 'exp')); return `<div class="dayh"><span>${esc(dayLabel(d))}</span><span class="num">${sp ? '−' + fmt(sp) + ' AZN' : ''}</span></div><section class="card">${g[d].map(txRow).join('')}</section>`; }).join('');
   const left = `<div class="date">${esc(cap(fullDate(TODAY)))}</div><h1 class="lt">${t('home')}</h1>
   ${ws.length ? `<div class="wallets" role="group" aria-label="${t('wallets')}">${allCard}${cards.map(wcard).join('')}${ws.filter(w => w.kind !== 'card').map(wcard).join('')}</div>` : ''}
+  ${readyMonth() ? `<button class="card pad sumcard" data-act="summary" data-v="${readyMonth()}"><span class="sico">${svg('spark')}</span><b>${t('sumCard', { m: monthName(new Date(+readyMonth().slice(0, 4), +readyMonth().slice(5, 7) - 1, 1)) })}</b>${svg('chev')}</button>` : ''}
   ${hero}${month}
   ${due.length ? `<section class="card">${due.map(subRow).join('')}</section>` : ''}`;
   const right = `<div class="sh"><h2>${t('latest')}</h2>${latest.length ? `<button class="link" data-act="all">${t('seeAll')}</button>` : ''}</div>${latest.length ? groups : `<section class="card"><p class="empty para">${hw ? '—' : t('noEntries')}</p></section>`}`;
@@ -886,7 +926,7 @@ function renderSheet() {
   const q = ui.sheet;
   document.body.classList.toggle('locked', !!q);
   if (!q) { ov.innerHTML = ''; return; }
-  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'sub' ? sheetSub(q) : sheetSimple(q);
+  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'sub' ? sheetSub(q) : q.kind === 'summary' ? sheetSummary(q) : sheetSimple(q);
   const old = ov.querySelector('.sheet'), st = old ? old.scrollTop : 0, same = old && old.dataset.kind === q.kind;
   ov.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" data-kind="${q.kind}" style="${old ? 'animation:none' : ''}">${inner}</div>`;
   ov.querySelector('.sheet').scrollTop = same ? st : 0;
@@ -955,6 +995,8 @@ document.addEventListener('click', e => {
     case 'all': ui.page = 'tx'; ui.f = { w: ui.tab === 'home' && ui.homeW && walletById(ui.homeW) ? ui.homeW : 'all', type: 'all', q: '' }; scrollTop(); break;
     case 'rcat': ui.page = 'tx'; ui.f = { w: 'all', type: 'exp', q: '', cat: v, d1: ui.repRange[0], d2: ui.repRange[1] }; scrollTop(); break;
     case 'clrf': ui.f = { w: 'all', type: 'all', q: '' }; break;
+    case 'summary': ui.sheet = { kind: 'summary', ym: v }; break;
+    case 'sumrep': ui.sheet = null; ui.tab = 'reports'; ui.page = null; ui.rep = { mode: 'month', a: v + '-01' }; scrollTop(); break;
     case 'hw': ui.homeW = v === 'all' || ui.homeW === v ? null : v; full = true; break;
     case 'back': ui.page = null; break;
     case 'fw': ui.f.w = v; break;
@@ -1206,5 +1248,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { co
 window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { S = upgrade(JSON.parse(e.newValue)); if (!ui.sheet) render(); } catch (err) {} } });
 
 render();
+// On the 1st (to the 3rd), the first time the app opens, show last month's summary once.
+function offerSummary() {
+  const ym = S.onboarded && !ui.sheet ? readyMonth() : null;
+  if (!ym || S.sumShown === ym) return;
+  S.sumShown = ym; persist(); ui.sheet = { kind: 'summary', ym }; renderSheet();
+}
+offerSummary();
+// The "Add" shortcut on the app icon (Android: touch and hold the icon) opens Quick Add straight away.
+if (/[?&]add=1/.test(location.search) && S.onboarded) { history.replaceState(null, '', location.pathname); openAdd(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) offerSummary(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

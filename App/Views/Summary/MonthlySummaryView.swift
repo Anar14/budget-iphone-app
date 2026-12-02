@@ -102,9 +102,21 @@ struct MonthlySummaryView: View {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         budgetTile(s)
                         tile(L.t("summary.saved"), L.money(s.savedMinor, fraction: 0), L.t("summary.savedSub"),
-                             color: s.savedMinor < 0 ? .negative : .positive)
+                             color: s.savedMinor < 0 ? .negative : .goldText)
                         if let top = s.topCategory {
-                            tile(L.t("summary.top"), top.category?.displayName ?? L.t("cat.other"), L.money(top.amountMinor, fraction: 0), color: .primary)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(L.t("summary.top")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                                HStack(spacing: 6) {
+                                    CategoryIcon(top.category).scaleEffect(0.7).frame(width: 28, height: 28)
+                                    Text(L.number(top.amountMinor, fraction: 0)).font(.headline).monospacedDigit()
+                                }
+                                Text(top.category?.displayName ?? L.t("cat.other")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+                            .padding(12)
+                            .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.line, lineWidth: 1))
+                            .accessibilityElement(children: .combine)
                         }
                         if let ch = s.biggestChange {
                             let pct = Int((ch.change * 100).rounded())
@@ -113,7 +125,7 @@ struct MonthlySummaryView: View {
                         }
                     }
                     if let m = s.mostVisited {
-                        Label(L.t("summary.mostVisited", m.name, visitsText(m.visits)), systemImage: "mappin.and.ellipse")
+                        Label(L.t("summary.mostVisited", m.name, visitsText(m.visits)), systemImage: "trophy")
                             .font(.subheadline)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .card()
@@ -121,9 +133,10 @@ struct MonthlySummaryView: View {
                     Button { onSeeReport(s.month.start) } label: {
                         Text(L.t("summary.seeReport", L.monthName(s.month.start)))
                     }
-                    .buttonStyle(SecondaryButtonStyle(wide: true))
+                    .buttonStyle(PrimaryButtonStyle())
                     Button(L.t("summary.done")) { dismiss() }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .padding(16)
             }
@@ -154,8 +167,8 @@ struct MonthlySummaryView: View {
                         .background(Color.onHero2, in: Capsule())
                 }
             }
-            compareBar(L.monthName(s.month.start), s.spentMinor, of: most, strong: true)
             compareBar(L.monthName(s.previous.start), s.previousSpentMinor, of: most, strong: false)
+            compareBar(L.monthName(s.month.start), s.spentMinor, of: most, strong: true)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)

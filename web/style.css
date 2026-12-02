@@ -321,3 +321,29 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 /* Settings */
 .aprow{display:flex;gap:12px;align-items:center}
 .ic.aptile{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#E5AE44,#7E1E2B)}
+
+/* Monthly summary (the 1st to the 3rd) */
+.sumcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:14px;font:inherit;color:inherit;border:0;cursor:pointer}
+.sumcard b{flex:1}
+.sumcard>svg{width:18px;height:18px;color:var(--mute);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--goldtint);color:var(--goldt);flex:none}
+.sico svg,.sumvis svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sumhero{position:relative;overflow:hidden;border-radius:24px;padding:18px;background:linear-gradient(160deg,var(--hero1),var(--hero2));color:#fff}
+.sumhero .buta{position:absolute;right:-26px;top:-18px;width:150px;height:auto;opacity:.16;color:var(--gold);fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;pointer-events:none}
+.sumhero .huge small{font-size:.45em;opacity:.85}
+.sumhero .ppill{display:inline-flex;gap:4px;align-items:center;margin-top:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.16);color:var(--onhero2)}
+.sumhero .ppill svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cmpbars{display:grid;gap:8px;margin-top:14px}
+.cmpbars div{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.cmpbars .tr{height:10px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
+.cmpbars .tr i{display:block;height:100%;border-radius:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat .k{font-size:13px;font-weight:600;color:var(--mute)}
+.stat .v{font-size:19px;font-weight:700;margin:4px 0 2px}
+.stat .v .ic{width:24px;height:24px;border-radius:7px}
+.stat .v .ic svg{width:14px;height:14px}
+.stat .s{font-size:12px;color:var(--mute)}
+.sumvis{display:flex;gap:10px;align-items:center;margin-top:10px}
+.sumvis .gold{color:var(--goldt);display:flex}
+.btn.plain{background:none;color:var(--acc);box-shadow:none;margin-top:4px}
