@@ -124,32 +124,6 @@ function upgrade(s) {
   for (const c of BASE_CATS) if (!s.cats.find(x => x.id === c.id)) s.cats.push({ ...c });
   // Built-in categories still on their original colour move to the new palette; colours the person picked stay.
   for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; }
-  syncSubs(s);
-  return s;
-}
-// A subscription's "paid {date}" comes from the entry that Mark as paid wrote, so editing that
-// entry's date (or deleting it) changes the Subscriptions screen too. Entries made before the
-// link existed are found by the subscription's name in the same month.
-function syncSubs(s) {
-  for (const sub of s.subs || []) {
-    if (!sub.paid) sub.paid = {};
-    const links = sub.paidTx || {};
-    const out = {}, outTx = {}, moved = [];
-    for (const ym of Object.keys(sub.paid)) {
-      const day = sub.paid[ym];
-      let x = links[ym] && s.tx.find(y => y.id === links[ym]);
-      if (!x) {
-        const same = s.tx.filter(y => y.type === 'exp' && y.note === sub.name && y.d.slice(0, 7) === ym);
-        x = same.find(y => y.d === day) || (same.length === 1 ? same[0] : null);
-      }
-      if (x && x.d.slice(0, 7) === ym) { out[ym] = x.d; outTx[ym] = x.id; }
-      else if (x) moved.push(x); // the date was moved into another month
-      else if (!links[ym]) out[ym] = day; // nothing to go by: keep as it was
-      // a linked entry that no longer exists means the payment was deleted: no longer paid
-    }
-    for (const x of moved) { const m = x.d.slice(0, 7); if (!out[m]) { out[m] = x.d; outTx[m] = x.id; } }
-    sub.paid = out; sub.paidTx = outTx;
-  }
   return s;
 }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } };
@@ -772,8 +746,34 @@ function renderToast() {
   el.innerHTML = `<span>${esc(ui.toast.msg)}</span>${ui.toast.undo ? `<button data-act="undo">${t('undo')}</button>` : ''}`;
 }
 const TABS = [['home', 't_home'], ['subs', 't_subs'], ['reports', 't_rep'], ['plan', 't_plan'], ['settings', 't_set']];
+// A subscription's "paid {date}" comes from the entry that Mark as paid wrote, so editing that
+// entry's date (or deleting it) changes the Subscriptions screen too. Entries made before the
+// link existed are found by the subscription's name in the same month.
+function syncSubs(s) {
+  for (const sub of s.subs || []) {
+    if (!sub.paid) sub.paid = {};
+    const links = sub.paidTx || {};
+    const out = {}, outTx = {}, moved = [];
+    for (const ym of Object.keys(sub.paid)) {
+      const day = sub.paid[ym];
+      let x = links[ym] && s.tx.find(y => y.id === links[ym]);
+      if (!x) {
+        const same = s.tx.filter(y => y.type === 'exp' && y.note === sub.name && y.d.slice(0, 7) === ym);
+        x = same.find(y => y.d === day) || (same.length === 1 ? same[0] : null);
+      }
+      if (x && x.d.slice(0, 7) === ym) { out[ym] = x.d; outTx[ym] = x.id; }
+      else if (x) moved.push(x); // the date was moved into another month
+      else if (!links[ym]) out[ym] = day; // nothing to go by: keep as it was
+      // a linked entry that no longer exists means the payment was deleted: no longer paid
+    }
+    for (const x of moved) { const m = x.d.slice(0, 7); if (!out[m]) { out[m] = x.d; outTx[m] = x.id; } }
+    sub.paid = out; sub.paidTx = outTx;
+  }
+  return s;
+}
 function render() {
   refreshToday();
+  syncSubs(S);
   const root = document.documentElement;
   root.lang = S.lang; root.classList.toggle('large', !!S.large);
   if (S.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = S.theme;
@@ -784,7 +784,7 @@ function render() {
   <button class="fab" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${t('add')}</span></button>`;
   renderSheet(); renderToast(); persist();
 }
-function commit(msg, before) { syncSubs(S); toast(msg, before); ui.sheet = null; render(); }
+function commit(msg, before) { toast(msg, before); ui.sheet = null; render(); }
 function openAdd() {
   const u = usage('exp'); const top = Object.keys(u).filter(c => catById(c) && !catById(c).hidden).sort((a, b) => u[b] - u[a])[0];
   const w = (S.lastW && walletById(S.lastW) && !walletById(S.lastW).hidden) ? S.lastW : (visWallets()[0] || {}).id;
