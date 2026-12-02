@@ -77,6 +77,7 @@ struct RootView: View {
             switch phase {
             case .background:
                 lock.lockIfNeeded(settings)
+                WidgetSnapshot.refresh(context, settings: settings)
             case .active:
                 NotificationService.rescheduleSubscriptions(context)
                 NotificationService.scheduleMonthlySummary(settings)

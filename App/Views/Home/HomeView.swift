@@ -51,6 +51,10 @@ struct HomeView: View {
                     walletCarousel
                 }
 
+                if let m = MonthlySummary.readyMonth(context) {
+                    MonthlySummaryCard(monthStart: m)
+                }
+
                 safeToSpendHero
                 monthFigures
 

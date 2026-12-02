@@ -41,8 +41,15 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$RUNNER_TEMP/Budget.xcarchive/Products/Applications/Budget.app" "$RUNNER_TEMP/ipa/Payload/"
-          # Free Apple IDs cannot sign special capabilities; make sure none are requested.
-          rm -f "$RUNNER_TEMP/ipa/Payload/Budget.app/embedded.mobileprovision"
+          APP="$RUNNER_TEMP/ipa/Payload/Budget.app"
+          rm -f "$APP/embedded.mobileprovision"
+          # The Home Screen widget must be inside the app.
+          test -d "$APP/PlugIns/BudgetWidget.appex"
+          # Ad-hoc signatures that only carry the shared App Group, so AltStore or Sideloadly can
+          # set it up for your Apple ID when signing (the widget reads the app's numbers through it).
+          codesign -f -s - --entitlements Widget/BudgetWidget.entitlements "$APP/PlugIns/BudgetWidget.appex"
+          codesign -f -s - --entitlements App/Budget.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "group.az.anar.budget"
           (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Qepik-qurus.ipa" Payload)
           ls -lh Qepik-qurus.ipa
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$RUNNER_TEMP/ipa/Payload/Budget.app/Info.plist"
