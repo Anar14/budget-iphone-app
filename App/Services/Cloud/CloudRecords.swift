@@ -44,6 +44,8 @@ enum CloudRecords {
     static func optInt(_ v: Any?) -> Int? { (v as? NSNumber)?.intValue }
     static func bool(_ v: Any?) -> Bool { (v as? NSNumber)?.boolValue ?? false }
     static func null(_ v: Any?) -> Any { v ?? NSNull() }
+    /// Rates read back from JSON can differ in the last binary digit; six decimals keep them comparable.
+    static func roundRate(_ v: Double) -> Double { (v * 1_000_000).rounded() / 1_000_000 }
 
     /// Amounts in other currencies travel as hundredths, whatever the currency's own decimals are.
     static func toHundredths(_ minor: Int, _ currency: String) -> Int {
@@ -133,7 +135,7 @@ enum CloudRecords {
         for r in rules { if let c = r.category { map[r.merchantKey] = ids.of(c) } }
         out["rules"] = CloudRecord(kind: "rules", d: ["map": map])
         var rates: [String: Any] = [:]
-        for (k, v) in settings.rates.aznPerUnit where k != "AZN" { rates[k] = v }
+        for (k, v) in settings.rates.aznPerUnit where k != "AZN" { rates[k] = roundRate(v) }
         out["settings"] = CloudRecord(kind: "settings", d: ["budget": settings.monthlyBudgetMinor, "rates": rates])
         return (out, ids.added)
     }
@@ -299,7 +301,7 @@ enum CloudRecords {
             settings.monthlyBudgetMinor = int(d["budget"])
             if let r = d["rates"] as? [String: Any] {
                 var rates = settings.rates
-                for (k, v) in r { if let n = (v as? NSNumber)?.doubleValue, n > 0 { rates.aznPerUnit[k.uppercased()] = n } }
+                for (k, v) in r { if let n = (v as? NSNumber)?.doubleValue, n > 0 { rates.aznPerUnit[k.uppercased()] = roundRate(n) } }
                 settings.rates = rates
             }
 
