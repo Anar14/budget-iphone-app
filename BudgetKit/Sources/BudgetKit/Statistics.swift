@@ -160,12 +160,24 @@ public enum Statistics {
             if current.contains(e.date) { now[e.categoryID ?? "", default: 0] += e.amountMinor }
             if previousDays > 0, previous.contains(e.date) { before[e.categoryID ?? "", default: 0] += e.amountMinor }
         }
-        let moves = Set(now.keys).union(before.keys).map { id -> CategoryMove in
-            let prev = previousDays > 0 ? Int((Double(before[id] ?? 0) * Double(dayCount) / Double(previousDays)).rounded()) : 0
-            return CategoryMove(categoryID: id, amountMinor: now[id] ?? 0, previousMinor: prev)
+        var moves: [CategoryMove] = []
+        for id in Set(now.keys).union(before.keys) {
+            var prev = 0
+            if previousDays > 0 {
+                let scaled: Double = Double(before[id] ?? 0) * Double(dayCount) / Double(previousDays)
+                prev = Int(scaled.rounded())
+            }
+            let move = CategoryMove(categoryID: id, amountMinor: now[id] ?? 0, previousMinor: prev)
+            if abs(move.differenceMinor) >= 100 { moves.append(move) }
         }
-        .filter { abs($0.differenceMinor) >= 100 }
-        .sorted { abs($0.differenceMinor) != abs($1.differenceMinor) ? abs($0.differenceMinor) > abs($1.differenceMinor) : $0.categoryID < $1.categoryID }
+        moves.sort { (a: CategoryMove, b: CategoryMove) -> Bool in
+            let x = abs(a.differenceMinor), y = abs(b.differenceMinor)
+            if x != y { return x > y }
+            return a.categoryID < b.categoryID
+        }
+
+        var lastFull: Int?
+        if let first, first <= last.start { lastFull = spent(entries, in: last) }
 
         return MonthComparison(
             current: current,
@@ -175,7 +187,7 @@ public enum Statistics {
             previousSpentMinor: coverage == .none ? 0 : spent(entries, in: previous),
             days: dayCount,
             previousDays: previousDays,
-            lastMonthFullMinor: (first.map { $0 <= last.start } ?? false) ? spent(entries, in: last) : nil,
+            lastMonthFullMinor: lastFull,
             moves: Array(moves.prefix(4))
         )
     }
@@ -244,9 +256,11 @@ public enum Statistics {
 
     /// The largest single payments in a period.
     public static func biggestPayments(_ entries: [StatEntry], in p: Period, limit: Int = 5) -> [StatEntry] {
-        Array(entries.filter { $0.kind == .expense && p.contains($0.date) }
-            .sorted { $0.amountMinor != $1.amountMinor ? $0.amountMinor > $1.amountMinor : $0.date > $1.date }
-            .prefix(limit))
+        let spending = entries.filter { $0.kind == .expense && p.contains($0.date) }
+        let sorted = spending.sorted { (a: StatEntry, b: StatEntry) -> Bool in
+            a.amountMinor != b.amountMinor ? a.amountMinor > b.amountMinor : a.date > b.date
+        }
+        return Array(sorted.prefix(limit))
     }
 
     /// Places paid more than once in a period, most visits first.
@@ -260,15 +274,22 @@ public enum Statistics {
             c.amountMinor += e.amountMinor
             places[key] = c
         }
-        return Array(places.values.filter { $0.visits > 1 }
-            .sorted { $0.visits != $1.visits ? $0.visits > $1.visits : ($0.amountMinor != $1.amountMinor ? $0.amountMinor > $1.amountMinor : $0.name < $1.name) }
-            .prefix(limit))
+        let repeated = places.values.filter { $0.visits > 1 }
+        let sorted = repeated.sorted { (a: PlaceCount, b: PlaceCount) -> Bool in
+            if a.visits != b.visits { return a.visits > b.visits }
+            if a.amountMinor != b.amountMinor { return a.amountMinor > b.amountMinor }
+            return a.name < b.name
+        }
+        return Array(sorted.prefix(limit))
     }
 
     /// Spending per category in a period, largest first.
     public static func categories(_ entries: [StatEntry], in p: Period, limit: Int = 5) -> [(categoryID: String, amountMinor: Int)] {
         var by: [String: Int] = [:]
         for e in entries where e.kind == .expense && p.contains(e.date) { by[e.categoryID ?? "", default: 0] += e.amountMinor }
-        return Array(by.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.prefix(limit)).map { (categoryID: $0.key, amountMinor: $0.value) }
+        let sorted = by.sorted { (a: (key: String, value: Int), b: (key: String, value: Int)) -> Bool in
+            a.value != b.value ? a.value > b.value : a.key < b.key
+        }
+        return sorted.prefix(limit).map { (categoryID: $0.key, amountMinor: $0.value) }
     }
 }

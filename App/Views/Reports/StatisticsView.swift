@@ -38,8 +38,7 @@ struct StatisticsView: View {
             VStack(alignment: .leading, spacing: 14) {
                 if let first = Statistics.firstDay(all, today: today, calendar: calendar) {
                     let history = Statistics.historyDays(all, today: today, calendar: calendar)
-                    Text(L.t("stats.basis", "\(history)", L.shortDay(first)) + (history < 60 ? " " + L.t("stats.short") : ""))
-                        .font(.footnote).foregroundStyle(.secondary)
+                    Text(basisLine(history, first)).font(.footnote).foregroundStyle(.secondary)
                     comparisonSection(Statistics.monthComparison(all, today: today, calendar: calendar))
                     forecastSection(all, today: today)
                     trendSection(all, today: today)
@@ -60,6 +59,53 @@ struct StatisticsView: View {
     }
 
     // MARK: Pieces
+
+    private func basisLine(_ history: Int, _ first: Date) -> String {
+        var s = L.t("stats.basis", "\(history)", L.shortDay(first))
+        if history < 60 { s += " " + L.t("stats.short") }
+        return s
+    }
+
+    private func moveLine(_ m: CategoryMove) -> String {
+        let before: String = m.previousMinor >= 50 ? L.t("stats.wasAbout", L.number(m.previousMinor)) : L.t("stats.cmpNew")
+        return L.number(m.amountMinor) + " · " + before
+    }
+
+    private func forecastNote(_ f: Forecast) -> String {
+        var s = L.t("stats.fcBasis", "\(f.basisDays)")
+        if f.upcomingMinor > 0 { s += " " + L.t("stats.fcSubs", L.number(f.upcomingMinor)) }
+        if f.isRough { s += " " + L.t("stats.fcRough") }
+        return s
+    }
+
+    private func weekdayNote(_ from: Date, _ days: Int) -> String {
+        var s = L.t("stats.wdBasis", L.shortDay(from))
+        if days < 28 { s += " " + L.t("stats.wdFew") }
+        return s
+    }
+
+    private func labeled(_ label: String, _ value: String) -> some View {
+        HStack(spacing: 4) {
+            Text(label).foregroundStyle(.secondary)
+            Text(value).fontWeight(.semibold).monospacedDigit()
+        }
+        .font(.footnote)
+    }
+
+    private func trendLabel(_ p: TrendPoint, _ kind: PeriodKind) -> String {
+        let name: String = kind == .week ? L.shortDay(p.period.start) : L.monthYear(p.period.start)
+        return name + ": " + L.spokenMoney(p.spentMinor)
+    }
+
+    private func paymentLine(_ date: Date, _ cat: Category?) -> String {
+        let name: String = cat?.displayName ?? L.t("cat.other")
+        return L.shortDay(date) + " · " + name
+    }
+
+    private func changeText(_ pct: Int) -> String {
+        let sign: String = pct > 0 ? "+" : (pct < 0 ? "−" : "")
+        return sign + "\(abs(pct))%"
+    }
 
     private func header(_ icon: String, _ title: String, _ sub: String? = nil) -> some View {
         HStack(spacing: 12) {
@@ -101,7 +147,10 @@ struct StatisticsView: View {
 
     private func category(_ id: String?) -> Category? { categories.first { $0.id.uuidString == id } }
 
-    private func signed(_ minor: Int) -> String { (minor > 0 ? "+" : (minor < 0 ? "−" : "")) + L.number(abs(minor)) }
+    private func signed(_ minor: Int) -> String {
+        let sign: String = minor > 0 ? "+" : (minor < 0 ? "−" : "")
+        return sign + L.number(abs(minor))
+    }
 
     private func endOfThisMonth(_ today: Date) -> Date {
         calendar.date(byAdding: .day, value: -1, to: Period.containing(today, kind: .month, calendar: calendar).end)!
@@ -135,11 +184,12 @@ struct StatisticsView: View {
                     let most = max(1, c.perDayMinor, c.previousPerDayMinor)
                     compareBar(prevName, c.previousPerDayMinor, most, Color.brandTint)
                     compareBar(thisName, c.perDayMinor, most, Color.brandFill)
-                    (Text(thisName + " ") + Text(L.number(c.spentMinor)).bold() + Text("   " + prevName + " ") + Text(L.number(c.previousSpentMinor)).bold())
-                        .font(.footnote).foregroundStyle(.secondary)
+                    HStack(spacing: 14) {
+                        labeled(thisName, L.number(c.spentMinor))
+                        labeled(prevName, L.number(c.previousSpentMinor))
+                    }
                     if let full = c.lastMonthFullMinor {
-                        (Text(L.t("stats.lastMonthAll", L.monthName(c.previous.start)) + " ") + Text(L.number(full)).bold())
-                            .font(.footnote).foregroundStyle(.secondary)
+                        labeled(L.t("stats.lastMonthAll", L.monthName(c.previous.start)), L.number(full))
                     }
                     hint(c.coverage == .partial ? L.t("stats.cmpPartial", L.shortDay(c.previous.start)) : L.t("stats.cmpFull"))
                     if c.days < 7 { hint(L.t("stats.cmpEarly")) }
@@ -154,8 +204,7 @@ struct StatisticsView: View {
                                     CategoryIcon(cat)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(cat?.displayName ?? L.t("cat.other")).font(.body.weight(.semibold)).foregroundStyle(Color.primary)
-                                        Text(L.number(m.amountMinor) + " · " + (m.previousMinor >= 50 ? L.t("stats.wasAbout", L.number(m.previousMinor)) : L.t("stats.cmpNew")))
-                                            .font(.footnote).foregroundStyle(.secondary)
+                                        Text(moveLine(m)).font(.footnote).foregroundStyle(.secondary)
                                     }
                                     Spacer()
                                     Text(signed(m.differenceMinor)).font(.body.weight(.semibold)).monospacedDigit()
@@ -227,9 +276,7 @@ struct StatisticsView: View {
                     Pill(text: L.t(diff >= 0 ? "stats.fcUnder" : "stats.fcOver", L.number(abs(diff), fraction: 0)),
                          color: diff >= 0 ? .positive : .warning, background: diff >= 0 ? .positiveTint : .warningTint)
                 }
-                hint(L.t("stats.fcBasis", "\(f.basisDays)")
-                     + (f.upcomingMinor > 0 ? " " + L.t("stats.fcSubs", L.number(f.upcomingMinor)) : "")
-                     + (f.isRough ? " " + L.t("stats.fcRough") : ""))
+                hint(forecastNote(f))
             }
             .padding(.vertical, 10)
             .card()
@@ -274,7 +321,7 @@ struct StatisticsView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel((kind == .week ? L.shortDay(p.period.start) : L.monthYear(p.period.start)) + ": " + L.spokenMoney(p.spentMinor))
+                        .accessibilityLabel(trendLabel(p, kind))
                     }
                 }
                 HStack(spacing: 14) {
@@ -302,7 +349,7 @@ struct StatisticsView: View {
                             if let r = m.savingsRate {
                                 let pct = Int((r * 100).rounded())
                                 VStack(alignment: .trailing, spacing: 0) {
-                                    Text((pct > 0 ? "+" : (pct < 0 ? "−" : "")) + "\(abs(pct))%")
+                                    Text(changeText(pct))
                                         .font(.body.weight(.semibold)).foregroundStyle(pct < 0 ? Color.negative : Color.positive)
                                     Text(L.t("stats.trSaved")).font(.footnote).foregroundStyle(.secondary)
                                 }
@@ -382,7 +429,7 @@ struct StatisticsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(entries.first { $0.id.uuidString == p.id }?.title ?? (cat?.displayName ?? ""))
                                         .font(.body.weight(.semibold)).lineLimit(1)
-                                    Text(L.shortDay(p.date) + " · " + (cat?.displayName ?? L.t("cat.other"))).font(.footnote).foregroundStyle(.secondary)
+                                    Text(paymentLine(p.date, cat)).font(.footnote).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Text(L.number(p.amountMinor)).font(.body.weight(.semibold)).monospacedDigit()
@@ -404,7 +451,7 @@ struct StatisticsView: View {
                                     .background(i == 0 ? Color.goldTint : Color.chip, in: Circle())
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(p.name).font(.body.weight(.semibold)).lineLimit(1)
-                                    Text(visitsText(p.visits) + " · " + L.t("stats.avgEach", L.number(p.amountMinor / p.visits)))
+                                    Text(placeLine(p))
                                         .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                                 }
                                 Spacer()
@@ -419,6 +466,10 @@ struct StatisticsView: View {
             .padding(.bottom, 10)
             .card()
         }
+    }
+
+    private func placeLine(_ p: PlaceCount) -> String {
+        visitsText(p.visits) + " · " + L.t("stats.avgEach", L.number(p.amountMinor / p.visits))
     }
 
     private func visitsText(_ n: Int) -> String {
@@ -476,7 +527,7 @@ struct StatisticsView: View {
                             .accessibilityLabel(L.weekdayName(sample(w.weekday)) + ": " + L.spokenMoney(w.averageMinor))
                         }
                     }
-                    hint(L.t("stats.wdBasis", L.shortDay(r.from ?? today)) + (r.dayCount < 28 ? " " + L.t("stats.wdFew") : ""))
+                    hint(weekdayNote(r.from ?? today, r.dayCount))
                 }
             }
             .padding(.vertical, 10)
