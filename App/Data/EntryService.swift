@@ -208,6 +208,25 @@ enum EntryService {
         return entry
     }
 
+    /// When the entry that paid a subscription gets a new date, the subscription's
+    /// "paid {date}" follows it, so Subscriptions shows the same day as the history.
+    /// Returns the subscriptions it changed, so Undo can put their old date back.
+    @discardableResult
+    static func paymentDateChanged(_ entry: Entry, from oldDate: Date, oldMerchant: String, _ context: ModelContext) -> [Subscription] {
+        guard entry.kind == .expense, !calendar.isDate(oldDate, inSameDayAs: entry.date) else { return [] }
+        let name = oldMerchant.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return [] }
+        let subs = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
+        var changed: [Subscription] = []
+        for s in subs where s.name.caseInsensitiveCompare(name) == .orderedSame {
+            if let paid = s.lastPaidDate, calendar.isDate(paid, inSameDayAs: oldDate) {
+                s.lastPaidDate = entry.date
+                changed.append(s)
+            }
+        }
+        return changed
+    }
+
     // MARK: Totals
 
     static func spentMinor(in period: Period, category: Category? = nil, _ context: ModelContext) -> Int {

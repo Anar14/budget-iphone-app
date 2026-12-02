@@ -129,6 +129,8 @@ struct EditEntryView: View {
     private func save() {
         guard let amount = MoneyField.minor(amountText) else { return }
         let before = EntryService.Snapshot(entry)
+        let oldDate = entry.date
+        let oldMerchant = entry.merchant
         let oldCategoryID = entry.category?.id
         let categories = EntryService.categories(context, includeArchived: true)
         let newCategory = categories.first { $0.id == categoryID }
@@ -150,6 +152,7 @@ struct EditEntryView: View {
         entry.tagsText = tags
         entry.date = date
         entry.friendName = friendName
+        let movedSubs = EntryService.paymentDateChanged(entry, from: oldDate, oldMerchant: oldMerchant, context)
 
         var message = L.t("toast.saved")
         if kind != .transfer, let c = newCategory, c.id != oldCategoryID, !entry.merchant.isEmpty, !entry.isSettleUp {
@@ -163,6 +166,7 @@ struct EditEntryView: View {
         let ctx = context
         undo.show(message) {
             before.apply(to: e, ctx)
+            for s in movedSubs { s.lastPaidDate = oldDate }
             try? ctx.save()
         }
         dismiss()
