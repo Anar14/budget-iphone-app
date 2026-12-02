@@ -353,7 +353,8 @@
 "summary.done" = "Hazırdır";
 "summary.card" = "%@ xülasəsi hazırdır";
 "notif.monthTitle" = "%@ xülasəsi";
-"notif.monthBody" = "Xərc: %@. Ayın necə keçdiyinə bax.";
+"notif.monthBody" = "Ayın necə keçdiyinə bax.";
+"list.clearFilter" = "Filtri təmizləyir";
 "widget.today" = "Bu gün";
 "widget.safeShort" = "Bu gün olar";
 "widget.spentToday" = "Bu gün xərc";

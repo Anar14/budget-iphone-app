@@ -353,7 +353,8 @@
 "summary.done" = "Готово";
 "summary.card" = "Итоги за %@ готовы";
 "notif.monthTitle" = "Итоги: %@";
-"notif.monthBody" = "Потрачено %@. Посмотрите, как прошёл месяц.";
+"notif.monthBody" = "Посмотрите, как прошёл месяц.";
+"list.clearFilter" = "Сбрасывает фильтр";
 "widget.today" = "Сегодня";
 "widget.safeShort" = "Можно сегодня";
 "widget.spentToday" = "Сегодня потрачено";

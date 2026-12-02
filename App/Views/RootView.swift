@@ -13,7 +13,9 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
 
     @State private var tab: AppTab = .home
-    @State private var showAdd = false
+    @State private var reportsMonth: Date?
+    @State private var addKind: EntryKind?
+    @State private var summaryMonth: Date?
 
     var body: some View {
         TabView(selection: $tab) {
@@ -23,7 +25,7 @@ struct RootView: View {
             NavigationStack { SubscriptionsView() }
                 .tabItem { Label(L.t("tab.subscriptions"), systemImage: "arrow.triangle.2.circlepath") }
                 .tag(AppTab.subscriptions)
-            NavigationStack { ReportsView() }
+            NavigationStack { ReportsView(jump: $reportsMonth) }
                 .tabItem { Label(L.t("tab.reports"), systemImage: "chart.bar") }
                 .tag(AppTab.reports)
             NavigationStack { PlanView() }
@@ -34,7 +36,7 @@ struct RootView: View {
                 .tag(AppTab.settings)
         }
         .overlay(alignment: .bottomTrailing) {
-            AddButton { showAdd = true }
+            AddButton { addKind = $0 }
                 .padding(.trailing, 16)
                 .padding(.bottom, 64)
         }
@@ -46,10 +48,23 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: undo.toast?.id)
-        .sheet(isPresented: $showAdd) {
-            QuickAddView()
+        .sheet(item: $addKind) { k in
+            QuickAddView(initialKind: k)
                 .presentationDragIndicator(.visible)
         }
+        .sheet(item: Binding(get: { summaryMonth.map(MonthRef.init) }, set: { summaryMonth = $0?.start })) { m in
+            MonthlySummaryView(monthStart: m.start) { start in
+                summaryMonth = nil
+                reportsMonth = start
+                tab = .reports
+            }
+        }
+        .environment(\.openMonthlySummary, OpenMonthlySummary { summaryMonth = $0 })
+        .onOpenURL { url in
+            // qepikqurus://add from the Home Screen widget.
+            if url.host == "add" { addKind = .expense }
+        }
+        .task { showSummaryIfDue() }
         .fullScreenCover(isPresented: Binding(get: { !settings.onboardingDone }, set: { _ in })) {
             OnboardingView()
         }
@@ -64,31 +79,69 @@ struct RootView: View {
                 lock.lockIfNeeded(settings)
             case .active:
                 NotificationService.rescheduleSubscriptions(context)
+                NotificationService.scheduleMonthlySummary(settings)
+                WidgetSnapshot.refresh(context, settings: settings)
+                showSummaryIfDue()
             default:
                 break
             }
         }
     }
+
+    /// On the 1st, the first time the app opens, show last month's summary once.
+    private func showSummaryIfDue() {
+        guard settings.onboardingDone, summaryMonth == nil,
+              let month = MonthlySummary.dueMonth(context, settings: settings) else { return }
+        settings.lastSummaryShown = month
+        summaryMonth = month
+    }
 }
 
-/// The big "+ Add" button that is always one tap away.
+private struct MonthRef: Identifiable {
+    let start: Date
+    var id: Date { start }
+}
+
+/// Lets the Home card open the monthly summary sheet that RootView owns.
+struct OpenMonthlySummary {
+    var action: (Date) -> Void = { _ in }
+    func callAsFunction(_ month: Date) { action(month) }
+}
+
+private struct OpenMonthlySummaryKey: EnvironmentKey {
+    static let defaultValue = OpenMonthlySummary()
+}
+
+extension EnvironmentValues {
+    var openMonthlySummary: OpenMonthlySummary {
+        get { self[OpenMonthlySummaryKey.self] }
+        set { self[OpenMonthlySummaryKey.self] = newValue }
+    }
+}
+
+/// The big "+ Add" button that is always one tap away. Touch and hold to pick income or a transfer.
 struct AddButton: View {
-    let action: () -> Void
+    let action: (EntryKind) -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button { action(.expense) } label: {
             HStack(spacing: 6) {
                 Image(systemName: "plus").font(.title3.weight(.bold))
                 Text(L.t("common.add")).font(.headline)
             }
             .padding(.leading, 16)
             .padding(.trailing, 22)
-            .frame(minHeight: 56)
+            .frame(minHeight: 54)
             .foregroundStyle(.white)
             .background(Color.brandFill, in: Capsule())
             .shadow(color: Color.brandFill.opacity(0.35), radius: 10, y: 6)
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            Button { action(.expense) } label: { Label(L.t("kind.expense"), systemImage: "minus.circle") }
+            Button { action(.income) } label: { Label(L.t("kind.income"), systemImage: "plus.circle") }
+            Button { action(.transfer) } label: { Label(L.t("kind.transfer"), systemImage: "arrow.left.arrow.right") }
+        }
         .accessibilityLabel(L.t("a11y.addEntry"))
     }
 }

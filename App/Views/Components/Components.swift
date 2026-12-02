@@ -120,6 +120,8 @@ struct ChipLabel: View {
     let title: String
     var colorHex: String? = nil
     let selected: Bool
+    /// A gold outline for the chip the app picked by itself (for example from the place name).
+    var guessed = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -135,6 +137,7 @@ struct ChipLabel: View {
         .foregroundStyle(selected ? Color.white : Color.primary)
         .background(selected ? Color.brandFill : Color.card, in: Capsule())
         .overlay(Capsule().stroke(selected ? Color.brandFill : Color.line, lineWidth: 1.5))
+        .overlay(Capsule().inset(by: -3).stroke(Color.gold, lineWidth: guessed ? 2 : 0))
     }
 }
 
@@ -142,11 +145,12 @@ struct ChipButton: View {
     let title: String
     var colorHex: String? = nil
     let selected: Bool
+    var guessed = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            ChipLabel(title: title, colorHex: colorHex, selected: selected)
+            ChipLabel(title: title, colorHex: colorHex, selected: selected, guessed: guessed)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])

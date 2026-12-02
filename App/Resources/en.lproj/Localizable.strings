@@ -353,7 +353,8 @@
 "summary.done" = "Done";
 "summary.card" = "%@ summary is ready";
 "notif.monthTitle" = "%@ summary";
-"notif.monthBody" = "Spent %@. Tap to see how the month went.";
+"notif.monthBody" = "Tap to see how the month went.";
+"list.clearFilter" = "Clears the filter";
 "widget.today" = "Today";
 "widget.safeShort" = "Safe today";
 "widget.spentToday" = "Spent today";

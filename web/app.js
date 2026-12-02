@@ -127,14 +127,71 @@ const dayLabel = s => s === TD ? t('today') : s === iso(addDays(TODAY, -1)) ? t(
 const P = {rest:'M7 3v8M5 3v4a2 2 0 004 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 3 3 3v9',groc:'M4 9h16l-2 11H6zM8 9l4-6 4 6',bus:'M6 4h12v13H6zM6 12h12M8 20v-3M16 20v-3',car:'M3 15l2-6h14l2 6v4H3zM7 19v2M17 19v2M3 15h18',bag:'M5 8h14l-1 13H6zM9 8a3 3 0 016 0',home:'M3 11l9-8 9 8M5 10v10h14V10',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',rep:'M4 12a8 8 0 0114-5l2-2v6h-6M20 12a8 8 0 01-14 5l-2 2v-6h6',heart:'M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',play:'M6 4l13 8-13 8z',globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',book:'M12 7v13M4 5h5a3 3 0 013 3 3 3 0 013-3h5v13h-6a2 2 0 00-2 2 2 2 0 00-2-2H4z',gift:'M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7C10 3 7 4 8 6M12 7c2-4 5-3 4-1',pct:'M19 5L5 19M7 5a2 2 0 100 4 2 2 0 000-4zM17 15a2 2 0 100 4 2 2 0 000-4z',dots:'M6 12h.01M12 12h.01M18 12h.01',inc:'M12 3v12M7 10l5 5 5-5M4 20h16',tr:'M4 8h15l-4-4M20 16H5l4 4',card:'M3 6h18v12H3zM3 10h18M7 15h4',cash:'M3 7h18v10H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',chev:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',
 tag:'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',cup:'M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h2a2 2 0 010 4h-2M8 3v2M12 3v2',shirt:'M8 3L3 7l3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 01-8 0z',plane:'M3 13l18-8-6 16-3-7z',dumb:'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',paw:'M12 14c-3 0-6 3-6 5s2 2 6 2 6 0 6-2-3-5-6-5zM5 9h.01M9 5h.01M15 5h.01M19 9h.01',kid:'M12 3a3 3 0 100 6 3 3 0 000-6zM6 21v-5a6 6 0 0112 0v5',phone:'M7 2h10v20H7zM11 18h2',dl:'M12 3v12M7 10l5 5 5-5M4 21h16',up:'M12 21V9M7 14l5-5 5 5M4 3h16',sun:'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
 t_home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',wallets:'M3 7h18v12H3zM3 11h18M16 15h2M6 7V5h12v2',bell:'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0',alert:'M12 3L2 20h20zM12 10v4M12 17v.5',check:'M5 12.5l4.5 4.5L19 7.5',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',arrdn:'M12 5v14M6 13l6 6 6-6',arrup:'M12 19V5M6 11l6-6 6 6',t_subs:'M4 12a8 8 0 0114-5l2-2v6h-6M20 12a8 8 0 01-14 5l-2 2v-6h6',t_rep:'M5 20V11M12 20V5M19 20v-6M3 20h18',t_plan:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 12h.01',t_set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z',x:'M6 6l12 12M18 6L6 18',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'};
-const svg = (p, c) => `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` class="${c}"` : ''}><path d="${P[p] || P.tag}"/></svg>`;
+/* The icon drawings from the design page, used as they are. Older names point at them. */
+const DP = {
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/>',
+  repeat:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5V10a4.5 4.5 0 0 1 4.5-4.5H20"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5V14a4.5 4.5 0 0 1-4.5 4.5H4"/>',
+  chart:'<path d="M5 20v-7"/><path d="M12 20V5"/><path d="M19 20v-10"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+  sliders:'<path d="M3 6h11M18 6h3M3 12h3M10 12h11M3 18h13M20 18h1"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  cart:'<path d="M2.5 4h2.2l2.4 11a1 1 0 0 0 1 .8h9a1 1 0 0 0 1-.8L20 8H5.6"/><circle cx="9" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/>',
+  fork:'<path d="M6 3v6.5a2.5 2.5 0 0 0 5 0V3"/><path d="M8.5 3v18"/><path d="M17.5 21V3c-2.3 1.2-3.5 4.3-3.5 8.5h3.5"/>',
+  bus:'<rect x="4.5" y="3" width="15" height="14" rx="3"/><path d="M4.5 10.5h15M7.5 17v3.5M16.5 17v3.5"/><circle cx="8.3" cy="13.8" r=".9" fill="currentColor"/><circle cx="15.7" cy="13.8" r=".9" fill="currentColor"/>',
+  car:'<path d="M3 15.5v-3l2-5.2A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.3l2 5.2v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3.5 12h17M6 16.5V19M18 16.5V19"/>',
+  percent:'<path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/>',
+  bag:'<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+  swap:'<path d="M4 8h15l-3.5-3.5"/><path d="M20 16H5l3.5 3.5"/>',
+  income:'<path d="M12 3.5v12M6.5 10l5.5 5.5 5.5-5.5M5 20.5h14"/>',
+  play:'<path d="M8 5.5l11 6.5-11 6.5z"/>',
+  bolt:'<path d="M13 2.5 4.5 14H11l-1 7.5L19.5 10H13z"/>',
+  dots:'<circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+  plane:'<path d="M10.5 3.5c.8-.8 2.2-.8 3 0V9l7 4v2l-7-2v4.5l2.5 2V21L12 20l-4 1v-1.5l2.5-2V13l-7 2v-2l7-4z"/>',
+  house:'<path d="M3.5 10.5 12 3.5l8.5 7V20h-17z"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chev:'<path d="M9 5.5l6.5 6.5L9 18.5"/>',
+  chevL:'<path d="M15 5.5 8.5 12l6.5 6.5"/>',
+  card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M5.5 9.5v5M18.5 9.5v5"/>',
+  wallets:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/><path d="M6 6V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 5v1"/>',
+  face:'<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9v1.5M15 9v1.5M12 9v4.5h-1"/><path d="M9 16c1.6 1.2 4.4 1.2 6 0"/>',
+  layers:'<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 12.5 12 17.5l9.5-5"/><path d="M2.5 16.5 12 21.5l9.5-5"/>',
+  upload:'<path d="M12 15.5V4M7 8.5l5-5 5 5M4.5 20h15"/>',
+  download:'<path d="M12 4v11.5M7 10.5l5 5 5-5M4.5 20h15"/>',
+  doc:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 4v16"/>',
+  restore:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3.5V8h4.5"/><path d="M12 8v4.5l3 2"/>',
+  spark:'<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-3.8 4.2-5.8 7.5-5.8s6.5 2 7.5 5.8"/>',
+  users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.3 3.6-5 6.5-5s5.7 1.7 6.5 5"/><circle cx="17" cy="9" r="2.8"/><path d="M17.5 14.3c2.2.3 3.6 1.9 4 4.2"/>',
+  back:'<path d="M21 5H8.5L2.5 12l6 7H21z"/><path d="M11.5 9l6 6M17.5 9l-6 6"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  note:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  textsize:'<path d="M2.5 19 7.5 5.5 12.5 19M4.5 14h6"/><path d="M14 19l3.5-8.5L21 19M15.2 16.2h4.6"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.4 3 14.6 0 18M12 3c-3 3.4-3 14.6 0 18"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  arrowDn:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+  arrowUp:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3.5M8.5 21h7M9.5 17.5h5"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'
+};
+const DP_NAME = {rest:'fork',groc:'cart',bus:'bus',car:'car',bag:'bag',home:'house',bolt:'bolt',rep:'repeat',heart:'heart',play:'play',globe:'globe',pct:'percent',dots:'dots',inc:'income',tr:'swap',card:'card',cash:'cash',chev:'chev',left:'chevL',plane:'plane',dl:'download',up:'upload',t_home:'home',wallets:'wallets',bell:'bell',alert:'alert',check:'check',cal:'cal',arrdn:'arrowDn',arrup:'arrowUp',t_subs:'repeat',t_rep:'chart',t_plan:'target',t_set:'sliders',lock:'lock',spark:'spark',x:'x',layers:'layers'};
+const svg = (p, c) => {
+  const d = DP[DP_NAME[p] || p];
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` class="${c}"` : ''}>${d || `<path d="${P[p] || P.tag}"/>`}</svg>`;
+};
 const ICON_CHOICES = ['tag','rest','groc','bus','car','bag','home','bolt','rep','heart','play','globe','book','gift','pct','cup','shirt','plane','dumb','paw','kid','phone','card','cash','inc','dots'];
 const COLOR_CHOICES = ['#D2551E','#2F8A4E','#1F6FB2','#3F4A56','#B8336A','#9C4A1A','#C27A0E','#6A4BC4','#C4314B','#0E7C86','#4F5BD5','#5C7CFA','#A61E4D','#8A6A3A','#7A7274'];
 // The colours built-in categories had before the burgundy redesign, so they can move to the new palette.
 const OLD_COLS = {"restaurant": "#d9480f", "groceries": "#2b8a3e", "transport": "#1864ab", "car": "#495057", "shopping": "#c2255c", "home": "#9c4a1a", "bills": "#b35c00", "subs": "#6741d9", "health": "#c92a2a", "fun": "#0b7285", "travel": "#1971c2", "edu": "#4c6ef5", "gifts": "#a61e4d", "fees": "#5c636e", "other": "#5c636e", "salary": "#2b8a3e", "giftsIn": "#2b8a3e", "refunds": "#2b8a3e", "otherIn": "#2b8a3e"};
 
 /* ---------- built-in categories, same list as the iPhone app ---------- */
-const BASE_CATS = [['restaurant','#D2551E','rest'],['groceries','#2F8A4E','groc'],['transport','#1F6FB2','bus'],['car','#3F4A56','car'],['shopping','#B8336A','bag'],['home','#9C4A1A','home'],['bills','#C27A0E','bolt'],['subs','#6A4BC4','rep'],['health','#C4314B','heart'],['fun','#0E7C86','play'],['travel','#4F5BD5','globe'],['edu','#5C7CFA','book'],['gifts','#A61E4D','gift'],['fees','#8A6A3A','pct'],['other','#7A7274','dots'],['salary','#2F8A4E','inc',1],['giftsIn','#2F8A4E','gift',1],['refunds','#2F8A4E','inc',1],['otherIn','#2F8A4E','dots',1]]
+const BASE_CATS = [['restaurant','#D2551E','rest'],['groceries','#2F8A4E','groc'],['transport','#1F6FB2','bus'],['car','#3F4A56','car'],['shopping','#B8336A','bag'],['home','#9C4A1A','home'],['bills','#C27A0E','bolt'],['subs','#6A4BC4','rep'],['health','#C4314B','heart'],['fun','#0E7C86','play'],['travel','#4F5BD5','plane'],['edu','#5C7CFA','book'],['gifts','#A61E4D','gift'],['fees','#8A6A3A','pct'],['other','#7A7274','dots'],['salary','#2F8A4E','inc',1],['giftsIn','#2F8A4E','gift',1],['refunds','#2F8A4E','inc',1],['otherIn','#2F8A4E','dots',1]]
   .map(([id, col, ic, inc]) => ({ id, col, ic, inc: !!inc, name: '', hidden: false }));
 const RATES0 = { USD: 1.70, EUR: 1.95, GBP: 2.25, TRY: 0.042, RUB: 0.021, GEL: 0.63 };
 
@@ -157,7 +214,7 @@ function upgrade(s) {
   for (const k in b) if (s[k] === undefined) s[k] = b[k];
   for (const c of BASE_CATS) if (!s.cats.find(x => x.id === c.id)) s.cats.push({ ...c });
   // Built-in categories still on their original colour move to the new palette; colours the person picked stay.
-  for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; }
+  for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; if (c.id === 'travel' && c.ic === 'globe') c.ic = 'plane'; }
   return s;
 }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } };

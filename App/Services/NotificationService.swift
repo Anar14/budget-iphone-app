@@ -31,6 +31,23 @@ enum NotificationService {
         }
     }
 
+    /// A reminder at 09:00 on the 1st of each month that last month's summary is ready.
+    static func scheduleMonthlySummary(_ settings: AppSettings = .shared) {
+        center.removePendingNotificationRequests(withIdentifiers: ["monthly-summary"])
+        guard settings.notifyMonthly else { return }
+        let cal = Calendar.budget()
+        // Re-made each time the app opens, for the coming 1st, naming the month that is about to end.
+        guard let thisMonth = cal.dateInterval(of: .month, for: Date()),
+              let fire = cal.date(byAdding: .hour, value: 9, to: thisMonth.end) else { return }
+        let content = UNMutableNotificationContent()
+        content.title = L.t("notif.monthTitle", L.monthName(thisMonth.start))
+        content.body = L.t("notif.monthBody")
+        content.sound = .default
+        let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+        center.add(UNNotificationRequest(identifier: "monthly-summary", content: content, trigger: trigger))
+    }
+
     static func sendLimitWarning(category: String, spentMinor: Int, limitMinor: Int) {
         let content = UNMutableNotificationContent()
         content.title = L.t("notif.limitTitle", category)
