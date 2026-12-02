@@ -35,6 +35,14 @@ public struct CategoryTotal: Equatable, Sendable {
 public struct MerchantTotal: Equatable, Sendable {
     public var name: String
     public var amountMinor: Int
+    /// How many payments went to this place in the period.
+    public var visits: Int
+
+    public init(name: String, amountMinor: Int, visits: Int = 1) {
+        self.name = name
+        self.amountMinor = amountMinor
+        self.visits = visits
+    }
 }
 
 public struct Bar: Equatable, Sendable {
@@ -96,17 +104,17 @@ public enum ReportBuilder {
         }
         .sorted { $0.amountMinor != $1.amountMinor ? $0.amountMinor > $1.amountMinor : $0.categoryID < $1.categoryID }
 
-        var merchants: [String: (name: String, amount: Int)] = [:]
+        var merchants: [String: (name: String, amount: Int, visits: Int)] = [:]
         for e in expenses {
             let key = MerchantNormalizer.key(e.merchant)
             guard !key.isEmpty else { continue }
             let existing = merchants[key]
-            merchants[key] = (existing?.name ?? e.merchant, (existing?.amount ?? 0) + e.amountMinor)
+            merchants[key] = (existing?.name ?? e.merchant, (existing?.amount ?? 0) + e.amountMinor, (existing?.visits ?? 0) + 1)
         }
         let top = merchants.values
             .sorted { $0.amount != $1.amount ? $0.amount > $1.amount : $0.name < $1.name }
             .prefix(5)
-            .map { MerchantTotal(name: $0.name, amountMinor: $0.amount) }
+            .map { MerchantTotal(name: $0.name, amountMinor: $0.amount, visits: $0.visits) }
 
         var bars: [Bar] = []
         if period.kind != .day {

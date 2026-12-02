@@ -15,6 +15,8 @@ struct HomeView: View {
     @State private var paying: Subscription?
     @State private var payingFrom: Entry?
     @State private var addingWallet = false
+    /// Tapping a wallet card shows only that wallet's entries below; nil shows everything.
+    @State private var walletFilter: UUID?
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived } }
     private var cards: [Wallet] { wallets.filter { $0.kind == .card } }
@@ -95,18 +97,22 @@ struct HomeView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
                 if !cards.isEmpty {
-                    NavigationLink { EntryListView(walletFilter: nil) } label: {
+                    Button { withAnimation(.easeOut(duration: 0.2)) { walletFilter = nil } } label: {
                         WalletCard(title: L.t("home.allCards"), systemImage: "creditcard.and.123",
                                    balanceMinor: cards.reduce(0) { $0 + $1.balanceMinor },
-                                   footnote: L.t("home.nCards", "\(cards.count)"), isTotal: true)
+                                   footnote: L.t("home.nCards", "\(cards.count)"), isTotal: true,
+                                   selected: walletFilter == nil)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(L.t("a11y.showWallet"))
                 }
                 ForEach(cards + cashWallets) { w in
-                    NavigationLink { EntryListView(walletFilter: w) } label: {
+                    Button {
+                        withAnimation(.easeOut(duration: 0.2)) { walletFilter = walletFilter == w.id ? nil : w.id }
+                    } label: {
                         WalletCard(title: w.displayName, systemImage: w.isCash ? "banknote" : "creditcard",
-                                   balanceMinor: w.balanceMinor, footnote: nil, isTotal: false)
+                                   balanceMinor: w.balanceMinor, footnote: nil, isTotal: false,
+                                   selected: walletFilter == w.id)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(L.t("a11y.showWallet"))
@@ -219,7 +225,8 @@ struct HomeView: View {
     // MARK: Latest, grouped by day
 
     private var latestSection: some View {
-        let recent = Array(entries.prefix(8))
+        let wallet = walletFilter
+        let recent = Array(entries.lazy.filter { wallet == nil || $0.wallet?.id == wallet || $0.toWallet?.id == wallet }.prefix(8))
         let cal = Calendar.budget()
         var days: [Date] = []
         for e in recent {
@@ -232,7 +239,7 @@ struct HomeView: View {
                     .font(.title3.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                NavigationLink(L.t("common.seeAll")) { EntryListView(walletFilter: nil) }
+                NavigationLink(L.t("common.seeAll")) { EntryListView(walletFilter: wallets.first { $0.id == walletFilter }) }
                     .font(.body.weight(.semibold))
                     .frame(minHeight: 44)
             }
@@ -266,7 +273,8 @@ struct WalletCard: View {
     let balanceMinor: Int
     let footnote: String?
     let isTotal: Bool
-    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 156
+    var selected = false
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 150
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -294,10 +302,11 @@ struct WalletCard: View {
         .frame(width: width, alignment: .leading)
         .frame(minHeight: 104)
         .background(isTotal ? Color.goldTint : Color.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(selected ? Color.brand : Color.clear, lineWidth: 1.5))
         .shadow(color: .cardShadow, radius: 8, y: 3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(L.spokenMoney(balanceMinor))")
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 

@@ -291,7 +291,7 @@ final class ReportTests: XCTestCase {
         // Compared with 1–10 November only, so the late-November entry is left out.
         let restaurant = r.byCategory.first { $0.categoryID == "restaurant" }
         XCTAssertEqual(restaurant?.change ?? 0, 0.8, accuracy: 0.0001)
-        XCTAssertEqual(r.topMerchants.first, MerchantTotal(name: "Bravo", amountMinor: 20000))
+        XCTAssertEqual(r.topMerchants.first, MerchantTotal(name: "Bravo", amountMinor: 20000, visits: 2))
         XCTAssertEqual(r.bars.count, 31)
         XCTAssertEqual(r.dayCount, 10)
         XCTAssertEqual(r.dailyAverageMinor, 3800)
