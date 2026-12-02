@@ -318,6 +318,23 @@ S = {
 "onb.captureTitle": ("Record Apple Pay by itself", "Apple Pay özü yazılsın", "Автоматический учёт Apple Pay"),
 "onb.captureText": ("A Shortcuts automation sends every Apple Pay payment to Qəpik-quruş. It takes about two minutes.", "Shortcuts avtomatlaşdırması hər Apple Pay ödənişini Qəpik-quruşa göndərir. Təxminən iki dəqiqə çəkir.", "Автоматизация в «Командах» отправляет каждый платёж Apple Pay в Qəpik-quruş. Это займёт около двух минут."),
 "onb.doLater": ("Do it later", "Sonra edərəm", "Сделаю позже"),
+
+# Design v2 (burgundy and gold)
+"home.wallets": ("Wallets", "Hesablar", "Кошельки"),
+"home.nCards": ("%@ cards", "%@ kart", "Карт: %@"),
+"home.spentOf": ("Spent %1$@ of %2$@", "Xərclənib: %1$@ / %2$@", "Потрачено %1$@ из %2$@"),
+"home.aheadPace": ("%@ AZN ahead of pace", "Plandan %@ AZN çox", "На %@ AZN выше плана"),
+"home.onPace": ("On pace", "Plan üzrə", "В графике"),
+"home.overBudget": ("Over budget", "Büdcə aşılıb", "Бюджет превышен"),
+"home.setBudgetHint": ("See how much you can spend each day.", "Hər gün nə qədər xərcləyə biləcəyini gör.", "Узнайте, сколько можно тратить в день."),
+"entry.notSpending": ("not spending", "xərc deyil", "не расход"),
+"subs.remindTomorrow": ("Reminder · Tomorrow", "Xatırlatma · Sabah", "Напоминание · Завтра"),
+"subs.dueToday": ("Due today", "Bu gün ödənilir", "Оплата сегодня"),
+"plan.reached": ("Reached", "Çatıldı", "Достигнуто"),
+"subs.paidOn": ("Paid %@", "%@ ödənilib", "Оплачено %@"),
+"reports.change": ("%1$@ vs %2$@", "%2$@ ilə müqayisədə %1$@", "%1$@ к периоду %2$@"),
+"capture.working": ("Working · last payment %@", "İşləyir · son ödəniş %@", "Работает · последний платёж %@"),
+"capture.notSetUp": ("Not set up yet", "Hələ qurulmayıb", "Ещё не настроено"),
 }
 
 langs = ["en", "az", "ru"]

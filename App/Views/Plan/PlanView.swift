@@ -117,14 +117,18 @@ struct PlanView: View {
                     HStack {
                         Text(g.name).font(.body.weight(.semibold))
                         Spacer()
-                        Text("\(Int((ratio * 100).rounded()))%").foregroundStyle(.secondary).monospacedDigit()
+                        if ratio >= 1 {
+                            Pill(text: L.t("plan.reached"), systemImage: "checkmark", color: .goldText, background: .goldTint)
+                        } else {
+                            Text("\(Int((ratio * 100).rounded()))%").foregroundStyle(.secondary).monospacedDigit()
+                        }
                     }
-                    Meter(value: ratio, color: .positive)
+                    Meter(value: ratio, color: .gold, height: 10)
                     Text("\(L.number(g.savedMinor, fraction: 0)) / \(L.money(g.targetMinor, fraction: 0))")
                         .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
                     HStack {
-                        Button(L.t("plan.putAside")) { sheet = .putAside(g) }
-                            .buttonStyle(SecondaryButtonStyle())
+                        Button { sheet = .putAside(g) } label: { Label(L.t("plan.putAside"), systemImage: "plus") }
+                            .buttonStyle(SecondaryButtonStyle(tint: .goldText, background: .goldTint))
                         Spacer()
                         Button(L.t("common.remove")) {
                             let name = g.name, target = g.targetMinor, saved = g.savedMinor

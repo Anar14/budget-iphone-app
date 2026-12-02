@@ -22,12 +22,18 @@ struct SubscriptionRow: View {
         }
     }
 
+    private var daysLeft: Int { SubscriptionSchedule.daysUntil(due: subscription.nextDueDate, today: Date()) }
+
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { info; Spacer(minLength: 4); payButton }
-            VStack(alignment: .leading, spacing: 8) { HStack(spacing: 12) { info }; payButton }
+        VStack(alignment: .leading, spacing: 8) {
+            info
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { badge; Spacer(minLength: 4); payButton }
+                VStack(alignment: .leading, spacing: 8) { badge; payButton }
+            }
+            .padding(.leading, 50)
         }
-        .padding(.vertical, 9)
+        .padding(.vertical, 10)
         .frame(minHeight: 56)
     }
 
@@ -35,30 +41,64 @@ struct SubscriptionRow: View {
         HStack(spacing: 12) {
             CategoryIcon(subscription.category)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(subscription.name).font(.body.weight(.semibold))
-                    Text(L.money(subscription.amountMinor, currency: subscription.currency)).monospacedDigit()
+                Text(subscription.name).font(.body.weight(.semibold)).lineLimit(1)
+                if let w = subscription.wallet {
+                    Text(w.displayName).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
-                HStack(spacing: 0) {
-                    if status == .overdue {
-                        Text(L.t("subs.overdue") + ", ").foregroundStyle(Color.negative).fontWeight(.semibold)
-                    }
-                    Text(whenText)
-                    if let w = subscription.wallet { Text(" · " + w.displayName) }
-                }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
             }
+            Spacer(minLength: 8)
+            Text(L.money(subscription.amountMinor, currency: subscription.currency))
+                .font(.body.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(showPayButton ? Color.primary : Color.secondary)
         }
         .accessibilityElement(children: .combine)
     }
 
+    /// One badge, chosen by date: overdue in red, due today in burgundy, the reminder day in gold.
+    @ViewBuilder private var badge: some View {
+        if !showPayButton, let paid = subscription.lastPaidDate {
+            Pill(text: L.t("subs.paidOn", L.shortDay(paid)), systemImage: "checkmark", color: .positive, background: .positiveTint)
+        } else {
+            switch status {
+            case .overdue:
+                Pill(text: L.capitalized(whenText), systemImage: "exclamationmark.triangle.fill", color: .negative, background: .negativeTint)
+            case .dueToday:
+                Pill(text: L.t("subs.dueToday"), systemImage: "bell.fill", color: .brand, background: .brandTint)
+            case .upcoming:
+                if daysLeft == 1 {
+                    Pill(text: L.t("subs.remindTomorrow"), systemImage: "bell.fill", color: .goldText, background: .goldTint)
+                } else {
+                    Pill(text: L.capitalized(whenText), systemImage: "calendar", color: .secondary, background: .chip)
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var payButton: some View {
         if showPayButton {
-            Button(L.t("subs.markPaid"), action: onPay)
-                .buttonStyle(PrimaryButtonStyle(wide: false))
-                .accessibilityLabel(L.t("subs.markPaid") + ", " + subscription.name)
+            Button(action: onPay) {
+                Label(L.t("subs.markPaid"), systemImage: "checkmark")
+            }
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(MarkPaidButtonStyle(filled: status == .overdue))
+            .accessibilityLabel(L.t("subs.markPaid") + ", " + subscription.name)
         }
+    }
+}
+
+/// Mark as paid: filled burgundy when overdue, tinted otherwise. Always a 44 pt target.
+struct MarkPaidButtonStyle: ButtonStyle {
+    var filled: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .foregroundStyle(filled ? Color.white : Color.brand)
+            .background(filled ? (configuration.isPressed ? Color.brandPressed : Color.brandFill) : Color.brandTint.opacity(configuration.isPressed ? 0.7 : 1),
+                        in: Capsule())
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -90,9 +130,16 @@ struct SubscriptionsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(L.t("subs.perMonth", L.number(monthlyTotal, fraction: 0)) + " " + L.t("subs.note"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L.t("subs.perMonth", L.number(monthlyTotal, fraction: 0)))
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                    Label(L.t("subs.note"), systemImage: "lock")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 10)
+                .card()
 
                 group(L.t("subs.overdue"), overdue, canPay: true)
                 group(L.t("subs.upcoming"), upcoming, canPay: true)

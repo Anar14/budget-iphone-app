@@ -25,7 +25,7 @@ struct CaptureSetupView: View {
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 28, height: 28)
-                                .background(Color.brand, in: Circle())
+                                .background(Color.brandFill, in: Circle())
                                 .accessibilityHidden(true)
                             Text(L.t("capture.step\(i)"))
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -37,7 +37,7 @@ struct CaptureSetupView: View {
                     } label: {
                         Label(L.t("capture.openShortcuts"), systemImage: "arrow.up.forward.app")
                     }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .buttonStyle(SecondaryButtonStyle(wide: true))
                     if let last = settings.lastAutoCapture {
                         Text(L.t("capture.last", L.dayTitle(last) + ", " + L.date(last, "HHmm")))
                             .font(.footnote).foregroundStyle(.secondary)
@@ -52,13 +52,13 @@ struct CaptureSetupView: View {
                     LabeledField(label: L.t("add.amount")) { TextInput(title: L.t("add.amount"), text: $testAmount) }
                     LabeledField(label: L.t("edit.merchant")) { TextInput(title: L.t("edit.merchant"), text: $testMerchant) }
                     LabeledField(label: L.t("capture.card")) { TextInput(title: L.t("capture.card"), text: $testCard, placeholder: "Kapital Bank Visa") }
-                    Button(L.t("capture.testButton"), action: runTest)
-                        .buttonStyle(SecondaryButtonStyle(wide: true))
+                    Button(action: runTest) { Label(L.t("capture.testButton"), systemImage: "play.fill") }
+                        .buttonStyle(PrimaryButtonStyle())
                     if let testResult {
                         Text(testResult)
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.positive.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                            .background(Color.positiveTint, in: RoundedRectangle(cornerRadius: 12))
                             .accessibilityAddTraits(.updatesFrequently)
                     }
                 }
@@ -135,7 +135,7 @@ struct ImportSpendeeView: View {
                     Text(L.t("import.done", "\(n)"))
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.positive.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                        .background(Color.positiveTint, in: RoundedRectangle(cornerRadius: 12))
                 }
             }
             .padding(.horizontal, 16)

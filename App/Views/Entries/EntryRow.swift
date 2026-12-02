@@ -5,6 +5,23 @@ struct EntryRow: View {
 
     var sourceLabel: String { L.t("source.\(entry.source.rawValue)") }
 
+    /// Transfers and ATM withdrawals move money between your own wallets, so they are labelled as not spending.
+    var badgeLabel: String { entry.kind == .transfer ? L.t("entry.notSpending") : sourceLabel }
+
+    private var sign: String {
+        switch entry.kind {
+        case .expense: return "−"
+        case .income: return "+"
+        case .transfer: return ""
+        }
+    }
+
+    /// Paid in another currency: the original amount leads ("−20.00 USD") and the exact AZN taken sits under it.
+    var foreignText: String? {
+        guard entry.isForeign, let orig = entry.originalAmountMinor, let cur = entry.originalCurrency else { return nil }
+        return sign + L.money(orig, currency: cur)
+    }
+
     var subtitle: String {
         if entry.kind == .transfer {
             return "\(entry.wallet?.displayName ?? "?") → \(entry.toWallet?.displayName ?? "?")"
@@ -12,13 +29,7 @@ struct EntryRow: View {
         return [entry.category?.displayName, entry.wallet?.displayName].compactMap { $0 }.joined(separator: " · ")
     }
 
-    var amountText: String {
-        switch entry.kind {
-        case .expense: return "−" + L.number(entry.amountMinor)
-        case .income: return "+" + L.number(entry.amountMinor)
-        case .transfer: return L.number(entry.amountMinor)
-        }
-    }
+    var amountText: String { sign + L.number(entry.amountMinor) }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -41,7 +52,7 @@ struct EntryRow: View {
                 HStack(spacing: 4) {
                     Text(subtitle).lineLimit(1)
                     Text("·")
-                    Text(sourceLabel)
+                    Text(badgeLabel)
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 6)
                         .background(Color.chip, in: RoundedRectangle(cornerRadius: 6))
@@ -51,12 +62,12 @@ struct EntryRow: View {
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
-                Text(amountText)
+                Text(foreignText ?? amountText)
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(entry.kind == .income ? Color.positive : Color.primary)
-                if entry.isForeign, let orig = entry.originalAmountMinor, let cur = entry.originalCurrency {
-                    Text(L.money(orig, currency: cur))
+                    .foregroundStyle(entry.kind == .income ? Color.positive : (entry.kind == .transfer ? Color.secondary : Color.primary))
+                if foreignText != nil {
+                    Text((entry.needsAZNCheck ? "≈ " : "") + amountText + " AZN")
                         .font(.footnote)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
@@ -85,7 +96,7 @@ struct EntryRow: View {
         if entry.isForeign, let orig = entry.originalAmountMinor, let cur = entry.originalCurrency {
             parts.append(L.spokenMoney(orig, currency: cur))
         }
-        parts.append(sourceLabel)
+        parts.append(badgeLabel)
         return parts.joined(separator: ", ")
     }
 }
