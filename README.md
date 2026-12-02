@@ -22,6 +22,7 @@ Built from the product plan and the clickable design mock-up in the "Budget plan
 | Folder | What it holds |
 | --- | --- |
 | `App/` | The SwiftUI app: screens, SwiftData models, Apple Pay action, notifications, Face ID. |
+| `tools/icons/` | Category icons (Phosphor, solid, MIT licence). Run `python3 tools/icons/make_icons.py` to rebuild the website and iPhone copies. |
 | `App/Resources/*.lproj` | Texts in each language. Edit `tools/make_strings.py` and run it to regenerate all three. |
 | `BudgetKit/` | Plain Swift logic with no UI: money, amounts, dates, reports, CSV, Spendee import, Excel export. |
 | `AppTests/` | Tests for the database rules (run on the simulator). |

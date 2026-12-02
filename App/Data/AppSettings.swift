@@ -30,6 +30,8 @@ final class AppSettings {
     }
     /// When the last Apple Pay payment came in, shown in the capture setup screen.
     var lastAutoCapture: Date? { didSet { defaults.set(lastAutoCapture, forKey: "lastAutoCapture") } }
+    /// The start of the last month whose summary was shown, so it opens by itself only once.
+    var lastSummaryShown: Date? { didSet { defaults.set(lastSummaryShown, forKey: "lastSummaryShown") } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -48,6 +50,7 @@ final class AppSettings {
             self.rates = .defaults
         }
         self.lastAutoCapture = defaults.object(forKey: "lastAutoCapture") as? Date
+        self.lastSummaryShown = defaults.object(forKey: "lastSummaryShown") as? Date
         L.setLanguage(lang)
     }
 }

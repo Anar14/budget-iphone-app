@@ -90,12 +90,31 @@ struct CategoryIcon: View {
     }
 
     var body: some View {
-        Image(systemName: icon)
-            .font(.system(size: size * 0.5, weight: .semibold))
+        CategoryGlyph(name: icon, size: size * 0.55)
             .foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(Color(hex: colorHex), in: RoundedRectangle(cornerRadius: size * 0.29, style: .continuous))
             .accessibilityHidden(true)
+    }
+}
+
+/// A category icon: the solid drawings ("ph-…", from the design's icon set) or, for older data, an SF Symbol.
+struct CategoryGlyph: View {
+    let name: String
+    var size: CGFloat = 22
+
+    var body: some View {
+        if name.hasPrefix("ph-") {
+            Image(name)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+        } else {
+            Image(systemName: name)
+                .font(.system(size: size * 0.9, weight: .semibold))
+                .frame(width: size, height: size)
+        }
     }
 }
 
@@ -120,6 +139,8 @@ struct ChipLabel: View {
     let title: String
     var colorHex: String? = nil
     let selected: Bool
+    /// A gold outline for the chip the app picked by itself (for example from the place name).
+    var guessed = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -135,6 +156,7 @@ struct ChipLabel: View {
         .foregroundStyle(selected ? Color.white : Color.primary)
         .background(selected ? Color.brandFill : Color.card, in: Capsule())
         .overlay(Capsule().stroke(selected ? Color.brandFill : Color.line, lineWidth: 1.5))
+        .overlay(Capsule().inset(by: -3).stroke(Color.gold, lineWidth: guessed ? 2 : 0))
     }
 }
 
@@ -142,11 +164,12 @@ struct ChipButton: View {
     let title: String
     var colorHex: String? = nil
     let selected: Bool
+    var guessed = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            ChipLabel(title: title, colorHex: colorHex, selected: selected)
+            ChipLabel(title: title, colorHex: colorHex, selected: selected, guessed: guessed)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
