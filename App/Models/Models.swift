@@ -194,6 +194,22 @@ final class Entry {
         if !note.isEmpty { return note }
         return category?.displayName ?? L.t("cat.other")
     }
+
+    /// The place and note the person typed that are not already the main line,
+    /// for example the note on an entry that has a merchant, or the place on a settle-up.
+    /// Nil when there is nothing extra to show.
+    var detailLine: String? {
+        let shown = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        var parts: [String] = []
+        for raw in [merchant, note] {
+            let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if text.isEmpty || text == shown || parts.contains(text) { continue }
+            parts.append(text)
+        }
+        // A transfer to cash is titled "ATM"; its merchant is usually just "ATM" too.
+        if kind == .transfer && title == L.t("entry.atm") { parts.removeAll { $0.caseInsensitiveCompare("ATM") == .orderedSame } }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 }
 
 @Model
