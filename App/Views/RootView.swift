@@ -91,7 +91,8 @@ struct RootView: View {
 
     /// On the 1st, the first time the app opens, show last month's summary once.
     private func showSummaryIfDue() {
-        guard settings.onboardingDone, summaryMonth == nil,
+        // Not with sample data: screenshots and tests start on Home (the Home card still offers it).
+        guard settings.onboardingDone, summaryMonth == nil, !DemoData.isOn,
               let month = MonthlySummary.dueMonth(context, settings: settings) else { return }
         settings.lastSummaryShown = month
         summaryMonth = month
