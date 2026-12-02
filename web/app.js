@@ -454,7 +454,7 @@ function sampleState() {
     if (rnd() < .05) A(s, { type: 'exp', cat: 'fun', amt: r2(10 + rnd() * 10), w: 'k', note: 'Park Cinema' });
   }
   const M = 'man';
-  const subs = [{ id: 1, name: 'Netflix', price: 9.99, cur: 'USD', day: 14, w: 'a', cat: 'subs', paid: {} }, { id: 2, name: 'Claude', price: 20, cur: 'USD', day: 18, w: 'k', cat: 'subs', paid: {} }, { id: 3, name: 'Azercell', price: 15, cur: 'AZN', day: 22, w: 'k', cat: 'subs', paid: {} }, { id: 4, name: 'Fit Club', price: 50, cur: 'AZN', day: 1, w: 'c', cat: 'subs', paid: {} }];
+  const subs = [{ id: 1, name: 'Netflix', price: 9.99, cur: 'USD', day: 14, w: 'a', cat: 'fun', paid: {} }, { id: 2, name: 'Claude', price: 20, cur: 'USD', day: 18, w: 'k', cat: 'subs', paid: {} }, { id: 3, name: 'Azercell', price: 15, cur: 'AZN', day: 22, w: 'k', cat: 'bills', paid: {} }, { id: 4, name: 'Fit Club', price: 50, cur: 'AZN', day: 1, w: 'c', cat: 'health', paid: {} }];
   for (let m = 0; m < 2; m++) {
     const base = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1 + m, 1), ym = iso(base).slice(0, 7), on = dd => ym + '-' + pad(dd);
     A(on(1), { type: 'inc', cat: 'salary', amt: 1500, w: 'k', src: M, t: '10:05' });
@@ -466,7 +466,7 @@ function sampleState() {
       const dd = on(Math.min(s.day, dim(base)));
       if (m === 1 && s.id !== 4) continue; // this month: only Fit Club is paid, so the others show as due
       if (dd > TD) continue;
-      A(dd, { type: 'exp', cat: 'subs', amt: subAznOf(s), cur: s.cur, orig: s.cur === 'AZN' ? undefined : s.price, w: s.w, note: s.name, src: M });
+      A(dd, { type: 'exp', cat: s.cat, amt: subAznOf(s), cur: s.cur, orig: s.cur === 'AZN' ? undefined : s.price, w: s.w, note: s.name, src: M });
       s.paid[ym] = dd;
     }
   }
@@ -947,7 +947,7 @@ document.addEventListener('click', e => {
       payNow(s, q.w, fx ? num(q.azn) || subAzn(s) : s.price, !num(q.azn) || q.azn === q.azn0); commit(t('markedPaid', { n: s.name }), before); return;
     }
     case 'newsub': ui.sheet = { kind: 'sub', name: '', price: '', cur: 'AZN', day: TODAY.getDate(), w: (visWallets()[0] || {}).id, cat: 'subs' }; break;
-    case 'editsub': { const s = S.subs.find(y => y.id === +el.dataset.id); ui.sheet = { kind: 'sub', id: s.id, name: s.name, price: String(s.price), cur: s.cur, day: s.day, w: s.w, cat: s.cat || 'subs' }; break; }
+    case 'editsub': { const s = S.subs.find(y => y.id === +el.dataset.id); ui.sheet = { kind: 'sub', id: s.id, catPicked: true, name: s.name, price: String(s.price), cur: s.cur, day: s.day, w: s.w, cat: s.cat || 'subs' }; break; }
     case 'savesub': {
       const p = num(q.price); if (!q.name.trim()) { q.err = t('needName'); full = false; break; } if (!(p > 0)) { q.err = t('needAmount'); full = false; break; }
       const before = snap();
@@ -1074,6 +1074,8 @@ document.addEventListener('input', e => {
   if (el.dataset.rate) { q.r[el.dataset.rate] = el.value; return; }
   if (el.dataset.in) {
     q[el.dataset.in] = el.value;
+    // A new subscription takes its category from the name (Azercell → Bills) until one is picked.
+    if (q.kind === 'sub' && el.dataset.in === 'name' && !q.catPicked) { const c = suggestCat(el.value, false); if (c && c !== q.cat) { q.cat = c; renderSheet(); const n = document.getElementById('f-n'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } }
     if (el.dataset.in === 'azn') { const pl = el.parentNode.querySelector('.pill'); if (pl) pl.hidden = !!el.value; }
     if (q.kind === 'add' && el.dataset.in === 'note' && !q.catPicked && q.type !== 'tr') {
       const s = suggestCat(el.value, q.type === 'inc');
