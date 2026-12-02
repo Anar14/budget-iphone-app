@@ -6,6 +6,9 @@ import BudgetKit
 /// (for screenshots and trying the app); it lives in memory and is never saved.
 @MainActor
 enum DemoData {
+    /// Which category each sample subscription belongs to.
+    static let subCategory = ["Netflix": "entertainment", "Azercell": "bills", "Fit Club": "health", "Spotify": "entertainment"]
+
     nonisolated static var isOn: Bool { ProcessInfo.processInfo.arguments.contains("-demoData") }
 
     /// "-lang az" picks the language for screenshots.
@@ -92,11 +95,11 @@ enum DemoData {
         ali.needsAZNCheck = true
         context.insert(ali)
 
-        // Subscriptions: one overdue, one due tomorrow, one later, one paid.
+        // Subscriptions: one overdue, one due tomorrow, one later, one paid. Each in its own category, so each has its own icon.
         func sub(_ name: String, _ minor: Int, _ cur: String, dueInDays: Int, _ w: Wallet, paid: Bool = false) {
             let due = cal.date(byAdding: .day, value: dueInDays, to: today)!
             let s = Subscription(name: name, amountMinor: minor, currency: cur, billingDay: cal.component(.day, from: due),
-                                 nextDueDate: due, wallet: w, category: cat("subscriptions"))
+                                 nextDueDate: due, wallet: w, category: cat(DemoData.subCategory[name] ?? "subscriptions"))
             if paid { s.lastPaidDate = cal.date(byAdding: .day, value: -3, to: today) }
             context.insert(s)
         }
