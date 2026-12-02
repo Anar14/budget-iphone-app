@@ -10,6 +10,10 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var settings = settings
         List {
+            Section {
+                NavigationLink { CaptureSetupView() } label: { automationCard }
+            }
+
             Section(L.t("settings.language")) {
                 Picker(L.t("settings.language"), selection: $settings.language) {
                     ForEach(AppLanguage.allCases) { lang in
@@ -37,9 +41,6 @@ struct SettingsView: View {
                 }
                 NavigationLink { CategoriesSettingsView() } label: {
                     row("square.grid.2x2", L.t("settings.categories"), nil)
-                }
-                NavigationLink { CaptureSetupView() } label: {
-                    row("bolt", L.t("settings.capture"), L.t("settings.captureSub"))
                 }
                 NavigationLink { RatesView() } label: {
                     row("dollarsign.arrow.circlepath", L.t("settings.rates"), L.t("settings.ratesSub"))
@@ -71,8 +72,35 @@ struct SettingsView: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.screen)
         .navigationTitle(L.t("tab.settings"))
         .contentMargins(.bottom, 80, for: .scrollContent)
+    }
+
+    /// First thing in Settings: the Apple Pay automation that records payments by itself.
+    private var automationCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "square.stack.3d.up.fill")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(LinearGradient(colors: [.gold, .brandFill], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L.t("settings.capture")).font(.body.weight(.semibold))
+                if let last = settings.lastAutoCapture {
+                    Label(L.t("capture.working", L.dayTitle(last) + ", " + L.date(last, "HHmm")), systemImage: "checkmark.circle.fill")
+                        .font(.footnote).foregroundStyle(Color.positive)
+                } else {
+                    Label(L.t("capture.notSetUp"), systemImage: "exclamationmark.circle.fill")
+                        .font(.footnote).foregroundStyle(Color.warning)
+                }
+                Text(L.t("settings.captureSub")).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+            }
+        }
+        .padding(.vertical, 6)
     }
 
     private func row(_ icon: String, _ title: String, _ subtitle: String?) -> some View {
@@ -125,6 +153,8 @@ struct RatesView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.screen)
         .navigationTitle(L.t("settings.rates"))
         .onAppear {
             for c in codes {

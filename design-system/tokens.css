@@ -1,0 +1,140 @@
+/* Qəpik-quruş design tokens for the website (web/style.css).
+   Light values on :root, dark values under prefers-color-scheme.
+   Names match the SwiftUI tokens in QTokens.swift one to one. */
+
+:root {
+  /* Surfaces */
+  --q-canvas: #FAF8F5;        /* Warm alabaster screen background */
+  --q-card: #FFFFFF;          /* Cards, sheets, grouped rows */
+  --q-fill: #F2EDE7;          /* Chips, keypad keys, segmented track, inputs */
+  --q-separator: #E9E2DA;     /* Hairlines between rows */
+
+  /* Text */
+  --q-text: #1E1517;          /* Primary text, amounts */
+  --q-text-2: #6B5F61;        /* Secondary: subtitles, meta lines, notes */
+  --q-text-3: #9A8E8F;        /* Tertiary: placeholders, disabled */
+
+  /* Brand */
+  --q-accent: #7E1E2B;        /* Burgundy for text, icons, links, selected tab */
+  --q-accent-fill: #7E1E2B;   /* Burgundy for filled buttons, selected chips */
+  --q-accent-pressed: #64161F;
+  --q-on-accent: #FFFFFF;
+  --q-accent-tint: #F6E7E9;   /* Tinted buttons, selected rows */
+  --q-gold: #E5AE44;          /* Savings progress, pacing fill, decoration. Not for small text on light */
+  --q-gold-text: #8A5A0B;     /* Gold when used as text on light surfaces */
+  --q-gold-tint: #FBF1DC;     /* "All cards" wallet, reminder badge background */
+  --q-hero-top: #7E1E2B;      /* Safe-to-spend hero gradient */
+  --q-hero-bottom: #5E1420;
+  --q-on-hero: #FFFFFF;
+  --q-on-hero-2: #F3D9A4;     /* Labels on the hero (pale gold) */
+
+  /* Meaning (kept separate from brand colours) */
+  --q-positive: #1B7A45;      /* Income, "less than last month" */
+  --q-positive-tint: #E3F3E9;
+  --q-warning: #B45309;       /* 80% of a limit, ahead of pace, check AZN */
+  --q-warning-tint: #FDF0DF;
+  --q-negative: #B42318;      /* Over limit, overdue, over budget */
+  --q-negative-tint: #FCE8E6;
+
+  /* Category tiles (white glyph on top, same in both themes) */
+  --q-cat-groceries: #2F8A4E;
+  --q-cat-restaurant: #D2551E;
+  --q-cat-public-transport: #1F6FB2;
+  --q-cat-car: #3F4A56;
+  --q-cat-bank-fees: #8A6A3A;
+  --q-cat-shopping: #B8336A;
+  --q-cat-bills: #C27A0E;
+  --q-cat-subscriptions: #6A4BC4;
+  --q-cat-entertainment: #0E7C86;
+  --q-cat-health: #C4314B;
+  --q-cat-travel: #4F5BD5;
+  --q-cat-home: #9C4A1A;
+  --q-cat-other: #7A7274;
+  --q-cat-income: #2F8A4E;
+
+  /* Type: SF Pro on Apple devices, Inter elsewhere (both cover Ə Ğ İ Ö Ş Ü and Cyrillic) */
+  --q-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  --q-font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, "Inter", system-ui, sans-serif;
+  --q-num: tabular-nums;      /* use with font-variant-numeric on every amount */
+
+  /* Type scale (size / line height, in px = iOS points at default Dynamic Type) */
+  --q-large-title: 700 34px/41px var(--q-font);
+  --q-title-1: 700 28px/34px var(--q-font);
+  --q-title-2: 700 22px/28px var(--q-font);
+  --q-title-3: 600 20px/25px var(--q-font);
+  --q-headline: 600 17px/22px var(--q-font);
+  --q-body: 400 17px/22px var(--q-font);
+  --q-callout: 400 16px/21px var(--q-font);
+  --q-subheadline: 400 15px/20px var(--q-font);
+  --q-footnote: 400 13px/18px var(--q-font);
+  --q-caption: 500 12px/16px var(--q-font);
+  --q-amount-hero: 700 44px/48px var(--q-font-rounded);
+  --q-amount-large: 700 28px/34px var(--q-font-rounded);
+
+  /* Spacing (4-point grid) */
+  --q-space-1: 4px;
+  --q-space-2: 8px;
+  --q-space-3: 12px;
+  --q-space-4: 16px;   /* screen side margin, card padding */
+  --q-space-5: 20px;
+  --q-space-6: 24px;   /* gap between sections */
+  --q-space-8: 32px;
+
+  /* Radius */
+  --q-radius-card: 20px;
+  --q-radius-hero: 24px;
+  --q-radius-sheet: 28px;
+  --q-radius-tile: 11px;      /* 38px icon tile */
+  --q-radius-key: 14px;
+  --q-radius-pill: 999px;
+
+  /* Size */
+  --q-touch: 44px;            /* minimum tap target */
+  --q-icon-tile: 38px;
+  --q-row-min: 60px;
+
+  /* Elevation and motion */
+  --q-shadow-card: 0 1px 2px rgba(60, 20, 25, .06), 0 4px 16px rgba(60, 20, 25, .06);
+  --q-shadow-fab: 0 6px 20px rgba(126, 30, 43, .35);
+  --q-ease: cubic-bezier(.2, .8, .2, 1);
+  --q-dur-fast: 120ms;        /* press feedback */
+  --q-dur: 240ms;             /* chips, toggles, bars */
+  --q-dur-sheet: 380ms;       /* sheets, modals */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --q-canvas: #121010;
+    --q-card: #1E1A1A;
+    --q-fill: #2A2424;
+    --q-separator: #352D2D;
+    --q-text: #F6F0ED;
+    --q-text-2: #B3A7A5;
+    --q-text-3: #7F7371;
+    --q-accent: #F08A96;      /* burgundy is too dark to read on charcoal, so text/icons use a lifted rose */
+    --q-accent-fill: #A3303F;
+    --q-accent-pressed: #8A2635;
+    --q-on-accent: #FFFFFF;
+    --q-accent-tint: #3A1D22;
+    --q-gold: #E5AE44;
+    --q-gold-text: #EDBE62;
+    --q-gold-tint: #33280F;
+    --q-hero-top: #5C1621;
+    --q-hero-bottom: #3A0E15;
+    --q-on-hero: #FFFFFF;
+    --q-on-hero-2: #EDBE62;
+    --q-positive: #5CCF8C;
+    --q-positive-tint: #16301F;
+    --q-warning: #FFA94D;
+    --q-warning-tint: #3A2610;
+    --q-negative: #FF7B72;
+    --q-negative-tint: #3D1A18;
+    --q-shadow-card: none;    /* dark mode separates cards by colour, not shadow */
+    --q-shadow-fab: 0 6px 20px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --q-dur-fast: 0ms; --q-dur: 0ms; --q-dur-sheet: 0ms; }
+}

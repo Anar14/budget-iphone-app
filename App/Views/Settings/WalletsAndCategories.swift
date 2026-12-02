@@ -50,6 +50,8 @@ struct WalletsSettingsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.screen)
         .navigationTitle(L.t("settings.wallets"))
         .toolbar { EditButton() }
         .sheet(item: $editing) { w in NavigationStack { EditWalletView(wallet: w) } }
@@ -173,6 +175,8 @@ struct CategoriesSettingsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.screen)
         .navigationTitle(L.t("settings.categories"))
         .toolbar { EditButton() }
         .sheet(item: $editing) { c in NavigationStack { EditCategoryView(category: c, kind: c.kind) } }
@@ -248,7 +252,7 @@ struct EditCategoryView: View {
                                 Image(systemName: i)
                                     .font(.title3)
                                     .frame(width: 52, height: 52)
-                                    .background(icon == i ? Color.brand.opacity(0.2) : Color.card, in: RoundedRectangle(cornerRadius: 12))
+                                    .background(icon == i ? Color.brandTint : Color.card, in: RoundedRectangle(cornerRadius: 12))
                                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(icon == i ? Color.brand : .clear, lineWidth: 2))
                             }
                             .buttonStyle(.plain)

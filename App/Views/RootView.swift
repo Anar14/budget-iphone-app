@@ -85,8 +85,8 @@ struct AddButton: View {
             .padding(.trailing, 22)
             .frame(minHeight: 56)
             .foregroundStyle(.white)
-            .background(Color.brand, in: Capsule())
-            .shadow(color: Color.brand.opacity(0.35), radius: 8, y: 6)
+            .background(Color.brandFill, in: Capsule())
+            .shadow(color: Color.brandFill.opacity(0.35), radius: 10, y: 6)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L.t("a11y.addEntry"))

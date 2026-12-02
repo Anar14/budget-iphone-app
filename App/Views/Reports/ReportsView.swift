@@ -89,6 +89,7 @@ struct ReportsView: View {
                 figure(L.t("common.income"), "+" + L.number(s.incomeMinor, fraction: 0), color: .positive)
                 figure(L.t("reports.saved"), L.number(s.savedMinor, fraction: 0), color: .primary)
             }
+            changePill(s)
             if kind != .day {
                 Text(L.t("reports.dailyAvg", L.number(s.dailyAverageMinor)))
                     .font(.footnote).foregroundStyle(.secondary)
@@ -98,6 +99,18 @@ struct ReportsView: View {
         }
         .padding(.vertical, 10)
         .card()
+    }
+
+    /// Spending against the same stretch of the previous period: green when lower, amber when higher.
+    @ViewBuilder private func changePill(_ s: ReportSummary) -> some View {
+        let previous = entries.filter { $0.kind == .expense && s.comparedWith.contains($0.date) }.reduce(0) { $0 + $1.amountMinor }
+        if previous > 0 {
+            let pct = Int((Double(s.spentMinor - previous) / Double(previous) * 100).rounded())
+            Pill(text: L.t("reports.change", "\(pct > 0 ? "+" : (pct < 0 ? "−" : ""))\(abs(pct))%", comparedTitle(s)),
+                 systemImage: pct > 0 ? "arrow.up" : (pct < 0 ? "arrow.down" : nil),
+                 color: pct > 0 ? .warning : .positive,
+                 background: pct > 0 ? .warningTint : .positiveTint)
+        }
     }
 
     private func figure(_ title: String, _ value: String, color: Color) -> some View {
@@ -124,7 +137,7 @@ struct ReportsView: View {
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
                             RoundedRectangle(cornerRadius: 3)
-                                .fill(calendar.isDateInToday(bar.day) ? Color.brand : Color.brand.opacity(0.45))
+                                .fill(calendar.isDateInToday(bar.day) ? Color.brandFill : Color.brandFill.opacity(0.3))
                                 .frame(height: CGFloat(bar.amountMinor) / CGFloat(maxValue) * height)
                         }
                         .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)

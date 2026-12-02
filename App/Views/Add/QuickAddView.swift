@@ -72,7 +72,6 @@ struct QuickAddView: View {
     @State private var settleUp = false
     @State private var friendName = ""
     @State private var loaded = false
-    @FocusState private var amountFocused: Bool
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived } }
     private var amountMinor: Int? { MoneyField.minor(amountText, currency: kind == .expense ? currency : "AZN") }
@@ -91,23 +90,23 @@ struct QuickAddView: View {
 
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Spacer(minLength: 0)
-                        TextField("0", text: $amountText)
-                            .keyboardType(.decimalPad)
-                            .focused($amountFocused)
+                        Text(AmountKeypad.display(amountText))
                             .font(.system(size: 44, weight: .bold, design: .rounded))
                             .monospacedDigit()
-                            .multilineTextAlignment(.center)
-                            .fixedSize()
-                            .accessibilityLabel(L.t("add.amount"))
+                            .foregroundStyle(amountText.isEmpty ? Color.secondary : Color.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                         Text(isForeign ? currency : "AZN")
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
                         Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 72)
-                    .contentShape(Rectangle())
-                    .onTapGesture { amountFocused = true }
+                    .frame(maxWidth: .infinity, minHeight: 64)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(L.t("add.amount"))
+                    .accessibilityValue(AmountKeypad.display(amountText) + " " + (isForeign ? currency : "AZN"))
+
+                    AmountKeypad(text: $amountText)
 
                     if kind == .transfer { transferFields } else { entryFields }
 
@@ -244,7 +243,6 @@ struct QuickAddView: View {
         loaded = true
         walletID = EntryService.lastUsedWallet(context, settings: settings)?.id
         categoryID = defaultCategory(for: .expense)?.id
-        amountFocused = true
     }
 
     private var entryDate: Date {
@@ -315,5 +313,72 @@ struct QuickAddView: View {
             try? ctx.save()
         }
         dismiss()
+    }
+}
+
+/// The amount keypad on the Quick Add sheet, so no system keyboard is needed for the number.
+/// The text always uses "." inside; the screen shows "," for Azerbaijani and Russian.
+struct AmountKeypad: View {
+    @Binding var text: String
+
+    private static let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"]
+
+    static func display(_ text: String) -> String {
+        guard !text.isEmpty else { return "0" }
+        return text.replacingOccurrences(of: ".", with: separator)
+    }
+
+    static var separator: String { L.locale.decimalSeparator ?? "." }
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+            ForEach(Self.keys, id: \.self) { key in
+                Button { tap(key) } label: {
+                    Group {
+                        if key == "⌫" {
+                            Image(systemName: "delete.left").font(.title3)
+                        } else {
+                            Text(key == "." ? Self.separator : key)
+                                .font(.system(.title2, design: .rounded).weight(.medium))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .foregroundStyle(Color.primary)
+                    .background(key == "⌫" ? Color.clear : Color.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(KeyButtonStyle())
+                .accessibilityLabel(key == "⌫" ? L.t("common.delete") : (key == "." ? Self.separator : key))
+                .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in
+                    if key == "⌫" { text = "" }
+                })
+            }
+        }
+        .padding(6)
+        .background(Color.chip, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .sensoryFeedback(.selection, trigger: text)
+    }
+
+    private func tap(_ key: String) {
+        switch key {
+        case "⌫":
+            if !text.isEmpty { text.removeLast() }
+        case ".":
+            if !text.contains(".") { text = (text.isEmpty ? "0" : text) + "." }
+        default:
+            let parts = text.split(separator: ".", omittingEmptySubsequences: false)
+            if parts.count == 2, parts[1].count >= 2 { return }
+            if parts.count == 1, parts[0].count >= 7 { return }
+            text = text == "0" ? key : text + key
+        }
+    }
+}
+
+private struct KeyButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }

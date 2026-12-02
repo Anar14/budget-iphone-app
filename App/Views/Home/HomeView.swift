@@ -46,16 +46,11 @@ struct HomeView: View {
                 if wallets.isEmpty {
                     emptyWallets
                 } else {
-                    cardsHero
-                    if !cashWallets.isEmpty {
-                        VStack(spacing: 0) {
-                            ForEach(cashWallets) { w in walletRow(w, onBrand: false) }
-                        }
-                        .card()
-                    }
+                    walletCarousel
                 }
 
-                monthCard
+                safeToSpendHero
+                monthFigures
 
                 if !needsAttention.isEmpty { attentionCard }
 
@@ -70,7 +65,7 @@ struct HomeView: View {
                     .card()
                 }
 
-                latestCard
+                latestSection
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 100)
@@ -94,91 +89,88 @@ struct HomeView: View {
         .card()
     }
 
-    private var cardsHero: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(L.t("home.allCards"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.88))
-                .padding(.top, 10)
-            Text(L.money(cards.reduce(0) { $0 + $1.balanceMinor }))
-                .font(.largeTitle.weight(.bold))
-                .monospacedDigit()
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-                .foregroundStyle(.white)
-                .padding(.bottom, 4)
-                .accessibilityLabel(L.t("home.allCards") + ", " + L.spokenMoney(cards.reduce(0) { $0 + $1.balanceMinor }))
-            ForEach(cards) { w in
-                Divider().overlay(Color.white.opacity(0.25))
-                walletRow(w, onBrand: true)
+    // MARK: Wallets carousel
+
+    private var walletCarousel: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                if !cards.isEmpty {
+                    NavigationLink { EntryListView(walletFilter: nil) } label: {
+                        WalletCard(title: L.t("home.allCards"), systemImage: "creditcard.and.123",
+                                   balanceMinor: cards.reduce(0) { $0 + $1.balanceMinor },
+                                   footnote: L.t("home.nCards", "\(cards.count)"), isTotal: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(L.t("a11y.showWallet"))
+                }
+                ForEach(cards + cashWallets) { w in
+                    NavigationLink { EntryListView(walletFilter: w) } label: {
+                        WalletCard(title: w.displayName, systemImage: w.isCash ? "banknote" : "creditcard",
+                                   balanceMinor: w.balanceMinor, footnote: nil, isTotal: false)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(L.t("a11y.showWallet"))
+                }
             }
+            .scrollTargetLayout()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.brand, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .scrollTargetBehavior(.viewAligned)
+        .padding(.horizontal, -16)
+        .accessibilityLabel(L.t("home.wallets"))
     }
 
-    private func walletRow(_ w: Wallet, onBrand: Bool) -> some View {
-        NavigationLink {
-            EntryListView(walletFilter: w)
-        } label: {
-            HStack(spacing: 12) {
-                PlainIcon(systemName: w.isCash ? "banknote" : "creditcard", tinted: onBrand)
-                Text(w.displayName)
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(L.number(w.balanceMinor))
-                    .font(.body.weight(.semibold))
-                    .monospacedDigit()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(onBrand ? Color.white : Color.secondary)
-                    .accessibilityHidden(true)
+    // MARK: Safe to spend
+
+    @ViewBuilder private var safeToSpendHero: some View {
+        if settings.monthlyBudgetMinor > 0 {
+            let budget = settings.monthlyBudgetMinor
+            let safe = SafeToSpend.perDay(budgetMinor: budget, spentThisMonthMinor: spent, today: today)
+            let dayOfMonth = month.elapsedDays(today: today)
+            let monthDays = max(1, month.days().count)
+            let expected = budget * dayOfMonth / monthDays
+            let ahead = spent - expected
+            let pill = spent > budget ? L.t("home.overBudget")
+                : (ahead >= 100 ? L.t("home.aheadPace", L.number(ahead, fraction: 0)) : L.t("home.onPace"))
+            SafeToSpendHero(perDayMinor: safe.perDayMinor,
+                            hint: L.t("home.safeHint", L.number(budget, fraction: 0), "\(safe.daysLeft)"),
+                            spentRatio: Double(spent) / Double(budget),
+                            paceRatio: Double(dayOfMonth) / Double(monthDays),
+                            spentLine: L.t("home.spentOf", L.number(spent), L.number(budget, fraction: 0)),
+                            pill: pill,
+                            isOver: spent > budget)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L.t("home.safe")).font(.subheadline.weight(.semibold)).foregroundStyle(Color.goldText)
+                Text(L.t("home.setBudgetHint")).font(.footnote).foregroundStyle(.secondary)
+                NavigationLink { PlanView() } label: { Text(L.t("plan.setBudget")) }
+                    .buttonStyle(PrimaryButtonStyle(wide: false))
+                    .padding(.top, 4)
             }
-            .foregroundStyle(onBrand ? Color.white : Color.primary)
-            .frame(minHeight: 56)
-            .contentShape(Rectangle())
+            .padding(.vertical, 10)
+            .card()
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(w.displayName), \(L.spokenMoney(w.balanceMinor))")
-        .accessibilityHint(L.t("a11y.showWallet"))
     }
 
-    private var monthCard: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(L.t("home.spentIn", L.monthName(today)))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.top, 8)
-            Text(L.money(spent))
-                .font(.largeTitle.weight(.bold))
-                .monospacedDigit()
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-            HStack(spacing: 4) {
-                Text(L.t("common.income") + ":")
-                Text("+" + L.money(income)).foregroundStyle(Color.positive).monospacedDigit()
+    private var monthFigures: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L.t("home.spentIn", L.monthName(today))).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text(L.money(spent)).font(.headline).monospacedDigit().minimumScaleFactor(0.7).lineLimit(1)
             }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
-
-            if settings.monthlyBudgetMinor > 0 {
-                let safe = SafeToSpend.perDay(budgetMinor: settings.monthlyBudgetMinor, spentThisMonthMinor: spent, today: today)
-                Divider().padding(.vertical, 6)
-                Text(L.t("home.safe")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                Text(L.money(safe.perDayMinor))
-                    .font(.title.weight(.bold))
-                    .monospacedDigit()
-                Text(L.t("home.safeHint", L.number(settings.monthlyBudgetMinor, fraction: 0), "\(safe.daysLeft)"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L.t("common.income")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text("+" + L.money(income)).font(.headline).monospacedDigit().foregroundStyle(Color.positive)
+                    .minimumScaleFactor(0.7).lineLimit(1)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
-        .padding(.bottom, 8)
+        .padding(.vertical, 10)
         .card()
-        .accessibilityElement(children: .combine)
     }
 
     private var attentionCard: some View {
@@ -224,26 +216,204 @@ struct HomeView: View {
         .card()
     }
 
-    private var latestCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    // MARK: Latest, grouped by day
+
+    private var latestSection: some View {
+        let recent = Array(entries.prefix(8))
+        let cal = Calendar.budget()
+        var days: [Date] = []
+        for e in recent {
+            let d = cal.startOfDay(for: e.date)
+            if days.last != d { days.append(d) }
+        }
+        return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                SectionTitle(text: L.t("home.latest"))
+                Text(L.t("home.latest"))
+                    .font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 NavigationLink(L.t("common.seeAll")) { EntryListView(walletFilter: nil) }
                     .font(.body.weight(.semibold))
                     .frame(minHeight: 44)
             }
-            if entries.isEmpty {
+            .padding(.top, 8)
+            if recent.isEmpty {
                 Text(L.t("home.noEntries"))
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 16)
+                    .card()
             }
-            ForEach(entries.prefix(6)) { e in
-                Button { editing = e } label: { EntryRow(entry: e) }
-                    .buttonStyle(.plain)
-                if e.id != entries.prefix(6).last?.id { Divider() }
+            ForEach(days, id: \.self) { day in
+                let items = recent.filter { cal.isDate($0.date, inSameDayAs: day) }
+                DayHeader(day: day, spentMinor: items.filter { $0.kind == .expense }.reduce(0) { $0 + $1.amountMinor })
+                VStack(spacing: 0) {
+                    ForEach(items) { e in
+                        Button { editing = e } label: { EntryRow(entry: e) }
+                            .buttonStyle(.plain)
+                        if e.id != items.last?.id { Divider() }
+                    }
+                }
+                .card()
             }
         }
-        .card()
+    }
+}
+
+/// One wallet in the Home carousel. The "All cards" total uses a gold tint.
+struct WalletCard: View {
+    let title: String
+    let systemImage: String
+    let balanceMinor: Int
+    let footnote: String?
+    let isTotal: Bool
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 156
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label {
+                Text(title).lineLimit(2)
+            } icon: {
+                Image(systemName: systemImage)
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(isTotal ? Color.goldText : Color.secondary)
+            Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(L.number(balanceMinor))
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                    Text("AZN").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                if let footnote { Text(footnote).font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+        .padding(12)
+        .frame(width: width, alignment: .leading)
+        .frame(minHeight: 104)
+        .background(isTotal ? Color.goldTint : Color.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: .cardShadow, radius: 8, y: 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(L.spokenMoney(balanceMinor))")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Burgundy card with today's safe-to-spend amount and a gold pacing bar.
+/// The white tick marks how much of the budget should be used by today.
+struct SafeToSpendHero: View {
+    let perDayMinor: Int
+    let hint: String
+    let spentRatio: Double
+    let paceRatio: Double
+    let spentLine: String
+    let pill: String
+    let isOver: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L.t("home.safe"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.onHero2)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(L.number(perDayMinor))
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                Text("AZN").font(.title3.weight(.semibold)).opacity(0.85)
+            }
+            Text(hint).font(.footnote).opacity(0.85)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.18))
+                    Capsule().fill(isOver ? Color(hex: "FF8A80") : Color.gold)
+                        .frame(width: max(0, min(1, spentRatio)) * geo.size.width)
+                    RoundedRectangle(cornerRadius: 1)
+                        .fill(Color.white)
+                        .frame(width: 2, height: 20)
+                        .offset(x: max(0, min(1, paceRatio)) * geo.size.width - 1)
+                }
+            }
+            .frame(height: 10)
+            .padding(.top, 12)
+            .accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Text(spentLine).monospacedDigit()
+                    Spacer(minLength: 8)
+                    pillView
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(spentLine).monospacedDigit()
+                    pillView
+                }
+            }
+            .font(.footnote)
+            .padding(.top, 8)
+        }
+        .foregroundStyle(.white)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            LinearGradient(colors: [.heroTop, .heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+        )
+        .overlay(alignment: .topTrailing) {
+            ButaShape()
+                .stroke(Color.gold.opacity(0.16), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .frame(width: 120, height: 150)
+                .offset(x: 26, y: -20)
+                .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var pillView: some View {
+        Text(pill)
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .foregroundStyle(Color.onHero2)
+            .background(Color.white.opacity(0.14), in: Capsule())
+    }
+}
+
+/// "TODAY            −33.40 AZN" above each day's card.
+struct DayHeader: View {
+    let day: Date
+    let spentMinor: Int
+
+    var body: some View {
+        HStack {
+            Text(L.dayTitle(day).uppercased(with: L.locale))
+            Spacer()
+            if spentMinor > 0 { Text("−" + L.money(spentMinor)).monospacedDigit() }
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 6)
+        .padding(.top, 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The buta (paisley) from the app icon, drawn as a single curl for the hero card's watermark.
+struct ButaShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 120, sy = rect.height / 150
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy) }
+        var path = Path()
+        path.move(to: p(70, 10))
+        path.addCurve(to: p(108, 84), control1: p(102, 14), control2: p(116, 50))
+        path.addCurve(to: p(38, 134), control1: p(100, 120), control2: p(66, 142))
+        path.addCurve(to: p(12, 80), control1: p(14, 127), control2: p(4, 102))
+        path.addCurve(to: p(58, 66), control1: p(20, 58), control2: p(46, 52))
+        path.addCurve(to: p(48, 92), control1: p(68, 77), control2: p(62, 94))
+        return path
     }
 }
