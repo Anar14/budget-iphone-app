@@ -350,3 +350,12 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .paidact{display:flex;flex-wrap:wrap;column-gap:12px;justify-content:flex-end}
 .amt:has(.paidact){max-width:46%}
 .amt .paidact .link.mini{display:inline-block;margin-left:0}
+
+/* Category icons (Phosphor, solid): filled shapes, not strokes */
+svg.ph{fill:currentColor!important;stroke:none!important}
+.icg{margin-top:10px}
+.icg[hidden]{display:none}
+.icgh{font-size:.8em;font-weight:700;color:var(--mute);margin-bottom:6px}
+.icons svg.ph{width:22px;height:22px}
+#f-icq{margin-bottom:2px}
+.icons button[hidden]{display:none}

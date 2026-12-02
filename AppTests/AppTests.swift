@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 import SwiftData
 import BudgetKit
 @testable import Budget
@@ -31,6 +32,14 @@ final class AppTests: XCTestCase {
         XCTAssertNotNil(EntryService.category(key: "bankFees", context))
         XCTAssertNotNil(EntryService.category(key: "publicTransport", context))
         XCTAssertNotNil(EntryService.category(key: "car", context))
+    }
+
+    func testCategoryIconsAreBundledAndUsed() {
+        let names = CategoryIcons.groups.flatMap(\.icons)
+        XCTAssertGreaterThan(names.count, 100)
+        for n in names { XCTAssertNotNil(UIImage(named: n), "missing icon image \(n)") }
+        for c in EntryService.categories(context) { XCTAssertTrue(names.contains(c.icon), "\(c.icon) is not in the icon set") }
+        for v in CategoryIcons.fromSymbol.values { XCTAssertTrue(names.contains(v)) }
     }
 
     func testTransferIsNotSpendingAndMovesMoney() {

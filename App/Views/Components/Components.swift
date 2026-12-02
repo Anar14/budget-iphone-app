@@ -90,12 +90,31 @@ struct CategoryIcon: View {
     }
 
     var body: some View {
-        Image(systemName: icon)
-            .font(.system(size: size * 0.5, weight: .semibold))
+        CategoryGlyph(name: icon, size: size * 0.55)
             .foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(Color(hex: colorHex), in: RoundedRectangle(cornerRadius: size * 0.29, style: .continuous))
             .accessibilityHidden(true)
+    }
+}
+
+/// A category icon: the solid drawings ("ph-…", from the design's icon set) or, for older data, an SF Symbol.
+struct CategoryGlyph: View {
+    let name: String
+    var size: CGFloat = 22
+
+    var body: some View {
+        if name.hasPrefix("ph-") {
+            Image(name)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+        } else {
+            Image(systemName: name)
+                .font(.system(size: size * 0.9, weight: .semibold))
+                .frame(width: size, height: size)
+        }
     }
 }
 

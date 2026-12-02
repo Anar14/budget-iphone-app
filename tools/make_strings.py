@@ -218,6 +218,8 @@ S = {
 "cats.add": ("Add a category", "Kateqoriya əlavə et", "Добавить категорию"),
 "cats.name": ("Name", "Ad", "Название"),
 "cats.icon": ("Icon", "Simvol", "Значок"),
+"cats.iconSearch": ("Search icons, e.g. coffee", "İkon axtar, məsələn qəhvə", "Поиск значка, например кофе"),
+"cats.iconNone": ("No icon matches. Try another word.", "Uyğun ikon yoxdur. Başqa söz yoxla.", "Ничего не найдено. Попробуйте другое слово."),
 "cats.color": ("Colour", "Rəng", "Цвет"),
 "cats.colorN": ("Colour %@", "Rəng %@", "Цвет %@"),
 "cats.hide": ("Hide this category", "Bu kateqoriyanı gizlət", "Скрыть категорию"),

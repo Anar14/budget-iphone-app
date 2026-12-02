@@ -197,6 +197,8 @@
 "cats.add" = "Add a category";
 "cats.name" = "Name";
 "cats.icon" = "Icon";
+"cats.iconSearch" = "Search icons, e.g. coffee";
+"cats.iconNone" = "No icon matches. Try another word.";
 "cats.color" = "Colour";
 "cats.colorN" = "Colour %@";
 "cats.hide" = "Hide this category";

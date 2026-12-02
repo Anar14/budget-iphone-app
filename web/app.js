@@ -24,7 +24,7 @@ home:['Home','Əsas','Главная'],spentOfB:['Spent {a} of {b}','Xərclənib
 notSpending:['not spending','xərc deyil','не расход'],nCards:['{n} cards','{n} kart','карт: {n}'],remindTomorrow:['Reminder · Tomorrow','Xatırlatma · Sabah','Напоминание · Завтра'],dueTodayB:['Due today','Bu gün ödənilir','Оплата сегодня'],
 vsPrevPill:['vs {p}','{p} ilə müqayisədə','к периоду {p}'],reached:['Reached','Çatıldı','Достигнуто'],setBudgetHero:['See how much you can spend each day.','Hər gün nə qədər xərcləyə biləcəyini gör.','Узнайте, сколько можно тратить в день.'],
 guessed:['Guessed from {m}','{m} üzrə təxmin edildi','Угадано по «{m}»'],checkAZN:['Check AZN','AZN-i yoxla','Проверьте AZN'],estimate:['estimate, tap to edit','təxmini, dəyişmək üçün toxun','оценка, нажмите, чтобы изменить'],
-sumTitle:['{m} summary','{m} xülasəsi','Итоги: {m}'],sumSub:['Your month in short','Ayın qısa xülasəsi','Ваш месяц коротко'],sumSpent:['Spent in {m}','{m} xərcləri','Расходы за {m}'],sumBudget:['Budget','Büdcə','Бюджет'],sumUnder:['under budget','büdcədən az','меньше бюджета'],sumOver:['over budget','büdcədən çox','больше бюджета'],sumNoBudget:['no budget set','büdcə yoxdur','бюджет не задан'],sumSaved:['Saved','Qənaət','Сбережено'],sumSavedS:['income − spending','gəlir − xərc','доход − расходы'],sumTop:['Top category','Ən çox xərc','Больше всего'],sumChange:['Biggest change','Ən böyük dəyişiklik','Самое большое изменение'],sumVisited:['Most visited: {p}, {n}','Ən çox gedilən: {p}, {n}','Чаще всего: {p}, {n}'],sumReport:['See {m} report','{m} hesabatına bax','Открыть отчёт за {m}'],sumDone:['Done','Hazırdır','Готово'],sumCard:['{m} summary is ready','{m} xülasəsi hazırdır','Итоги за {m} готовы'],
+iconSearch:['Search icons, e.g. coffee','İkon axtar, məsələn qəhvə','Поиск значка, например кофе'],iconNone:['No icon matches. Try another word.','Uyğun ikon yoxdur. Başqa söz yoxla.','Ничего не найдено. Попробуйте другое слово.'],sumTitle:['{m} summary','{m} xülasəsi','Итоги: {m}'],sumSub:['Your month in short','Ayın qısa xülasəsi','Ваш месяц коротко'],sumSpent:['Spent in {m}','{m} xərcləri','Расходы за {m}'],sumBudget:['Budget','Büdcə','Бюджет'],sumUnder:['under budget','büdcədən az','меньше бюджета'],sumOver:['over budget','büdcədən çox','больше бюджета'],sumNoBudget:['no budget set','büdcə yoxdur','бюджет не задан'],sumSaved:['Saved','Qənaət','Сбережено'],sumSavedS:['income − spending','gəlir − xərc','доход − расходы'],sumTop:['Top category','Ən çox xərc','Больше всего'],sumChange:['Biggest change','Ən böyük dəyişiklik','Самое большое изменение'],sumVisited:['Most visited: {p}, {n}','Ən çox gedilən: {p}, {n}','Чаще всего: {p}, {n}'],sumReport:['See {m} report','{m} hesabatına bax','Открыть отчёт за {m}'],sumDone:['Done','Hazırdır','Готово'],sumCard:['{m} summary is ready','{m} xülasəsi hazırdır','Итоги за {m} готовы'],
 saveAmt:['Save {a}','{a} yadda saxla','Сохранить {a}'],visits_one:['{n} visit','{n} dəfə','{n} раз'],visits_few:['{n} visits','{n} dəfə','{n} раза'],visits_other:['{n} visits','{n} dəfə','{n} раз'],leftDays:['{a} AZN left · {d} days','{a} AZN qalıb · {d} gün','Осталось {a} AZN · дней: {d}'],overBy:['{a} AZN over budget','Büdcədən {a} AZN artıq','Бюджет превышен на {a} AZN'],
 useArchive:['Use or archive','İstifadə et və ya arxivlə','Использовать или в архив'],archiveGoal:['Archive this goal','Məqsədi arxivlə','Отправить цель в архив'],archiveHint:['You reached {g}. Archive it to keep it out of the way; the amount stays in the history.','{g} məqsədinə çatdın. Arxivləsən, siyahıdan çıxacaq; məbləğ tarixçədə qalır.','Цель «{g}» достигнута. В архиве она не мешает; сумма останется в истории.'],archived:['Archived','Arxiv','Архив'],
 apT:['Apple Pay automation','Apple Pay avtomatlaşdırması','Автоматизация Apple Pay'],apWeb:['Automatic Apple Pay recording works in the iPhone app.','Apple Pay ödənişlərinin avtomatik yazılması iPhone tətbiqində işləyir.','Автоматическая запись Apple Pay работает в приложении для iPhone.'],
@@ -183,17 +183,20 @@ const DP = {
 };
 const DP_NAME = {rest:'fork',groc:'cart',bus:'bus',car:'car',bag:'bag',home:'house',bolt:'bolt',rep:'repeat',heart:'heart',play:'play',globe:'globe',pct:'percent',dots:'dots',inc:'income',tr:'swap',card:'card',cash:'cash',chev:'chev',left:'chevL',plane:'plane',dl:'download',up:'upload',t_home:'home',wallets:'wallets',bell:'bell',alert:'alert',check:'check',cal:'cal',arrdn:'arrowDn',arrup:'arrowUp',t_subs:'repeat',t_rep:'chart',t_plan:'target',t_set:'sliders',lock:'lock',spark:'spark',x:'x',layers:'layers'};
 const svg = (p, c) => {
+  if (p && p.startsWith('ph-')) return `<svg class="ph${c ? ' ' + c : ''}" viewBox="0 0 256 256" aria-hidden="true">${CI.paths[p.slice(3)] || CI.paths.tag || ''}</svg>`;
   const d = DP[DP_NAME[p] || p];
   return `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` class="${c}"` : ''}>${d || `<path d="${P[p] || P.tag}"/>`}</svg>`;
 };
-const ICON_CHOICES = ['tag','rest','groc','bus','car','bag','home','bolt','rep','heart','play','globe','book','gift','pct','cup','shirt','plane','dumb','paw','kid','phone','card','cash','inc','dots'];
 const COLOR_CHOICES = ['#D2551E','#2F8A4E','#1F6FB2','#3F4A56','#B8336A','#9C4A1A','#C27A0E','#6A4BC4','#C4314B','#0E7C86','#4F5BD5','#5C7CFA','#A61E4D','#8A6A3A','#7A7274'];
 // The colours built-in categories had before the burgundy redesign, so they can move to the new palette.
 const OLD_COLS = {"restaurant": "#d9480f", "groceries": "#2b8a3e", "transport": "#1864ab", "car": "#495057", "shopping": "#c2255c", "home": "#9c4a1a", "bills": "#b35c00", "subs": "#6741d9", "health": "#c92a2a", "fun": "#0b7285", "travel": "#1971c2", "edu": "#4c6ef5", "gifts": "#a61e4d", "fees": "#5c636e", "other": "#5c636e", "salary": "#2b8a3e", "giftsIn": "#2b8a3e", "refunds": "#2b8a3e", "otherIn": "#2b8a3e"};
 
 /* ---------- built-in categories, same list as the iPhone app ---------- */
+/* Category icons: Phosphor (solid), from category-icons.js. Older icon names move to the matching new one. */
+const CI = window.CATICONS || { paths: {}, groups: [], words: {}, fromOld: {} };
+const phOf = ic => ic && String(ic).startsWith('ph-') ? ic : 'ph-' + (CI.fromOld[ic] || 'tag');
 const BASE_CATS = [['restaurant','#D2551E','rest'],['groceries','#2F8A4E','groc'],['transport','#1F6FB2','bus'],['car','#3F4A56','car'],['shopping','#B8336A','bag'],['home','#9C4A1A','home'],['bills','#C27A0E','bolt'],['subs','#6A4BC4','rep'],['health','#C4314B','heart'],['fun','#0E7C86','play'],['travel','#4F5BD5','plane'],['edu','#5C7CFA','book'],['gifts','#A61E4D','gift'],['fees','#8A6A3A','pct'],['other','#7A7274','dots'],['salary','#2F8A4E','inc',1],['giftsIn','#2F8A4E','gift',1],['refunds','#2F8A4E','inc',1],['otherIn','#2F8A4E','dots',1]]
-  .map(([id, col, ic, inc]) => ({ id, col, ic, inc: !!inc, name: '', hidden: false }));
+  .map(([id, col, ic, inc]) => ({ id, col, ic: phOf(ic), inc: !!inc, name: '', hidden: false }));
 const RATES0 = { USD: 1.70, EUR: 1.95, GBP: 2.25, TRY: 0.042, RUB: 0.021, GEL: 0.63 };
 
 /* ---------- state ---------- */
@@ -215,7 +218,7 @@ function upgrade(s) {
   for (const k in b) if (s[k] === undefined) s[k] = b[k];
   for (const c of BASE_CATS) if (!s.cats.find(x => x.id === c.id)) s.cats.push({ ...c });
   // Built-in categories still on their original colour move to the new palette; colours the person picked stay.
-  for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; if (c.id === 'travel' && c.ic === 'globe') c.ic = 'plane'; }
+  for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; if (c.id === 'travel' && c.ic === 'globe') c.ic = 'plane'; c.ic = phOf(c.ic); }
   return s;
 }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } };
@@ -712,7 +715,9 @@ function sheetCat(q) {
   return head(c ? t('editCat') : t('addCat')) + `<button class="link" data-act="sheet" data-v="wallets">‹ ${t('back')}</button>
   <div class="field"><label class="lab" for="f-cn">${t('name')}</label><input class="in" id="f-cn" data-in="name" value="${esc(q.name)}" placeholder="${c && D['cat_' + c.id] ? esc(t('cat_' + c.id)) : ''}"></div>
   <div class="field"><span class="lab">${t('color')}</span><div class="swatches" role="group" aria-label="${t('color')}">${COLOR_CHOICES.map(col => `<button class="swatch" style="background:${col}" data-act="ccol" data-v="${col}" aria-pressed="${q.col === col}" aria-label="${col}"></button>`).join('')}</div></div>
-  <div class="field"><span class="lab">${t('icon')}</span><div class="icons" role="group" aria-label="${t('icon')}">${ICON_CHOICES.map(ic => `<button data-act="cic" data-v="${ic}" aria-pressed="${q.ic === ic}" aria-label="${ic}">${svg(ic)}</button>`).join('')}</div></div>
+  <div class="field"><span class="lab">${t('icon')}</span><input class="in search" type="search" id="f-icq" placeholder="${t('iconSearch')}" aria-label="${t('iconSearch')}" autocomplete="off" value="${esc(q.icq || '')}">
+  ${CI.groups.map(([gn, names]) => `<div class="icg"><div class="icgh">${esc(gn[LI[S.lang]] || gn[0])}</div><div class="icons" role="group" aria-label="${esc(gn[LI[S.lang]] || gn[0])}">${names.map(n => `<button data-act="cic" data-v="ph-${n}" data-k="${esc((n.replace(/-/g, ' ') + ' ' + (CI.words[n] || '')).toLowerCase())}" aria-pressed="${q.ic === 'ph-' + n}" aria-label="${esc(n.replace(/-/g, ' '))}" title="${esc(n.replace(/-/g, ' '))}">${svg('ph-' + n)}</button>`).join('')}</div></div>`).join('')}
+  <p class="hint" id="f-icnone" hidden>${t('iconNone')}</p></div>
   ${q.err ? `<p class="negt hint">${q.err}</p>` : ''}
   <button class="btn wide" data-act="savecat">${t('save')}</button>
   ${c ? `<div style="height:10px"></div>${c.hidden ? `<button class="btn sec wide" data-act="unhidecat">${t('showAgain')}</button>` : `<button class="btn danger wide" data-act="hidecat">${t('hideCat')}</button><p class="hint">${t('catHint')}</p>`}` : ''}`;
@@ -939,6 +944,18 @@ function pickFile(accept, cb) {
 /* ---------- rendering ---------- */
 const ov = document.createElement('div'); ov.id = 'ov'; document.body.appendChild(ov);
 const app = document.getElementById('app');
+// Icon picker search: matches the English name and the Azerbaijani and Russian words.
+function filterIcons() {
+  const box = document.getElementById('f-icq'); if (!box) return;
+  const words = box.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let any = false;
+  ov.querySelectorAll('.icg').forEach(g => {
+    let shown = 0;
+    g.querySelectorAll('button[data-k]').forEach(b => { const ok = words.every(w => b.dataset.k.includes(w)); b.hidden = !ok; if (ok) shown++; });
+    g.hidden = !shown; if (shown) any = true;
+  });
+  const none = document.getElementById('f-icnone'); if (none) none.hidden = any;
+}
 function renderSheet() {
   const q = ui.sheet;
   document.body.classList.toggle('locked', !!q);
@@ -947,6 +964,7 @@ function renderSheet() {
   const old = ov.querySelector('.sheet'), st = old ? old.scrollTop : 0, same = old && old.dataset.kind === q.kind;
   ov.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" data-kind="${q.kind}" style="${old ? 'animation:none' : ''}">${inner}</div>`;
   ov.querySelector('.sheet').scrollTop = same ? st : 0;
+  if (q.kind === 'cat') filterIcons();
 }
 function renderToast() {
   let el = document.getElementById('toast');
@@ -1162,7 +1180,7 @@ document.addEventListener('click', e => {
       ui.sheet = { kind: 'wallets' }; break;
     }
     case 'unhidewallet': { walletById(q.id).hidden = false; ui.sheet = { kind: 'wallets' }; break; }
-    case 'editcat': { const c = v && catById(v); ui.sheet = { kind: 'cat', id: v || null, inc: c ? c.inc : !!el.dataset.inc, name: c ? c.name : '', col: c ? c.col : COLOR_CHOICES[0], ic: c ? c.ic : 'tag' }; break; }
+    case 'editcat': { const c = v && catById(v); ui.sheet = { kind: 'cat', id: v || null, inc: c ? c.inc : !!el.dataset.inc, name: c ? c.name : '', col: c ? c.col : COLOR_CHOICES[0], ic: c ? phOf(c.ic) : 'ph-tag', icq: '' }; break; }
     case 'savecat': {
       const name = q.name.trim(); const c = q.id && catById(q.id);
       if (!name && !(c && D['cat_' + c.id])) { q.err = t('needName'); full = false; break; }
@@ -1245,6 +1263,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.id === 'f-icq' && ui.sheet) { ui.sheet.icq = el.value; filterIcons(); return; }
   if (el.id === 'q') { ui.f.q = el.value; document.getElementById('txl').innerHTML = txList(); return; }
   if (el.dataset.ob && ui.onb) { const i = +el.dataset.i; if (el.dataset.ob === 'cash') ui.onb.cash = el.value; else ui.onb.cards[i][el.dataset.ob] = el.value; return; }
   const q = ui.sheet; if (!q) return;
