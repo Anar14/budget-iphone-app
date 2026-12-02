@@ -347,3 +347,6 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .sumvis{display:flex;gap:10px;align-items:center;margin-top:10px}
 .sumvis .gold{color:var(--goldt);display:flex}
 .btn.plain{background:none;color:var(--acc);box-shadow:none;margin-top:4px}
+.paidact{display:flex;flex-wrap:wrap;column-gap:12px;justify-content:flex-end}
+.amt:has(.paidact){max-width:46%}
+.amt .paidact .link.mini{display:inline-block;margin-left:0}

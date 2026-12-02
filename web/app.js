@@ -42,7 +42,7 @@ vsWhat:['Change compared with {p}','{p} ilə müqayisə','Сравнение с 
 type:['Type','Növ','Тип'],category:['Category','Kateqoriya','Категория'],wallet:['Wallet','Hesab','Кошелёк'],from:['From','Haradan','Откуда'],to:['To','Haraya','Куда'],
 note:['Note or place (optional)','Qeyd və ya yer (istəyə görə)','Заметка или место (необязательно)'],date:['Date','Tarix','Дата'],time:['Time','Saat','Время'],today:['Today','Bu gün','Сегодня'],yesterday:['Yesterday','Dünən','Вчера'],otherDate:['Other date','Başqa tarix','Другая дата'],more:['More','Daha çox','Ещё'],less:['Fewer','Az göstər','Меньше'],
 settle:['Settle up with a friend','Dostla hesablaşma','Расчёт с другом'],settleHint:['You are paying a friend back for your share. It counts as spending in this category, not a plain transfer.','Dostuna öz payını qaytarırsan. Bu, sadə köçürmə yox, bu kateqoriyada xərc sayılır.','Вы возвращаете другу свою долю. Это считается расходом в этой категории, а не простым переводом.'],friend:["Friend's name","Dostun adı",'Имя друга'],friendTo:['To {n}, settle up','{n}, hesablaşma','{n}, расчёт'],
-save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],
+save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],paidDate:['Date paid','Ödəniş tarixi','Дата оплаты'],dueDate:['Due date','Son tarix','Срок оплаты'],changeDate:['Change date','Tarixi dəyiş','Изменить дату'],
 currency:['Currency','Valyuta','Валюта'],aznCharged:['AZN taken by the bank','Bankın tutduğu məbləğ, AZN','Списано банком, AZN'],fee:['Bank fee (optional)','Bank komissiyası (istəyə görə)','Комиссия банка (необязательно)'],feeHint:['The fee counts as spending in Bank fees. The transfer itself does not.','Komissiya "Bank komissiyaları"nda xərc sayılır. Köçürmənin özü yox.','Комиссия считается расходом в «Комиссии банка». Сам перевод нет.'],
 search:['Search','Axtar','Поиск'],all:['All','Hamısı','Все'],transactions:['Transactions','Əməliyyatlar','Операции'],back:['Back','Geri','Назад'],del:['Delete','Sil','Удалить'],edit:['Edit entry','Düzəliş et','Изменить запись'],
 manual:['Manual','Əl ilə','Вручную'],src_ap:['Apple Pay','Apple Pay','Apple Pay'],src_sp:['Spendee','Spendee','Spendee'],amount:['Amount','Məbləğ','Сумма'],atm:['Cash from ATM','Bankomatdan nağd','Снятие в банкомате'],sameWallet:['Pick two different wallets.','İki fərqli hesab seç.','Выберите разные кошельки.'],
@@ -298,14 +298,24 @@ function subRow(s) {
   const price = fmt(s.price) + ' ' + s.cur;
   const info = `<button class="rowbtn" data-act="editsub" data-id="${s.id}" aria-label="${esc(s.name + ', ' + price + ', ' + subWhen(s))}">${catIc(s.cat || 'subs')}<div class="grow"><div class="t1">${esc(s.name)}</div>`;
   // Paid this month: a quiet row with the date it was paid and a way to take the payment back.
-  if (st === 'paid') return `<div class="row sr">${info}<div class="t2 pos paidl">${svg('check', 'ico')}<span>${esc(cap(subWhen(s)))}</span></div></div></button><div class="amt"><div class="num t2">${price}</div><button class="link mini" data-act="unpay" data-id="${s.id}">${t('undo')}</button></div></div>`;
+  if (st === 'paid') return `<div class="row sr">${info}<div class="t2 pos paidl">${svg('check', 'ico')}<span>${esc(cap(subWhen(s)))}</span></div></div></button><div class="amt"><div class="num t2">${price}</div><div class="paidact"><button class="link mini" data-act="paydate" data-id="${s.id}">${t('changeDate')}</button><button class="link mini" data-act="unpay" data-id="${s.id}">${t('undo')}</button></div></div></div>`;
   return `<div class="row sr" style="flex-wrap:wrap;row-gap:6px">${info}<div class="t2">${esc(wn(s.w))}</div></div><div class="amt num">${price}</div></button><div class="subact">${subBadge(s)}<button class="btn sm${st === 'overdue' ? '' : ' sec'}" data-act="pay" data-id="${s.id}">${svg('check', 'ico')}${t('markPaid')}</button></div></div>`;
 }
-// Records the payment as one expense for today and remembers which entry it was, so Undo can take it back.
-function payNow(s, w, azn, est) {
-  const fx = s.cur !== 'AZN', id = S.nextId++;
-  S.tx.push({ id, d: TD, t: nowHM(), type: 'exp', cat: s.cat || 'subs', amt: r2(azn), cur: s.cur, orig: fx ? s.price : undefined, est: fx && est ? true : undefined, w, note: s.name, src: 'man' });
-  s.paid[YM] = TD; s.paidTx = s.paidTx || {}; s.paidTx[YM] = id;
+// The day a payment is recorded on unless the person picks another: the due date once it has come, so a bill
+// marked late still lands on the day it was taken, otherwise today.
+const subDue = s => YM + '-' + pad(subDay(s));
+const payDay = s => subDue(s) <= TD ? subDue(s) : TD;
+// Records the payment as one expense and remembers which entry it was, so Undo can take it back.
+function payNow(s, w, azn, est, d) {
+  const fx = s.cur !== 'AZN', id = S.nextId++; d = d || payDay(s);
+  S.tx.push({ id, d, t: d === TD ? nowHM() : '12:00', type: 'exp', cat: s.cat || 'subs', amt: r2(azn), cur: s.cur, orig: fx ? s.price : undefined, est: fx && est ? true : undefined, w, note: s.name, src: 'man' });
+  s.paid[YM] = d; s.paidTx = s.paidTx || {}; s.paidTx[YM] = id;
+}
+// Due date, today, or any other day up to today.
+function payDateField(q, s) {
+  const due = subDue(s), opts = due < TD ? [[due, t('dueDate') + ', ' + short(due)], [TD, t('today')]] : [[TD, t('today')]];
+  return `<div class="field"><span class="lab">${t('paidDate')}</span>${chips('sday', opts, q.d, t('paidDate'))}
+  <input class="in" type="date" data-in="d" value="${q.d}" min="${YM}-01" max="${TD}" aria-label="${t('otherDate')}" style="margin-top:8px${opts.some(o => o[0] === q.d) ? '' : ';border-color:var(--acc)'}"></div>`;
 }
 function unpay(s) {
   const id = s.paidTx && s.paidTx[YM], day = s.paid[YM];
@@ -668,6 +678,7 @@ function sheetPay(q) {
   return head(esc(s.name) + ': ' + t('markPaid')) + `<p class="t2 para">${subWhen(s)} · <span class="num">${fmt(s.price)} ${s.cur}</span></p>
   <div class="field"><span class="lab">${t('payFrom')}</span>${wChips('sw1', q.w, t('payFrom'))}</div>
   ${s.cur !== 'AZN' ? `<div class="field"><label class="lab" for="f-azn">${t('aznCharged')}</label><input class="in num" id="f-azn" inputmode="decimal" data-in="azn" value="${esc(q.azn)}"></div>` : ''}
+  ${payDateField(q, s)}
   <button class="btn wide" data-act="savepay">${t('markPaid')}</button>`;
 }
 function sheetSub(q) {
@@ -705,6 +716,12 @@ function sheetCat(q) {
   ${q.err ? `<p class="negt hint">${q.err}</p>` : ''}
   <button class="btn wide" data-act="savecat">${t('save')}</button>
   ${c ? `<div style="height:10px"></div>${c.hidden ? `<button class="btn sec wide" data-act="unhidecat">${t('showAgain')}</button>` : `<button class="btn danger wide" data-act="hidecat">${t('hideCat')}</button><p class="hint">${t('catHint')}</p>`}` : ''}`;
+}
+function sheetPayDate(q) {
+  const s = S.subs.find(y => y.id === q.id);
+  return head(esc(s.name) + ': ' + t('changeDate')) + `<p class="t2 para">${cap(subWhen(s))} · <span class="num">${fmt(s.price)} ${s.cur}</span></p>
+  ${payDateField(q, s)}
+  <button class="btn wide" data-act="savepaydate">${t('save')}</button>`;
 }
 function sheetSimple(q) {
   if (q.kind === 'budget') return head(t('budget')) + `<div class="field"><label class="lab" for="f-b">AZN</label><input class="in num" id="f-b" inputmode="decimal" data-in="amt" value="${esc(q.amt)}" placeholder="1200"></div><p class="hint">${t('budgetHint')}</p><div style="height:12px"></div><button class="btn wide" data-act="savebudget">${t('save')}</button>`;
@@ -926,7 +943,7 @@ function renderSheet() {
   const q = ui.sheet;
   document.body.classList.toggle('locked', !!q);
   if (!q) { ov.innerHTML = ''; return; }
-  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'sub' ? sheetSub(q) : q.kind === 'summary' ? sheetSummary(q) : sheetSimple(q);
+  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'paydate' ? sheetPayDate(q) : q.kind === 'sub' ? sheetSub(q) : q.kind === 'summary' ? sheetSummary(q) : sheetSimple(q);
   const old = ov.querySelector('.sheet'), st = old ? old.scrollTop : 0, same = old && old.dataset.kind === q.kind;
   ov.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" data-kind="${q.kind}" style="${old ? 'animation:none' : ''}">${inner}</div>`;
   ov.querySelector('.sheet').scrollTop = same ? st : 0;
@@ -1032,7 +1049,15 @@ document.addEventListener('click', e => {
       const s = S.subs.find(y => y.id === +el.dataset.id), w = walletById(s.w) && !walletById(s.w).hidden ? s.w : (visWallets()[0] || {}).id;
       // An AZN bill is recorded straight away; a bill in another currency asks first what the bank took in AZN.
       if (s.cur === 'AZN') { const before = snap(); payNow(s, w, s.price); commit(t('markedPaid', { n: s.name }), before); return; }
-      ui.sheet = { kind: 'pay', id: s.id, w, azn: subAzn(s).toFixed(2), azn0: subAzn(s).toFixed(2) }; break;
+      ui.sheet = { kind: 'pay', id: s.id, w, azn: subAzn(s).toFixed(2), azn0: subAzn(s).toFixed(2), d: payDay(s) }; break;
+    }
+    case 'paydate': { const s = S.subs.find(y => y.id === +el.dataset.id); ui.sheet = { kind: 'paydate', id: s.id, d: s.paid[YM] || payDay(s) }; break; }
+    case 'savepaydate': {
+      // Moves the payment entry; syncSubs then moves the subscription's paid date with it.
+      const s = S.subs.find(y => y.id === q.id), before = snap(), d = q.d && q.d <= TD && q.d >= YM + '-01' ? q.d : TD;
+      const id = s.paidTx && s.paidTx[YM], x = id && S.tx.find(y => y.id === id);
+      if (x) x.d = d; else s.paid[YM] = d;
+      commit(t('savedT'), before); return;
     }
     case 'unpay': { const s = S.subs.find(y => y.id === +el.dataset.id), before = snap(); unpay(s); commit(t('unpaid', { n: s.name }), before); return; }
     case 'close': ui.sheet = null; break;
@@ -1096,7 +1121,7 @@ document.addEventListener('click', e => {
     case 'deltx': { const before = snap(); S.tx = S.tx.filter(y => y.id !== q.id); commit(t('deleted'), before); return; }
     case 'savepay': {
       const s = S.subs.find(y => y.id === q.id), before = snap(); const fx = s.cur !== 'AZN';
-      payNow(s, q.w, fx ? num(q.azn) || subAzn(s) : s.price, !num(q.azn) || q.azn === q.azn0); commit(t('markedPaid', { n: s.name }), before); return;
+      payNow(s, q.w, fx ? num(q.azn) || subAzn(s) : s.price, !num(q.azn) || q.azn === q.azn0, q.d && q.d <= TD && q.d >= YM + '-01' ? q.d : payDay(s)); commit(t('markedPaid', { n: s.name }), before); return;
     }
     case 'newsub': ui.sheet = { kind: 'sub', name: '', price: '', cur: 'AZN', day: TODAY.getDate(), w: (visWallets()[0] || {}).id, cat: 'subs' }; break;
     case 'editsub': { const s = S.subs.find(y => y.id === +el.dataset.id); ui.sheet = { kind: 'sub', id: s.id, catPicked: true, name: s.name, price: String(s.price), cur: s.cur, day: s.day, w: s.w, cat: s.cat || 'subs' }; break; }

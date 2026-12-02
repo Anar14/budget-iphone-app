@@ -181,6 +181,20 @@ enum EntryService {
 
     // MARK: Subscriptions
 
+    /// The day a payment is recorded on unless the person picks another: the due date once it has come,
+    /// so a bill marked late still lands on the day it was taken, otherwise today.
+    static func defaultPayDate(_ sub: Subscription, now: Date = Date()) -> Date {
+        let today = calendar.startOfDay(for: now)
+        return sub.nextDueDate <= today ? sub.nextDueDate : now
+    }
+
+    /// The entry that paid this subscription on its last paid day, if there is one.
+    static func paymentEntry(for sub: Subscription, _ context: ModelContext) -> Entry? {
+        guard let paid = sub.lastPaidDate else { return nil }
+        let entries = (try? context.fetch(FetchDescriptor<Entry>())) ?? []
+        return entries.first { $0.kind == .expense && $0.merchant.caseInsensitiveCompare(sub.name) == .orderedSame && calendar.isDate($0.date, inSameDayAs: paid) }
+    }
+
     /// Records the payment and moves the subscription to next month.
     @discardableResult
     static func markPaid(_ sub: Subscription, wallet: Wallet?, aznMinor: Int, date: Date = Date(), existing: Entry? = nil, _ context: ModelContext) -> Entry {

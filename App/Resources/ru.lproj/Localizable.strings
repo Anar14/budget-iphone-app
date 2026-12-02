@@ -303,6 +303,8 @@
 "subs.dueToday" = "Оплата сегодня";
 "plan.reached" = "Достигнуто";
 "subs.paidOn" = "Оплачено %@";
+"subs.paidDate" = "Дата оплаты";
+"subs.changeDate" = "Изменить дату";
 "reports.change" = "%1$@ к периоду %2$@";
 "capture.working" = "Работает · последний платёж %@";
 "capture.notSetUp" = "Ещё не настроено";

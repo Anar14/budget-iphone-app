@@ -303,6 +303,8 @@
 "subs.dueToday" = "Due today";
 "plan.reached" = "Reached";
 "subs.paidOn" = "Paid %@";
+"subs.paidDate" = "Date paid";
+"subs.changeDate" = "Change date";
 "reports.change" = "%1$@ vs %2$@";
 "capture.working" = "Working · last payment %@";
 "capture.notSetUp" = "Not set up yet";

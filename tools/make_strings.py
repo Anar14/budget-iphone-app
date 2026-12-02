@@ -332,6 +332,8 @@ S = {
 "subs.dueToday": ("Due today", "Bu gün ödənilir", "Оплата сегодня"),
 "plan.reached": ("Reached", "Çatıldı", "Достигнуто"),
 "subs.paidOn": ("Paid %@", "%@ ödənilib", "Оплачено %@"),
+"subs.paidDate": ("Date paid", "Ödəniş tarixi", "Дата оплаты"),
+"subs.changeDate": ("Change date", "Tarixi dəyiş", "Изменить дату"),
 "reports.change": ("%1$@ vs %2$@", "%2$@ ilə müqayisədə %1$@", "%1$@ к периоду %2$@"),
 "capture.working": ("Working · last payment %@", "İşləyir · son ödəniş %@", "Работает · последний платёж %@"),
 "capture.notSetUp": ("Not set up yet", "Hələ qurulmayıb", "Ещё не настроено"),
