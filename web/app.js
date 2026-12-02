@@ -198,9 +198,11 @@ function txRow(x) {
   const src = x.src === 'ap' ? t('src_ap') : x.src === 'sp' ? t('src_sp') : t('manual');
   if (x.type === 'tr') { title = x.note === 'ATM' ? t('atm') : (x.note || t('transfer')); sub = wn(x.w) + ' → ' + wn(x.to); amt = fmt(x.amt); ic = `<span class="ic w">${svg('tr')}</span>`; }
   else { title = x.settle ? t('friendTo', { n: x.friend }) : (x.note || cn(x.cat)); sub = cn(x.cat) + ' · ' + wn(x.w); amt = (x.type === 'exp' ? '−' : '+') + fmt(x.amt); cls = x.type === 'inc' ? ' pos' : ''; ic = catIc(x.cat); }
+  // The note is normally the title; when something else is the title (settle-up), show the note on its own line.
+  const note = (x.note || '').trim(), extra = note && note !== title && !(x.type === 'tr' && note === 'ATM') ? note : '';
   const fx = x.cur && x.cur !== 'AZN' && x.orig ? `<div class="t2 num">${fmt(x.orig)} ${x.cur}</div>` : '';
-  const aria = `${title}, ${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}`;
-  return `<button class="row" data-act="edit" data-id="${x.id}" aria-label="${esc(aria)}">${ic}<div class="grow"><div class="t1">${esc(title)}</div><div class="t2">${esc(sub)} · <span class="tag">${src}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}</div></button>`;
+  const aria = `${title}, ${extra ? extra + ', ' : ''}${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}`;
+  return `<button class="row" data-act="edit" data-id="${x.id}" aria-label="${esc(aria)}">${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${src}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}</div></button>`;
 }
 
 /* ---------- screens ---------- */

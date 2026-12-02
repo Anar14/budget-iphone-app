@@ -31,6 +31,13 @@ struct EntryRow: View {
                 Text(entry.title)
                     .font(.body.weight(.semibold))
                     .lineLimit(1)
+                if let detail = entry.detailLine {
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
                 HStack(spacing: 4) {
                     Text(subtitle).lineLimit(1)
                     Text("·")
@@ -71,7 +78,9 @@ struct EntryRow: View {
     }
 
     var accessibilityText: String {
-        var parts = [entry.title, subtitle]
+        var parts = [entry.title]
+        if let detail = entry.detailLine { parts.append(detail) }
+        parts.append(subtitle)
         parts.append(L.spokenMoney(entry.signedMinor == 0 ? entry.amountMinor : entry.signedMinor, signed: entry.kind != .transfer))
         if entry.isForeign, let orig = entry.originalAmountMinor, let cur = entry.originalCurrency {
             parts.append(L.spokenMoney(orig, currency: cur))
