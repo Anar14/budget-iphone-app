@@ -21,4 +21,6 @@ then open http://localhost:8000.
 
 ## Hosting
 
-Any static host works: copy the `web/` folder as it is.
+Every push to `main` that changes `web/` publishes it to GitHub Pages (`.github/workflows/website.yml`): https://anar14.github.io/budget-iphone-app/
+
+Any other static host works too: copy the `web/` folder as it is.
