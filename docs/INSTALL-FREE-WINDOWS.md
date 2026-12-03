@@ -50,10 +50,10 @@ AltStore does that by itself over Wi‑Fi while your PC is on. Your data stays w
 
 ## Getting a new version
 
-1. Ask for the change. When it's ready, open
-   <https://github.com/Anar14/budget-iphone-app/actions/workflows/ipa.yml> and tap **Run workflow**
-   (or ask and it will be done for you).
-2. About 10 minutes later, download **Qepik-qurus.ipa** again from the Releases link above.
+1. Ask for the change. A new app file is built by itself each time a change to the app is merged.
+   (To build one anyway, open <https://github.com/Anar14/budget-iphone-app/actions/workflows/ipa.yml>
+   and tap **Run workflow**.)
+2. About 10 minutes after the merge, download **Qepik-qurus.ipa** again from the Releases link above.
 3. In AltStore → My Apps → **+**, choose the new file. It installs over the old one and keeps your data.
 
 ## Good to know
