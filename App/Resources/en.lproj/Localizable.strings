@@ -215,7 +215,7 @@
 "capture.step3" = "Choose your cards, and set it to Run Immediately.";
 "capture.step4" = "Tap Next, then New Blank Automation.";
 "capture.step5" = "Add the action \"Log Apple Pay payment\" from Qəpik-quruş.";
-"capture.step6" = "Set Amount to Shortcut Input › Amount, Merchant to Shortcut Input › Merchant, and Card to Shortcut Input › Card or Pass.";
+"capture.step6" = "Set Amount to Shortcut Input › Amount and Merchant to Shortcut Input › Merchant. Card can stay empty: payments then go to your first card wallet. To tell your cards apart, add a Text action above it with Shortcut Input › Card or Pass inside, and set Card to that Text.";
 "capture.step7" = "Tap Done. Pay once with Apple Pay and check Home.";
 "capture.openShortcuts" = "Open Shortcuts";
 "capture.last" = "Last automatic payment: %@";
