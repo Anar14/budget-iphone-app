@@ -57,12 +57,13 @@ final class CloudSync {
     /// A message for the toast bar; RootView shows it and clears it.
     var message: String?
 
-    /// Signing in to an account that already has data while this iPhone has data too: what to do with it.
+    /// Signing in to an account that already has data while this iPhone has data too: the account's data
+    /// replaces this iPhone's, or the person cancels. The two are never mixed.
     struct JoinQuestion: Equatable {
-        /// This iPhone's data came from a different account, so it must never be added to this one.
+        /// This iPhone's data came from a different account.
         var otherAccount: Bool
     }
-    enum JoinChoice { case useAccount, merge }
+    enum JoinChoice { case useAccount }
     /// Set while the person decides; nothing syncs until they answer.
     private(set) var joinQuestion: JoinQuestion?
 
@@ -76,7 +77,6 @@ final class CloudSync {
     @ObservationIgnored private var authSession: ASWebAuthenticationSession?
     @ObservationIgnored private let anchor = AuthAnchor()
     @ObservationIgnored private var state = SyncState()
-    @ObservationIgnored private var mergeApproved = false
     @ObservationIgnored private var replaceLocal = false
 
     /// The account this iPhone's data last synced with. Kept after sign-out so signing in to a
@@ -216,11 +216,10 @@ final class CloudSync {
 
     /// The person's answer to `joinQuestion`; nil cancels and signs out.
     func answerJoin(_ choice: JoinChoice?) async {
-        guard let q = joinQuestion else { return }
+        guard joinQuestion != nil else { return }
         joinQuestion = nil
         switch choice {
         case .useAccount?: replaceLocal = true
-        case .merge? where !q.otherAccount: mergeApproved = true
         default: signOut(); return
         }
         await sync(manual: true)
@@ -229,7 +228,7 @@ final class CloudSync {
 
     func signOut() {
         ticker?.cancel(); pending?.cancel()
-        joinQuestion = nil; mergeApproved = false; replaceLocal = false
+        joinQuestion = nil; replaceLocal = false
         account = nil; idToken = nil; status = .idle; lastSync = nil
         Keychain.set(nil, for: "refresh")
         UserDefaults.standard.removeObject(forKey: "cloud.account")
@@ -447,12 +446,11 @@ final class CloudSync {
             // "Use my account's data": this iPhone starts over with exactly what the account has.
             replaceLocal = false
             eraseLocal()
-        } else if settings.onboardingDone && accountHasData && localHasData && dataOwner != account?.uid && !mergeApproved {
+        } else if settings.onboardingDone && accountHasData && localHasData && dataOwner != account?.uid {
             // Never join two sets of data without asking, and never join two different accounts.
             joinQuestion = JoinQuestion(otherAccount: dataOwner != nil)
             return nil
         }
-        mergeApproved = false
         let fresh = !settings.onboardingDone
         if fresh && !live.values.contains(where: { $0.kind == "wallet" && !CloudRecords.bool($0.d["hidden"]) }) {
             // A new iPhone and nothing in the account yet: wait until there is something to send.

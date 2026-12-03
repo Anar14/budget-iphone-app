@@ -37,12 +37,10 @@ restoredCloud:['Signed in. Your data was loaded from your account.','Daxil oldun
 sampleNoSync:['Sample data is not synced. Start your own budget to sync it.','Nümunə məlumatlar sinxronlaşmır. Sinxronizasiya üçün öz büdcəni başlat.','Пример не синхронизируется. Начните свой бюджет, чтобы синхронизировать.'],
 signInAgain:['Please sign in again.','Yenidən daxil ol.','Войдите снова.'],
 joinTitle:['This account already has data','Bu hesabda artıq məlumat var','В этом аккаунте уже есть данные'],
-joinText:["This device has its own payments too. Choose what to keep so the two don't get mixed by accident.",'Bu cihazda da öz ödənişlərin var. Nəyin qalacağını seç ki, ikisi təsadüfən qarışmasın.','На этом устройстве тоже есть свои платежи. Выберите, что оставить, чтобы данные случайно не смешались.'],
+joinText:["This device has its own payments too. To keep one clean history, the account's data replaces what's on this device.",'Bu cihazda da öz ödənişlərin var. Tarixçə qarışmasın deyə, hesabdakı məlumat bu cihazdakını əvəz edəcək.','На этом устройстве тоже есть свои платежи. Чтобы история не смешалась, данные аккаунта заменят данные на этом устройстве.'],
 joinOther:["The data on this device came from a different Google account, so it won't be added to this one.",'Bu cihazdakı məlumat başqa Google hesabından gəlib, ona görə bu hesaba əlavə olunmayacaq.','Данные на этом устройстве из другого аккаунта Google, поэтому в этот аккаунт они не попадут.'],
 useAccount:["Use my account's data",'Hesabımdakı məlumatı istifadə et','Использовать данные аккаунта'],
 useAccountHint:["This device shows exactly what the account has. What's on this device now is removed.",'Cihaz hesabda olanı göstərəcək. Bu cihazdakı indiki məlumat silinəcək.','На устройстве будет то, что в аккаунте. Текущие данные на этом устройстве удалятся.'],
-mergeDevice:["Add this device's data to the account",'Bu cihazın məlumatını hesaba əlavə et','Добавить данные устройства в аккаунт'],
-mergeHint:['Only if both are yours and should be one history. Same items are kept once.','Yalnız ikisi də sənindirsə və bir tarixçə olmalıdırsa. Eyni qeydlər bir dəfə qalır.','Только если оба ваши и должны стать одной историей. Одинаковые записи сохранятся один раз.'],
 joinCancel:['Cancel and sign out','Ləğv et və çıx','Отмена и выход'],
 syncWaiting:['Waiting for your choice. Nothing is synced yet.','Seçimini gözləyir. Hələ heç nə sinxronlaşmayıb.','Ждёт вашего выбора. Пока ничего не синхронизировано.'],
 cloudEmpty:['Nothing is saved in your account yet.','Hesabında hələ heç nə saxlanmayıb.','В аккаунте пока ничего нет.'],
@@ -288,7 +286,7 @@ async function link(S) {
     // "Use my account's data": this device starts over with exactly what the account has.
     const keep = { lang: S.lang, theme: S.theme, large: S.large };
     S = host.blank(S.lang); Object.assign(S, keep, { onboarded: true });
-  } else if (S.onboarded && accountHas && localHas && owner !== auth.uid && answer !== 'merge') {
+  } else if (S.onboarded && accountHas && localHas && owner !== auth.uid) {
     // Never join two sets of data without asking, and never join two different accounts.
     join = { other: !!owner };
     return { st, msg: null, ask: true };
@@ -435,7 +433,6 @@ function section() {
   if (join) return `<section class="card pad"><h2 class="h" style="margin-top:0">${t('syncTitle')}</h2><p class="t1 para" style="margin:0 0 2px">${t('signedAs', { e: host.esc(auth.email || auth.name) })}</p><p class="t2 para" style="margin:0 0 10px" role="status">${t('syncWaiting')}</p>
   <h3 class="h" style="margin:8px 0 4px">${t('joinTitle')}</h3><p class="t2 para" style="margin:0 0 10px">${t(join.other ? 'joinOther' : 'joinText')}</p>
   <button class="btn" data-act="join-account">${t('useAccount')}</button><p class="t2 para" style="margin:4px 0 10px">${t('useAccountHint')}</p>
-  ${join.other ? '' : `<button class="btn sec" data-act="join-merge">${t('mergeDevice')}</button><p class="t2 para" style="margin:4px 0 10px">${t('mergeHint')}</p>`}
   <button class="link" data-act="join-cancel">${t('joinCancel')}</button></section>`;
   const st = load(SYNC_KEY) || {};
   const line = status === 'busy' ? t('syncing') : status === 'offline' ? t('syncOffline') : status === 'error' ? t('syncErr', { e: host.esc(errMsg) }) : status === 'sample' ? t('sampleNoSync') : st.last ? t('syncedAt', { d: timeStr(st.last) }) : '';
@@ -448,10 +445,7 @@ function act(a) {
     case 'signin': signIn(); return true;
     case 'signout': signOut(true); return true;
     case 'syncnow': sync(true); return true;
-    case 'join-account': case 'join-merge': {
-      if (!join || (a === 'join-merge' && join.other)) return true;
-      join = null; joinAnswer = a === 'join-account' ? 'account' : 'merge'; sync(true); return true;
-    }
+    case 'join-account': if (join) { join = null; joinAnswer = 'account'; sync(true); } return true;
     case 'join-cancel': signOut(false); return true;
   }
   return false;

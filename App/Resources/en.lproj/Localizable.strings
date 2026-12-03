@@ -347,12 +347,10 @@
 "cloud.loaded" = "Signed in. Your data was loaded from your account.";
 "cloud.empty" = "Nothing is saved in your account yet.";
 "cloud.joinTitle" = "This account already has data";
-"cloud.joinText" = "This iPhone has its own payments too. Choose what to keep so the two don't get mixed by accident.";
+"cloud.joinText" = "This iPhone has its own payments too. To keep one clean history, the account's data replaces what's on this iPhone.";
 "cloud.joinOther" = "The data on this iPhone came from a different Google account, so it won't be added to this one.";
 "cloud.useAccount" = "Use my account's data";
 "cloud.useAccountHint" = "This iPhone shows exactly what the account has. What's on this iPhone now is removed.";
-"cloud.mergeDevice" = "Add this iPhone's data to the account";
-"cloud.mergeHint" = "Only if both are yours and should be one history. Same items are kept once.";
 "cloud.joinCancel" = "Cancel and sign out";
 "cloud.waiting" = "Waiting for your choice. Nothing is synced yet.";
 "add.saveAmount" = "Save %@";

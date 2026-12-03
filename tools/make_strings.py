@@ -377,12 +377,10 @@ S = {
 "cloud.loaded": ("Signed in. Your data was loaded from your account.", "Daxil oldun. Məlumatların hesabından yükləndi.", "Вы вошли. Данные загружены из аккаунта."),
 "cloud.empty": ("Nothing is saved in your account yet.", "Hesabında hələ heç nə saxlanmayıb.", "В аккаунте пока ничего нет."),
 "cloud.joinTitle": ("This account already has data", "Bu hesabda artıq məlumat var", "В этом аккаунте уже есть данные"),
-"cloud.joinText": ("This iPhone has its own payments too. Choose what to keep so the two don't get mixed by accident.", "Bu iPhone-da da öz ödənişlərin var. Nəyin qalacağını seç ki, ikisi təsadüfən qarışmasın.", "На этом iPhone тоже есть свои платежи. Выберите, что оставить, чтобы данные случайно не смешались."),
+"cloud.joinText": ("This iPhone has its own payments too. To keep one clean history, the account's data replaces what's on this iPhone.", "Bu iPhone-da da öz ödənişlərin var. Tarixçə qarışmasın deyə, hesabdakı məlumat bu iPhone-dakını əvəz edəcək.", "На этом iPhone тоже есть свои платежи. Чтобы история не смешалась, данные аккаунта заменят данные на этом iPhone."),
 "cloud.joinOther": ("The data on this iPhone came from a different Google account, so it won't be added to this one.", "Bu iPhone-dakı məlumat başqa Google hesabından gəlib, ona görə bu hesaba əlavə olunmayacaq.", "Данные на этом iPhone из другого аккаунта Google, поэтому в этот аккаунт они не попадут."),
 "cloud.useAccount": ("Use my account's data", "Hesabımdakı məlumatı istifadə et", "Использовать данные аккаунта"),
 "cloud.useAccountHint": ("This iPhone shows exactly what the account has. What's on this iPhone now is removed.", "iPhone hesabda olanı göstərəcək. Bu iPhone-dakı indiki məlumat silinəcək.", "На iPhone будет то, что в аккаунте. Текущие данные на этом iPhone удалятся."),
-"cloud.mergeDevice": ("Add this iPhone's data to the account", "Bu iPhone-un məlumatını hesaba əlavə et", "Добавить данные iPhone в аккаунт"),
-"cloud.mergeHint": ("Only if both are yours and should be one history. Same items are kept once.", "Yalnız ikisi də sənindirsə və bir tarixçə olmalıdırsa. Eyni qeydlər bir dəfə qalır.", "Только если оба ваши и должны стать одной историей. Одинаковые записи сохранятся один раз."),
 "cloud.joinCancel": ("Cancel and sign out", "Ləğv et və çıx", "Отмена и выход"),
 "cloud.waiting": ("Waiting for your choice. Nothing is synced yet.", "Seçimini gözləyir. Hələ heç nə sinxronlaşmayıb.", "Ждёт вашего выбора. Пока ничего не синхронизировано."),
 # Design system, second pass: Quick Add, Subscriptions, Reports, Plan, Settings

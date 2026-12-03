@@ -64,17 +64,6 @@ struct CloudSyncSection: View {
             }
         }
         .frame(minHeight: 44)
-        if !q.otherAccount {
-            Button {
-                Task { await cloud.answerJoin(.merge) }
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L.t("cloud.mergeDevice"))
-                    Text(L.t("cloud.mergeHint")).font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            .frame(minHeight: 44)
-        }
         Button(L.t("cloud.joinCancel"), role: .destructive) {
             Task { await cloud.answerJoin(nil) }
         }

@@ -347,12 +347,10 @@
 "cloud.loaded" = "Daxil oldun. Məlumatların hesabından yükləndi.";
 "cloud.empty" = "Hesabında hələ heç nə saxlanmayıb.";
 "cloud.joinTitle" = "Bu hesabda artıq məlumat var";
-"cloud.joinText" = "Bu iPhone-da da öz ödənişlərin var. Nəyin qalacağını seç ki, ikisi təsadüfən qarışmasın.";
+"cloud.joinText" = "Bu iPhone-da da öz ödənişlərin var. Tarixçə qarışmasın deyə, hesabdakı məlumat bu iPhone-dakını əvəz edəcək.";
 "cloud.joinOther" = "Bu iPhone-dakı məlumat başqa Google hesabından gəlib, ona görə bu hesaba əlavə olunmayacaq.";
 "cloud.useAccount" = "Hesabımdakı məlumatı istifadə et";
 "cloud.useAccountHint" = "iPhone hesabda olanı göstərəcək. Bu iPhone-dakı indiki məlumat silinəcək.";
-"cloud.mergeDevice" = "Bu iPhone-un məlumatını hesaba əlavə et";
-"cloud.mergeHint" = "Yalnız ikisi də sənindirsə və bir tarixçə olmalıdırsa. Eyni qeydlər bir dəfə qalır.";
 "cloud.joinCancel" = "Ləğv et və çıx";
 "cloud.waiting" = "Seçimini gözləyir. Hələ heç nə sinxronlaşmayıb.";
 "add.saveAmount" = "%@ yadda saxla";
