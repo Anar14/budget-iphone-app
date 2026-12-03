@@ -8,6 +8,8 @@ struct SubscriptionRow: View {
     var showPayButton = true
     /// For a paid row: takes the payment back.
     var onUndo: (() -> Void)? = nil
+    /// For a paid row: moves the payment to another day.
+    var onChangeDate: (() -> Void)? = nil
     let onPay: () -> Void
 
     private var status: SubscriptionSchedule.Status {
@@ -79,12 +81,22 @@ struct SubscriptionRow: View {
 
     @ViewBuilder private var payButton: some View {
         if !showPayButton, let onUndo {
-            Button(L.t("common.undo"), action: onUndo)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.brand)
-                .frame(minWidth: 44, minHeight: 44)
-                .buttonStyle(.plain)
-                .accessibilityLabel(L.t("common.undo") + ", " + subscription.name)
+            HStack(spacing: 12) {
+                if let onChangeDate {
+                    Button(L.t("subs.changeDate"), action: onChangeDate)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.brand)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L.t("subs.changeDate") + ", " + subscription.name)
+                }
+                Button(L.t("common.undo"), action: onUndo)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.brand)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L.t("common.undo") + ", " + subscription.name)
+            }
         } else if showPayButton {
             Button(action: onPay) {
                 Label(L.t("subs.markPaid"), systemImage: "checkmark")
@@ -117,6 +129,7 @@ struct SubscriptionsView: View {
     @Query(sort: \Subscription.nextDueDate) private var subscriptions: [Subscription]
     @Query(sort: [SortDescriptor(\Wallet.sortOrder)]) private var wallets: [Wallet]
     @State private var paying: Subscription?
+    @State private var changingDate: Subscription?
     @State private var editing: Subscription?
     @State private var adding = false
     @State private var paidOpen = false
@@ -161,7 +174,7 @@ struct SubscriptionsView: View {
                     DisclosureGroup(isExpanded: $paidOpen) {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(paidThisMonth) { s in
-                                SubscriptionRow(subscription: s, showPayButton: false, onUndo: { unpay(s) }) {}
+                                SubscriptionRow(subscription: s, showPayButton: false, onUndo: { unpay(s) }, onChangeDate: { changingDate = s }) {}
                                     .contentShape(Rectangle())
                                     .onTapGesture { editing = s }
                                 if s.id != paidThisMonth.last?.id { Divider() }
@@ -192,6 +205,7 @@ struct SubscriptionsView: View {
         .navigationTitle(L.t("tab.subscriptions"))
         .sensoryFeedback(.success, trigger: paidCount)
         .sheet(item: $paying) { s in MarkPaidView(subscription: s, existing: nil) }
+        .sheet(item: $changingDate) { s in ChangePaidDateView(subscription: s) }
         .sheet(item: $editing) { s in NavigationStack { EditSubscriptionView(subscription: s) } }
         .sheet(isPresented: $adding) { NavigationStack { EditSubscriptionView(subscription: nil) } }
     }
@@ -224,7 +238,7 @@ struct SubscriptionsView: View {
         guard s.currency == "AZN" else { paying = s; return }
         let wallet = s.wallet ?? wallets.first { !$0.isArchived }
         let oldDue = s.nextDueDate, oldPaid = s.lastPaidDate
-        let entry = EntryService.markPaid(s, wallet: wallet, aznMinor: s.amountMinor, context)
+        let entry = EntryService.markPaid(s, wallet: wallet, aznMinor: s.amountMinor, date: EntryService.defaultPayDate(s), context)
         paidCount += 1
         let ctx = context
         undo.show(L.t("subs.markedPaid", s.name)) {
@@ -268,6 +282,62 @@ private struct TitleOnlyIfNotAlert: LabelStyle {
     }
 }
 
+/// Moves a payment to another day: the entry in the history and the subscription's paid date move together.
+struct ChangePaidDateView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(UndoCenter.self) private var undo
+
+    let subscription: Subscription
+    @State private var date = Date()
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("\(L.money(subscription.amountMinor, currency: subscription.currency))")
+                    .foregroundStyle(.secondary)
+                DatePicker(L.t("subs.paidDate"), selection: $date, in: ...Date(), displayedComponents: .date)
+                Button(L.t("common.save")) { save() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.top, 8)
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .background(Color.screen)
+            .navigationTitle(subscription.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L.t("common.close")) { dismiss() } }
+            }
+        }
+        .presentationDetents([.medium])
+        .onAppear { date = subscription.lastPaidDate ?? Date() }
+    }
+
+    private func save() {
+        let sub = subscription
+        let entry = EntryService.paymentEntry(for: sub, context)
+        let oldPaid = sub.lastPaidDate, oldEntryDate = entry?.date
+        // Keep the time of day the payment was written, on the new day.
+        let cal = Calendar.budget()
+        var newDate = date
+        if let old = oldEntryDate {
+            let t = cal.dateComponents([.hour, .minute], from: old)
+            newDate = cal.date(bySettingHour: t.hour ?? 12, minute: t.minute ?? 0, second: 0, of: date) ?? date
+        }
+        entry?.date = newDate
+        sub.lastPaidDate = newDate
+        try? context.save()
+        let ctx = context
+        undo.show(L.t("toast.saved")) {
+            sub.lastPaidDate = oldPaid
+            if let entry, let oldEntryDate { entry.date = oldEntryDate }
+            try? ctx.save()
+        }
+        dismiss()
+    }
+}
+
 /// Records the payment on the day it is tapped, from the chosen card, with the AZN the bank took.
 struct MarkPaidView: View {
     @Environment(\.modelContext) private var context
@@ -281,6 +351,7 @@ struct MarkPaidView: View {
 
     @State private var walletID: UUID?
     @State private var aznText = ""
+    @State private var payDate = Date()
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived } }
 
@@ -304,6 +375,8 @@ struct MarkPaidView: View {
                             }
                             Text(L.t("add.aznChargedHint")).font(.footnote).foregroundStyle(.secondary)
                         }
+                        DatePicker(L.t("subs.paidDate"), selection: $payDate, in: ...Date(), displayedComponents: .date)
+                            .padding(.top, 4)
                     } else if let e = existing {
                         Text(L.t("subs.useExisting", e.title, L.money(e.amountMinor)))
                     }
@@ -323,6 +396,7 @@ struct MarkPaidView: View {
         .presentationDetents([.medium, .large])
         .onAppear {
             walletID = subscription.wallet?.id ?? wallets.first?.id
+            payDate = existing?.date ?? EntryService.defaultPayDate(subscription)
             let azn = subscription.currency == "AZN"
                 ? subscription.amountMinor
                 : (AppSettings.shared.rates.toAZN(minor: subscription.amountMinor, currency: subscription.currency) ?? subscription.amountMinor)
@@ -340,7 +414,7 @@ struct MarkPaidView: View {
         } else {
             azn = MoneyField.minor(aznText) ?? subscription.amountMinor
         }
-        let entry = EntryService.markPaid(subscription, wallet: wallet, aznMinor: azn, existing: existing, context)
+        let entry = EntryService.markPaid(subscription, wallet: wallet, aznMinor: azn, date: existing?.date ?? payDate, existing: existing, context)
         let createdNew = existing == nil
         let sub = subscription
         let ctx = context

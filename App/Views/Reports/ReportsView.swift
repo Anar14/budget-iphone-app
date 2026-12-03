@@ -37,6 +37,8 @@ struct ReportsView: View {
         let s = summary
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                statisticsLink
+
                 Segmented(options: [(PeriodKind.day, L.t("reports.day")), (.week, L.t("reports.week")), (.month, L.t("reports.month"))],
                           selection: $kind, label: L.t("tab.reports"))
 
@@ -84,6 +86,32 @@ struct ReportsView: View {
         .sensoryFeedback(.selection, trigger: period.start)
         .onAppear(perform: applyJump)
         .onChange(of: jump) { _, _ in applyJump() }
+    }
+
+    /// Statistics stay out of the way until someone opens them.
+    private var statisticsLink: some View {
+        NavigationLink {
+            StatisticsView()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "chart.bar.fill")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.goldText)
+                    .frame(width: 40, height: 40)
+                    .background(Color.goldTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L.t("stats.title")).font(.body.weight(.semibold)).foregroundStyle(Color.primary)
+                    Text(L.t("stats.open")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+            .card()
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("statistics")
     }
 
     private func applyJump() {

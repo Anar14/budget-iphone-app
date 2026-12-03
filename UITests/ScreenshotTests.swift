@@ -37,6 +37,19 @@ final class ScreenshotTests: XCTestCase {
         if buttons.count > index { buttons.element(boundBy: index).tap() }
     }
 
+    /// Opens Statistics from Reports and saves each part of it, then goes back to Reports.
+    private func openStatistics(_ app: XCUIApplication, _ lang: String) {
+        let link = app.buttons["statistics"]
+        guard link.waitForExistence(timeout: 5) else { return }
+        link.tap()
+        snap(app, "\(lang)-8-statistics-1")
+        for i in 2...5 {
+            app.swipeUp(velocity: .slow)
+            snap(app, "\(lang)-8-statistics-\(i)")
+        }
+        app.navigationBars.buttons.firstMatch.tap()
+    }
+
     func testEnglishScreens() {
         let app = launch("en")
         snap(app, "en-1-home")
@@ -47,6 +60,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Close"].firstMatch.tap()
         tab(app, 1); snap(app, "en-4-subscriptions")
         tab(app, 2); snap(app, "en-5-reports")
+        openStatistics(app, "en")
         tab(app, 3); snap(app, "en-6-plan")
         tab(app, 4); snap(app, "en-7-settings")
     }
@@ -55,6 +69,7 @@ final class ScreenshotTests: XCTestCase {
         let app = launch("az")
         snap(app, "az-1-home")
         tab(app, 2); snap(app, "az-2-reports")
+        openStatistics(app, "az")
     }
 
     func testRussianScreens() {

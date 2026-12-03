@@ -128,6 +128,18 @@ enum L {
         return capitalized(names.months[p.month]) + " \(p.year)"
     }
 
+    /// The weekday on its own: "Saturday" · "Şənbə" · "Суббота"
+    static func weekdayName(_ d: Date) -> String {
+        capitalized(names.weekdays[parts(d).weekday])
+    }
+
+    /// "Nov" · "Noy" · "Нояб" for chart labels.
+    static func shortMonth(_ d: Date) -> String {
+        var s = names.shortMonths[parts(d).month]
+        if s.hasSuffix(".") { s.removeLast() }
+        return capitalized(s)
+    }
+
     /// Short weekday for chart labels: "Thu" · "C.a" · "Чт"
     static func shortWeekday(_ d: Date) -> String {
         var s = names.shortWeekdays[parts(d).weekday]

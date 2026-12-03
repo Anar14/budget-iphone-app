@@ -9,9 +9,9 @@ import Security
 /// These values are not secret (they name the project); the Firestore security rules protect the data.
 /// Setup: docs/CLOUD-SYNC-SETUP.md. The website reads the same values from web/firebase-config.js.
 enum CloudConfig {
-    static let apiKey = ""
-    static let projectId = ""
-    static let webClientId = ""
+    static let apiKey = "AIzaSyD-qr_L5ehKOdTGDTGJcd9JvhtZaBDiuts"
+    static let projectId = "qepik-qurus"
+    static let webClientId = "986078418325-7ue1c4cuh9u991t2rqgcls0bon67njop.apps.googleusercontent.com"
 
     /// Google sends the sign-in result to this page on the website, which hands it to the app.
     static let redirectURI = "https://anar14.github.io/budget-iphone-app/auth.html"
