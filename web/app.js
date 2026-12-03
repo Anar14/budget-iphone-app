@@ -284,15 +284,7 @@ function mkey(s) {
   const f = String(s || '').toLowerCase().replace(/ə/g, 'e').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
   return f.replace(/\d/g, '').replace(/[^\p{L} ]/gu, ' ').split(' ').filter(w => w && !STOP.has(w)).slice(0, 3).join(' ');
 }
-const BUILTIN = [['bravo','groceries'],['araz','groceries'],['bazarstore','groceries'],['bazar store','groceries'],['oba','groceries'],['neptun','groceries'],['rahat','groceries'],['al market','groceries'],['spar','groceries'],['grandmart','groceries'],['carrefour','groceries'],
-['wolt','restaurant'],['bolt food','restaurant'],['mcdonald','restaurant'],['kfc','restaurant'],['starbucks','restaurant'],['coffee','restaurant'],['cafe','restaurant'],['kafe','restaurant'],['restoran','restaurant'],['restaurant','restaurant'],['burger','restaurant'],['pizza','restaurant'],['papa john','restaurant'],['dominos','restaurant'],['mado','restaurant'],
-['bolt','transport'],['uber','transport'],['yango','transport'],['taxi','transport'],['metro','transport'],['bakikart','transport'],['bakucard','transport'],
-['azpetrol','car'],['socar','car'],['lukoil','car'],['parking','car'],['avtoyuma','car'],
-['netflix','subs'],['spotify','subs'],['apple','subs'],['icloud','subs'],['claude','subs'],['anthropic','subs'],['openai','subs'],['chatgpt','subs'],['youtube','subs'],['google','subs'],
-['azercell','bills'],['bakcell','bills'],['nar mobile','bills'],['azerisiq','bills'],['azeriqaz','bills'],['azersu','bills'],['citynet','bills'],['aile','bills'],
-['aptek','health'],['pharm','health'],['zeytun','health'],['clinic','health'],['klinika','health'],
-['trendyol','shopping'],['aliexpress','shopping'],['amazon','shopping'],['temu','shopping'],['kontakt','shopping'],['irshad','shopping'],['baku electronics','shopping'],['lc waikiki','shopping'],['zara','shopping'],
-['park cinema','fun'],['cinemaplus','fun'],['steam','fun'],['azal','travel'],['booking','travel'],['airbnb','travel'],['hotel','travel'],['udemy','edu'],['coursera','edu'],['ali and nino','edu']];
+// BUILTIN (shop word → category) is in merchants.js, made by tools/merchants.py.
 function suggestCat(note, inc) {
   const k = mkey(note); if (!k) return null;
   const ok = id => { const c = catById(id); return c && !c.hidden && c.inc === inc ? id : null; };
