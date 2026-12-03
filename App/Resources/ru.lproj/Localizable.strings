@@ -12,6 +12,7 @@
 "common.change" = "Изменить";
 "common.close" = "Закрыть";
 "common.continue" = "Продолжить";
+"common.done" = "Готово";
 "common.delete" = "Удалить";
 "common.edit" = "Изменить";
 "common.fewer" = "Меньше";
@@ -166,6 +167,10 @@
 "plan.over" = "Превышено на %@ AZN";
 "plan.near" = "Использовано 80%";
 "settings.language" = "Язык";
+"settings.appearance" = "Оформление";
+"settings.appearance.automatic" = "Авто";
+"settings.appearance.light" = "Светлая";
+"settings.appearance.dark" = "Тёмная";
 "settings.faceID" = "Блокировка Face ID";
 "settings.faceIDHint" = "Необязательно. Можно выключить в любой момент.";
 "settings.wallets" = "Кошельки";

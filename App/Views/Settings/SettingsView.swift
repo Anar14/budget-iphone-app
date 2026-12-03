@@ -94,6 +94,14 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 4)
                 VStack(alignment: .leading, spacing: 8) {
+                    Text(L.t("settings.appearance")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    Picker(L.t("settings.appearance"), selection: $settings.appearance) {
+                        ForEach(AppAppearance.allCases) { a in Text(a.title).tag(a) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                .padding(.vertical, 4)
+                VStack(alignment: .leading, spacing: 8) {
                     Text(L.t("settings.textSize")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                     HStack {
                         Image(systemName: "textformat.size.smaller").accessibilityHidden(true)

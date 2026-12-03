@@ -271,6 +271,8 @@ body.scrolled .topbar{opacity:1;transform:none}
 .kpfoot .kp{margin:10px 0 0}
 .kp button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media (min-width:640px){.kpfoot{bottom:-24px;margin:12px -20px -24px;padding:10px 20px 16px}}
+/* On a phone, typing a note opens the system keyboard: hide the number pad meanwhile so the two never stack. */
+@media (pointer:coarse){.sheet:has(input:not([inputmode=decimal]):focus,textarea:focus) .kpfoot .kp{display:none}}
 .chk{display:inline-block;margin-top:2px;font-size:.7em;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--warntint);color:var(--warn)}
 
 /* Subscriptions */

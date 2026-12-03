@@ -112,7 +112,8 @@ final class Category {
     }
 
     var displayName: String {
-        if let n = customName?.trimmingCharacters(in: .whitespaces), !n.isEmpty { return n }
+        // A name the person typed follows the app language too when it is a common one ("İdman" → "Sport").
+        if let n = customName?.trimmingCharacters(in: .whitespaces), !n.isEmpty { return CategoryNames.localized(n) }
         if let key = systemKey { return L.t("cat.\(key)") }
         return "?"
     }

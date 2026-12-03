@@ -19,6 +19,8 @@ struct BudgetApp: App {
                 .environment(undo)
                 .environment(lock)
                 .environment(\.locale, settings.language.locale)
+                .preferredColorScheme(settings.appearance.colorScheme)
+                .keyboardDismissesNaturally()
                 // Rebuild every screen when the language changes.
                 .id(settings.language)
         }

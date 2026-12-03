@@ -259,7 +259,15 @@ const ui = { tab: 'home', page: null, f: { w: 'all', type: 'all', q: '' }, rep: 
 
 /* ---------- lookups ---------- */
 const catById = id => S.cats.find(c => c.id === id);
-const cn = id => { const c = catById(id); if (c && c.name) return c.name; return D['cat_' + id] ? t('cat_' + id) : '?'; };
+// A category name the person typed follows the language too when it is a common one (category-names.js).
+const CAT_STOP = new Set(['and', 've', 'и', 'the', 'for', 'of']);
+const catNorm = x => x.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '').replace(/ı/g, 'i').replace(/ə/g, 'e').split(/[^\p{L}\p{N}]+/u).filter(w => w && !CAT_STOP.has(w)).join(' ');
+const catLocal = name => {
+  const hit = typeof CATNAMES !== 'undefined' && CATNAMES.l[catNorm(name)]; if (!hit) return name;
+  if (hit[1].split(',').includes(S.lang)) return name;
+  const d = CATNAMES.d[hit[0]]; return d ? (d[LI[S.lang]] ?? d[0]) : name;
+};
+const cn = id => { const c = catById(id); if (c && c.name) return catLocal(c.name.trim()); return D['cat_' + id] ? t('cat_' + id) : '?'; };
 const catCol = id => (catById(id) || { col: '#7A7274' }).col;
 const catIc = id => { const c = catById(id) || { col: '#7A7274', ic: 'dots' }; return `<span class="ic" style="background:${c.col}">${svg(c.ic)}</span>`; };
 const visCats = inc => S.cats.filter(c => c.inc === inc && !c.hidden);
@@ -1501,6 +1509,10 @@ document.addEventListener('touchend', e => {
   if (Math.abs(dx) < 60 || Math.abs(dy) > 40) return;
   const b = document.querySelector(`#app [data-act="rnav"][data-v="${dx < 0 ? 1 : -1}"]`); if (b && !b.disabled) b.click();
 }, { passive: true });
+// Phones: tapping outside a text field, or scrolling, closes the keyboard.
+const typing = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|range|file)$/.test(a.type))) ? a : null; };
+document.addEventListener('click', e => { const a = typing(); if (a && !e.target.closest('input,textarea,select,label')) a.blur(); });
+document.addEventListener('touchmove', e => { const a = typing(); if (a && e.touches.length === 1 && Math.abs(e.touches[0].clientY - swY) > 12 && !e.target.closest('input,textarea')) a.blur(); }, { passive: true });
 // Coming back to the app on a new day moves "today" forward.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const before = TD; refreshToday(); if (TD !== before && !ui.sheet) render(); } });
 window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { S = upgrade(JSON.parse(e.newValue)); if (!ui.sheet) render(); } catch (err) {} } });

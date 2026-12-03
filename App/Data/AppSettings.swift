@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Observation
 import BudgetKit
 
@@ -15,6 +16,8 @@ final class AppSettings {
             L.setLanguage(language)
         }
     }
+    /// Automatic follows the iPhone; Light and Dark override it for this app only.
+    var appearance: AppAppearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
     var faceIDEnabled: Bool { didSet { defaults.set(faceIDEnabled, forKey: "faceID") } }
     var onboardingDone: Bool { didSet { defaults.set(onboardingDone, forKey: "onboardingDone") } }
     var lastWalletID: String? { didSet { defaults.set(lastWalletID, forKey: "lastWallet") } }
@@ -37,6 +40,7 @@ final class AppSettings {
         self.defaults = defaults
         let lang = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:)) ?? AppLanguage.fromDevice
         self.language = lang
+        self.appearance = defaults.string(forKey: "appearance").flatMap(AppAppearance.init(rawValue:)) ?? .automatic
         self.faceIDEnabled = defaults.bool(forKey: "faceID")
         self.onboardingDone = defaults.bool(forKey: "onboardingDone")
         self.lastWalletID = defaults.string(forKey: "lastWallet")
@@ -53,4 +57,20 @@ final class AppSettings {
         self.lastSummaryShown = defaults.object(forKey: "lastSummaryShown") as? Date
         L.setLanguage(lang)
     }
+}
+
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case automatic, light, dark
+    var id: String { rawValue }
+
+    /// nil means "follow the iPhone".
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .automatic: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+
+    var title: String { L.t("settings.appearance.\(rawValue)") }
 }

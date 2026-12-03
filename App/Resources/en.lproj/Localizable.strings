@@ -12,6 +12,7 @@
 "common.change" = "Change";
 "common.close" = "Close";
 "common.continue" = "Continue";
+"common.done" = "Done";
 "common.delete" = "Delete";
 "common.edit" = "Edit";
 "common.fewer" = "Fewer";
@@ -166,6 +167,10 @@
 "plan.over" = "%@ AZN over the limit";
 "plan.near" = "80% used";
 "settings.language" = "Language";
+"settings.appearance" = "Appearance";
+"settings.appearance.automatic" = "Automatic";
+"settings.appearance.light" = "Light";
+"settings.appearance.dark" = "Dark";
 "settings.faceID" = "Lock with Face ID";
 "settings.faceIDHint" = "Optional. You can turn it off any time.";
 "settings.wallets" = "Wallets";
