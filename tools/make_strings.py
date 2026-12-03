@@ -70,6 +70,7 @@ S = {
 "cat.refunds": ("Refunds", "Geri ödəmələr", "Возвраты"),
 "cat.otherIncome": ("Other income", "Digər gəlir", "Другой доход"),
 "cat.taxi": ("Taxi", "Taksi", "Такси"),
+"cat.bakery": ("Bakery", "Çörəkxana", "Пекарня"),
 "cat.mobileInternet": ("Mobile and internet", "Mobil və internet", "Связь и интернет"),
 "cat.clothing": ("Clothing", "Geyim", "Одежда"),
 "cat.beauty": ("Beauty and care", "Gözəllik və baxım", "Красота и уход"),

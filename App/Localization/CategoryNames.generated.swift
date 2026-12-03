@@ -59,7 +59,7 @@ D	breakfast	Breakfast	Səhər yeməyi	Завтрак
 D	dinner	Dinner	Şam yeməyi	Ужин
 D	snacks	Snacks	Qəlyanaltı	Перекусы
 D	sweets	Sweets	Şirniyyat	Сладости
-D	bakery	Bakery	Çörək	Хлеб
+D	bakery	Bakery	Çörəkxana	Пекарня
 D	fruitVeg	Fruits and vegetables	Meyvə-tərəvəz	Овощи и фрукты
 D	meat	Meat	Ət	Мясо
 D	bazaar	Bazaar	Bazar	Рынок
@@ -290,6 +290,7 @@ L	bagca isleri	garden	az
 L	baglama	postal	az
 L	baglamalar	postal	az
 L	bags	accessories	en
+L	bakeries	bakery	en
 L	bakery	bakery	en
 L	balans	mobile	az
 L	balet	theatre	az
@@ -1173,6 +1174,7 @@ L	siqnalizasiya	homeSecurity	az
 L	sirket	business	az
 L	sirni	sweets	az
 L	sirniyyat	sweets	az
+L	sirniyyat corek	bakery	az
 L	sirniyyatlar	sweets	az
 L	skincare	cosmetics	en
 L	skuter	scooter	az

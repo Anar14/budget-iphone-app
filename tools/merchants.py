@@ -20,7 +20,7 @@ M = {
 "groceries": """
 bravo, araz, araz supermarket, bazarstore, bazar store, oba, neptun, rahat, almarket, al market, spar,
 grandmart, grand mart, carrefour, favorit, fresco, tamstore, supermarket, supermarketi, hypermarket,
-minimarket, erzaq, meyve, terevez, qassab, qessab, et dukani, sud, chorek, corek, tendir, cörekxana,
+minimarket, erzaq, meyve, terevez, qassab, qessab, et dukani, sud,
 bazar, yasil bazar, teze bazar, gross, ekomarket, organic, продукты, супермаркет
 """,
 "restaurant": """
@@ -28,9 +28,9 @@ wolt, bolt food, yango eats, mcdonald, mcdonalds, kfc, burger king, burger, hard
 starbucks, costa coffee, gloria jeans, coffeemania, coffee moffie, coffee, kofe, cafe, caffe, kafe, café,
 restoran, restaurant, ресторан, кафе, bistro, brasserie, pub, lounge, grill, steak, steakhouse, kitchen,
 sushi, doner, döner, kebab, kabab, shaurma, sawarma, shawarma, pide, lahmacun, lavash, pizza, pizzeria,
-pizza hut, papa john, papa johns, dominos, domino, mado, entree, paul, chayxana, cayxana, çayxana,
-teahouse, yemekxana, bakery, pekarnya, patisserie, shirniyyat, sirniyyat, dessert, icecream, dondurma,
-baskin robbins, cinnabon, dunkin, simit sarayi, simit, cafe city, chocolate, food court, foodcourt
+pizza hut, papa john, papa johns, dominos, domino, mado, chayxana, cayxana, çayxana,
+teahouse, yemekxana, shirniyyat, sirniyyat, dessert, icecream, dondurma,
+baskin robbins, cinnabon, dunkin, cafe city, chocolate, food court, foodcourt
 """,
 "publicTransport": """
 metro, bakikart, bakucard, ayna, bakubus,
@@ -122,6 +122,11 @@ baby, babyshop, pampers, bağça, bagca, kindergarten, детский мир, д
 "pets": """
 pet shop, petshop, pet, zoo, zoomagazin, zoo magazin, vet, veterinar, baytar, vet klinika, royal canin,
 whiskas, pedigree, pet food, зоомагазин, ветеринар
+""",
+"bakery": """
+bakery, pekarnya, пекарня, выпечка, хлеб, patisserie, paul, entree, simit sarayi, simit, chorek, corek,
+çörək, cörekxana, çörəkxana, corekxana, tendir, təndir, kulche, kökə, koke, bulochnaya, булочная,
+boulangerie, bakehouse, firin, fırın, pide salonu
 """,
 "bankFees": """
 komissiya, commission, bank fee, service fee, kart haqqi, illik xidmet, annual fee

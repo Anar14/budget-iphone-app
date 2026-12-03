@@ -62,6 +62,7 @@
 "cat.refunds" = "Возвраты";
 "cat.otherIncome" = "Другой доход";
 "cat.taxi" = "Такси";
+"cat.bakery" = "Пекарня";
 "cat.mobileInternet" = "Связь и интернет";
 "cat.clothing" = "Одежда";
 "cat.beauty" = "Красота и уход";

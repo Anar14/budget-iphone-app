@@ -54,7 +54,7 @@ N = [
 ("dinner", "Dinner|Supper", "Şam yeməyi|Axşam yeməyi", "Ужин|Ужины"),
 ("snacks", "Snacks|Snack", "Qəlyanaltı|Qəlyanaltılar", "Перекусы|Перекус|Снеки"),
 ("sweets", "Sweets|Desserts|Dessert|Candy|Pastry", "Şirniyyat|Şirniyyatlar|Desert|Desertlər|Şirni", "Сладости|Десерты|Десерт|Сладкое"),
-("bakery", "Bakery|Bread", "Çörək|Çörəkxana|Un məmulatları", "Хлеб|Выпечка|Пекарня"),
+("bakery", "Bakery|Bread|Bakeries", "Çörəkxana|Çörək|Un məmulatları|Şirniyyat və çörək", "Пекарня|Хлеб|Выпечка"),
 ("fruitVeg", "Fruits and vegetables|Fruit|Fruits|Vegetables", "Meyvə-tərəvəz|Meyvə|Tərəvəz|Meyvə və tərəvəz", "Овощи и фрукты|Фрукты|Овощи|Фрукты и овощи"),
 ("meat", "Meat|Butcher", "Ət|Ət məhsulları|Qəssab", "Мясо|Мясные продукты"),
 ("bazaar", "Bazaar|Farmers market", "Bazar", "Рынок|Базар"),

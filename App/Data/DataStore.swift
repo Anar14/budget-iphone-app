@@ -40,6 +40,7 @@ enum Seed {
     static let categories: [CategorySeed] = [
         .init(key: "groceries", kind: .expense, icon: "ph-shopping-cart", color: "2F8A4E"),
         .init(key: "restaurant", kind: .expense, icon: "ph-fork-knife", color: "D2551E"),
+        .init(key: "bakery", kind: .expense, icon: "ph-cookie", color: "B5651D"),
         .init(key: "publicTransport", kind: .expense, icon: "ph-bus", color: "1F6FB2"),
         .init(key: "taxi", kind: .expense, icon: "ph-taxi", color: "C9A227"),
         .init(key: "car", kind: .expense, icon: "ph-car", color: "3F4A56"),
@@ -73,6 +74,7 @@ enum Seed {
     /// built-in is not added, and payments meant for it go to theirs instead.
     static let addedLater: [String: Set<String>] = [
         "taxi": ["taxi"],
+        "bakery": ["bakery"],
         "mobileInternet": ["mobileInternet", "mobile", "internet"],
         "clothing": ["clothing"],
         "beauty": ["beauty", "salon", "hair", "nails", "cosmetics", "personalCare"],

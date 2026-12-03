@@ -28,7 +28,7 @@ final class AppTests: XCTestCase {
 
     func testCategoriesAreSeeded() {
         let all = EntryService.categories(context)
-        XCTAssertEqual(all.count, 28)
+        XCTAssertEqual(all.count, 29)
         XCTAssertNotNil(EntryService.category(key: "bankFees", context))
         XCTAssertNotNil(EntryService.category(key: "publicTransport", context))
         XCTAssertNotNil(EntryService.category(key: "car", context))
@@ -48,10 +48,10 @@ final class AppTests: XCTestCase {
         XCTAssertNotNil(EntryService.category(key: "cashbackInterest", context)?.systemKey)
         // No second Sport next to their Fitness; gym payments go to Fitness.
         XCTAssertEqual(EntryService.category(key: "sport", context)?.id, fitness.id)
-        XCTAssertEqual(EntryService.categories(context).count, 28)
+        XCTAssertEqual(EntryService.categories(context).count, 29)
         // Running it again adds nothing.
         Seed.addNewBuiltIns(context)
-        XCTAssertEqual(EntryService.categories(context).count, 28)
+        XCTAssertEqual(EntryService.categories(context).count, 29)
     }
 
     func testCategoryIconsAreBundledAndUsed() {
