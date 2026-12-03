@@ -2,9 +2,9 @@ import AppIntents
 import Foundation
 
 /// The action the Shortcuts "Transaction" automation runs after each Apple Pay tap.
-/// In the automation, pass Shortcut Input › Amount and Merchant. Shortcuts won't put "Card or Pass"
-/// straight into a text field, so Card is optional: empty means the first card wallet, or the person
-/// passes the card's name through a Text action.
+/// In the automation, pass Shortcut Input › Amount, Merchant and Card or Pass. Shortcuts first offers
+/// the input as Text; tapping it and changing Type to Transaction shows those three. Card is optional:
+/// empty means the first card wallet.
 struct LogPaymentIntent: AppIntent {
     static var title: LocalizedStringResource = "Log Apple Pay payment"
     static var description = IntentDescription("Records a payment in Qəpik-quruş. Use it in a Transaction automation in the Shortcuts app.")
@@ -16,7 +16,7 @@ struct LogPaymentIntent: AppIntent {
     @Parameter(title: "Merchant", default: "")
     var merchant: String
 
-    @Parameter(title: "Card", description: "Optional. The card's name, e.g. from a Text action holding Shortcut Input › Card or Pass. Empty: your first card wallet.", default: "")
+    @Parameter(title: "Card", description: "Optional. Shortcut Input › Card or Pass (set the input's Type to Transaction). Empty: your first card wallet.", default: "")
     var card: String
 
     static var parameterSummary: some ParameterSummary {
