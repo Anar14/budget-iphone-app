@@ -15,19 +15,23 @@ struct CloudSyncSection: View {
                 }
                 .frame(minHeight: 48)
                 .accessibilityElement(children: .combine)
-                Button {
-                    Task { await cloud.sync(manual: true) }
-                } label: {
-                    Label(L.t("cloud.syncNow"), systemImage: "arrow.triangle.2.circlepath")
-                }
-                .disabled(cloud.status == .busy)
-                .frame(minHeight: 44)
-                Button(L.t("cloud.signOut"), role: .destructive) { askSignOut = true }
-                    .frame(minHeight: 44)
-                    .confirmationDialog(L.t("cloud.signOutAsk"), isPresented: $askSignOut, titleVisibility: .visible) {
-                        Button(L.t("cloud.signOut"), role: .destructive) { cloud.signOut() }
-                        Button(L.t("common.cancel"), role: .cancel) {}
+                if let q = cloud.joinQuestion {
+                    joinCard(q)
+                } else {
+                    Button {
+                        Task { await cloud.sync(manual: true) }
+                    } label: {
+                        Label(L.t("cloud.syncNow"), systemImage: "arrow.triangle.2.circlepath")
                     }
+                    .disabled(cloud.status == .busy)
+                    .frame(minHeight: 44)
+                    Button(L.t("cloud.signOut"), role: .destructive) { askSignOut = true }
+                        .frame(minHeight: 44)
+                        .confirmationDialog(L.t("cloud.signOutAsk"), isPresented: $askSignOut, titleVisibility: .visible) {
+                            Button(L.t("cloud.signOut"), role: .destructive) { cloud.signOut() }
+                            Button(L.t("common.cancel"), role: .cancel) {}
+                        }
+                }
             } else {
                 Text(L.t("cloud.hint")).font(.footnote).foregroundStyle(.secondary)
                 Button {
@@ -44,7 +48,41 @@ struct CloudSyncSection: View {
         }
     }
 
+    /// Signed in to an account that already has data, and this iPhone has data too.
+    @ViewBuilder private func joinCard(_ q: CloudSync.JoinQuestion) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.t("cloud.joinTitle")).font(.headline)
+            Text(L.t(q.otherAccount ? "cloud.joinOther" : "cloud.joinText")).font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+        Button {
+            Task { await cloud.answerJoin(.useAccount) }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L.t("cloud.useAccount"))
+                Text(L.t("cloud.useAccountHint")).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .frame(minHeight: 44)
+        if !q.otherAccount {
+            Button {
+                Task { await cloud.answerJoin(.merge) }
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L.t("cloud.mergeDevice"))
+                    Text(L.t("cloud.mergeHint")).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .frame(minHeight: 44)
+        }
+        Button(L.t("cloud.joinCancel"), role: .destructive) {
+            Task { await cloud.answerJoin(nil) }
+        }
+        .frame(minHeight: 44)
+    }
+
     private var statusLine: String {
+        if cloud.joinQuestion != nil { return L.t("cloud.waiting") }
         switch cloud.status {
         case .busy: return L.t("cloud.syncing")
         case .offline: return L.t("cloud.offline")
