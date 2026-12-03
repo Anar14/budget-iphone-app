@@ -97,6 +97,9 @@ S = {
 "entry.atm": ("Cash from ATM", "Bankomatdan nağd", "Снятие в банкомате"),
 "entry.settleTitle": ("To %@, settle up", "%@, hesablaşma", "%@, расчёт"),
 "entry.checkAZN": ("Check AZN", "AZN-i yoxla", "Проверьте AZN"),
+"entry.needsCategory": ("Needs a category", "Kateqoriya seç", "Выберите категорию"),
+"home.pickCategory": ("Choose a category: %@", "Kateqoriya seç: %@", "Выберите категорию: %@"),
+"home.pickCategoryHint": ("Apple Pay, %1$@ · %2$@. The app will remember this shop.", "Apple Pay, %1$@ · %2$@. Tətbiq bu mağazanı yadda saxlayacaq.", "Apple Pay, %1$@ · %2$@. Приложение запомнит этот магазин."),
 
 "add.title": ("Add", "Əlavə et", "Добавить"),
 "add.type": ("Type", "Növ", "Тип"),

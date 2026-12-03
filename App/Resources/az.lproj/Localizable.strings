@@ -87,6 +87,9 @@
 "entry.atm" = "Bankomatdan nağd";
 "entry.settleTitle" = "%@, hesablaşma";
 "entry.checkAZN" = "AZN-i yoxla";
+"entry.needsCategory" = "Kateqoriya seç";
+"home.pickCategory" = "Kateqoriya seç: %@";
+"home.pickCategoryHint" = "Apple Pay, %1$@ · %2$@. Tətbiq bu mağazanı yadda saxlayacaq.";
 "add.title" = "Əlavə et";
 "add.type" = "Növ";
 "add.amount" = "Məbləğ";

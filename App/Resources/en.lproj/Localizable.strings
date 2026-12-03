@@ -87,6 +87,9 @@
 "entry.atm" = "Cash from ATM";
 "entry.settleTitle" = "To %@, settle up";
 "entry.checkAZN" = "Check AZN";
+"entry.needsCategory" = "Needs a category";
+"home.pickCategory" = "Choose a category: %@";
+"home.pickCategoryHint" = "Apple Pay, %1$@ · %2$@. The app will remember this shop.";
 "add.title" = "Add";
 "add.type" = "Type";
 "add.amount" = "Amount";
