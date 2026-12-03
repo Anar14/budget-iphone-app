@@ -347,6 +347,10 @@
 "plan.overLimit" = "Превышено на %@ AZN";
 "plan.useArchive" = "Использовать или в архив";
 "plan.archiveGoal" = "Отправить цель в архив";
+"plan.removeGoal" = "Удалить цель";
+"plan.removeGoalConfirm" = "Удалить «%@»?";
+"plan.removeGoalHint" = "Удаляется только цель. Записи и кошельки не меняются.";
+"plan.goalOptions" = "%@: действия";
 "plan.archiveHint" = "Цель «%@» достигнута. В архиве она не мешает; сумма останется в истории.";
 "plan.archived" = "Архив";
 "settings.data" = "Ваши данные";

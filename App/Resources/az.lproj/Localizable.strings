@@ -347,6 +347,10 @@
 "plan.overLimit" = "Limitdən %@ AZN artıq";
 "plan.useArchive" = "İstifadə et və ya arxivlə";
 "plan.archiveGoal" = "Məqsədi arxivlə";
+"plan.removeGoal" = "Məqsədi sil";
+"plan.removeGoalConfirm" = "“%@” silinsin?";
+"plan.removeGoalHint" = "Yalnız məqsəd silinir. Əməliyyatların və hesabların dəyişmir.";
+"plan.goalOptions" = "%@: seçimlər";
 "plan.archiveHint" = "%@ məqsədinə çatdın. Arxivləsən, siyahıdan çıxacaq; məbləğ tarixçədə qalır.";
 "plan.archived" = "Arxiv";
 "settings.data" = "Məlumatların";

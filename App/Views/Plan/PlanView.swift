@@ -26,6 +26,8 @@ struct PlanView: View {
 
     @State private var sheet: SheetKind?
     @State private var archivedOpen = false
+    /// The goal waiting for "Remove?" to be confirmed.
+    @State private var goalToRemove: SavingsGoal?
 
     private var month: Period { Period.containing(Date(), kind: .month) }
     private var limited: [Category] { categories.filter { ($0.monthlyLimitMinor ?? 0) > 0 && !$0.isArchived } }
@@ -154,6 +156,31 @@ struct PlanView: View {
     private var activeGoals: [SavingsGoal] { goals.filter { !$0.isArchived } }
     private var archivedGoals: [SavingsGoal] { goals.filter(\.isArchived) }
 
+    /// "…" next to each goal: remove it (asks first, and can be undone).
+    private func goalMenu(_ g: SavingsGoal) -> some View {
+        Menu {
+            Button(role: .destructive) { goalToRemove = g } label: { Label(L.t("plan.removeGoal"), systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis.circle").font(.title3).foregroundStyle(.secondary)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .accessibilityLabel(L.t("plan.goalOptions", g.name))
+    }
+
+    private func removeGoal(_ g: SavingsGoal) {
+        let name = g.name, target = g.targetMinor, saved = g.savedMinor, archived = g.isArchived
+        context.delete(g)
+        try? context.save()
+        let ctx = context
+        undo.show(L.t("toast.deleted")) {
+            let restored = SavingsGoal(name: name, targetMinor: target)
+            restored.savedMinor = saved
+            restored.isArchived = archived
+            ctx.insert(restored)
+            try? ctx.save()
+        }
+    }
+
     private var goalsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L.t("plan.goals")).font(.headline).accessibilityAddTraits(.isHeader)
@@ -168,6 +195,7 @@ struct PlanView: View {
                         } else {
                             Text("\(Int((ratio * 100).rounded()))%").foregroundStyle(.secondary).monospacedDigit()
                         }
+                        goalMenu(g)
                     }
                     Meter(value: ratio, color: .gold, height: 10)
                     Text("\(L.number(g.savedMinor, fraction: 0)) / \(L.money(g.targetMinor, fraction: 0))")
@@ -192,6 +220,7 @@ struct PlanView: View {
                             Text(g.name)
                             Spacer()
                             Text(L.money(g.savedMinor, fraction: 0)).monospacedDigit().foregroundStyle(.secondary)
+                            goalMenu(g)
                         }
                         .frame(minHeight: 44)
                     }
@@ -203,6 +232,17 @@ struct PlanView: View {
             }
         }
         .padding(.vertical, 10)
+        .confirmationDialog(L.t("plan.removeGoalConfirm", goalToRemove?.name ?? ""),
+                            isPresented: Binding(get: { goalToRemove != nil }, set: { if !$0 { goalToRemove = nil } }),
+                            titleVisibility: .visible) {
+            Button(L.t("plan.removeGoal"), role: .destructive) {
+                if let g = goalToRemove { removeGoal(g) }
+                goalToRemove = nil
+            }
+            Button(L.t("common.cancel"), role: .cancel) { goalToRemove = nil }
+        } message: {
+            Text(L.t("plan.removeGoalHint"))
+        }
         .card()
     }
 }

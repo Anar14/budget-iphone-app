@@ -709,7 +709,7 @@ function planScr() {
   // Savings goals are always gold. A reached goal offers "Use or archive" instead of "Put money aside".
   const goal = (g, i) => {
     const pc = g.target ? g.saved / g.target * 100 : 0, done = pc >= 100;
-    return `<div class="row goal"><div class="grow"><div class="hrow"><span class="t1">${esc(g.name)}</span>${done ? `<span class="pill gold">${svg('check')}${t('reached')}</span>` : `<span class="num t2">${Math.round(pc)}%</span>`}</div><div class="meter gold thick" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pc))}%"></i></div>
+    return `<div class="row goal"><div class="grow"><div class="hrow"><span class="t1">${esc(g.name)}</span><span>${done ? `<span class="pill gold">${svg('check')}${t('reached')}</span>` : `<span class="num t2">${Math.round(pc)}%</span>`}<button class="link" data-act="rmgoal" data-v="${i}" aria-label="${t('remove')}: ${esc(g.name)}">${t('remove')}</button></span></div><div class="meter gold thick" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pc))}%"></i></div>
     <div class="hrow"><span class="t2 num">${t('spentOf', { s: fmt0(g.saved), l: fmt0(g.target) })}</span>${done ? `<button class="btn sec sm" data-act="sheet" data-v="goaldone" data-i="${i}">${t('useArchive')}</button>` : `<button class="btn gold sm" data-act="sheet" data-v="goaladd" data-i="${i}">+ ${t('addMoney')}</button>`}</div>
     </div></div>`;
   };

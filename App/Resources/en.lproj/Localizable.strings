@@ -347,6 +347,10 @@
 "plan.overLimit" = "%@ AZN over the limit";
 "plan.useArchive" = "Use or archive";
 "plan.archiveGoal" = "Archive this goal";
+"plan.removeGoal" = "Remove goal";
+"plan.removeGoalConfirm" = "Remove “%@”?";
+"plan.removeGoalHint" = "Only the goal is removed. Your entries and wallets don't change.";
+"plan.goalOptions" = "%@: options";
 "plan.archiveHint" = "You reached %@. Archive it to keep it out of the way; the amount stays in the history.";
 "plan.archived" = "Archived";
 "settings.data" = "Your data";
