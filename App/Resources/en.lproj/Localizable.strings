@@ -61,6 +61,15 @@
 "cat.giftsReceived" = "Gifts received";
 "cat.refunds" = "Refunds";
 "cat.otherIncome" = "Other income";
+"cat.taxi" = "Taxi";
+"cat.mobileInternet" = "Mobile and internet";
+"cat.clothing" = "Clothing";
+"cat.beauty" = "Beauty and care";
+"cat.sport" = "Sport";
+"cat.kids" = "Kids";
+"cat.pets" = "Pets";
+"cat.freelance" = "Freelance and side income";
+"cat.cashbackInterest" = "Cashback and interest";
 "home.allCards" = "All cards";
 "home.spentIn" = "Spent in %@";
 "home.safe" = "Safe to spend today";
@@ -314,7 +323,7 @@
 "subs.changeDate" = "Change date";
 "reports.change" = "%1$@ vs %2$@";
 "capture.working" = "Working · last payment %@";
-"capture.notSetUp" = "Not set up yet";
+"capture.notSetUp" = "Waiting for the first Apple Pay payment";
 "cloud.title" = "Sync with Google";
 "cloud.hint" = "Sign in with Gmail to keep your history safe online and see the same data on the website and other devices. Without signing in, everything stays only on this iPhone.";
 "cloud.onbHint" = "Already using Qəpik-quruş on the website or another phone? Sign in to bring your data here.";

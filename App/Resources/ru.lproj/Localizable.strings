@@ -61,6 +61,15 @@
 "cat.giftsReceived" = "Полученные подарки";
 "cat.refunds" = "Возвраты";
 "cat.otherIncome" = "Другой доход";
+"cat.taxi" = "Такси";
+"cat.mobileInternet" = "Связь и интернет";
+"cat.clothing" = "Одежда";
+"cat.beauty" = "Красота и уход";
+"cat.sport" = "Спорт";
+"cat.kids" = "Дети";
+"cat.pets" = "Питомцы";
+"cat.freelance" = "Доп. доход";
+"cat.cashbackInterest" = "Кэшбэк и проценты";
 "home.allCards" = "Все карты";
 "home.spentIn" = "Расходы за %@";
 "home.safe" = "Можно потратить сегодня";
@@ -314,7 +323,7 @@
 "subs.changeDate" = "Изменить дату";
 "reports.change" = "%1$@ к периоду %2$@";
 "capture.working" = "Работает · последний платёж %@";
-"capture.notSetUp" = "Ещё не настроено";
+"capture.notSetUp" = "Ждём первый платёж Apple Pay";
 "cloud.title" = "Синхронизация через Google";
 "cloud.hint" = "Войдите через Gmail, чтобы история хранилась в облаке и одни и те же данные были на сайте и других устройствах. Без входа всё остаётся только на этом iPhone.";
 "cloud.onbHint" = "Уже пользуетесь Qəpik-quruş на сайте или другом телефоне? Войдите, чтобы перенести данные сюда.";

@@ -64,7 +64,7 @@ final class CloudRecordsTests: XCTestCase {
         let wallets = try b.context.fetch(FetchDescriptor<Wallet>())
         XCTAssertEqual(wallets.first { $0.name == "Kapital Bank" }?.balanceMinor, kapital.balanceMinor)
         XCTAssertEqual(sb.monthlyBudgetMinor, 120_000)
-        XCTAssertEqual(try b.context.fetchCount(FetchDescriptor<Budget.Category>()), 20, "19 built-in plus Pets, no duplicates")
+        XCTAssertEqual(try b.context.fetchCount(FetchDescriptor<Budget.Category>()), 29, "28 built-in plus Pets, no duplicates")
     }
 
     func testWebsiteRecordIsUnderstood() throws {

@@ -43,6 +43,13 @@ D	salary	Salary	Maaş	Зарплата
 D	giftsReceived	Gifts received	Alınan hədiyyələr	Полученные подарки
 D	refunds	Refunds	Geri ödəmələr	Возвраты
 D	otherIncome	Other income	Digər gəlir	Другой доход
+D	taxi	Taxi	Taksi	Такси
+D	mobileInternet	Mobile and internet	Mobil və internet	Связь и интернет
+D	clothing	Clothing	Geyim	Одежда
+D	beauty	Beauty and care	Gözəllik və baxım	Красота и уход
+D	kids	Kids	Uşaqlar	Дети
+D	freelance	Freelance and side income	Əlavə gəlir	Доп. доход
+D	cashbackInterest	Cashback and interest	Keşbek və faiz	Кэшбэк и проценты
 D	food	Food	Yemək	Еда
 D	cafe	Cafe	Kafe	Кафе
 D	fastFood	Fast food	Fast food	Фастфуд
@@ -63,7 +70,6 @@ D	tobacco	Cigarettes	Siqaret	Сигареты
 D	hookah	Hookah	Qəlyan	Кальян
 D	tips	Tips	Çay pulu	Чаевые
 D	transport	Transport	Nəqliyyat	Транспорт
-D	taxi	Taxi	Taksi	Такси
 D	metro	Metro	Metro	Метро
 D	bus	Bus	Avtobus	Автобус
 D	train	Train	Qatar	Поезд
@@ -95,11 +101,10 @@ D	homeDecor	Home decor	Ev dekoru	Декор
 D	garden	Garden	Bağ	Сад
 D	homeInsurance	Home insurance	Ev sığortası	Страховка жилья
 D	homeSecurity	Security	Mühafizə	Охрана
-D	clothes	Clothes	Geyim	Одежда
 D	shoes	Shoes	Ayaqqabı	Обувь
 D	accessories	Accessories	Aksesuarlar	Аксессуары
 D	jewelry	Jewelry	Zərgərlik	Ювелирные изделия
-D	beauty	Beauty	Gözəllik	Красота
+D	salon	Salon	Salon	Салон
 D	hair	Haircut	Bərbər	Парикмахерская
 D	nails	Manicure	Manikür	Маникюр
 D	cosmetics	Cosmetics	Kosmetika	Косметика
@@ -138,7 +143,6 @@ D	streaming	Streaming	Strim xidmətləri	Стриминг
 D	photo	Photography	Foto	Фото
 D	outings	Outings	Gəzinti	Прогулки
 D	betting	Betting	Mərc	Ставки
-D	kids	Children	Uşaqlar	Дети
 D	babyGoods	Baby goods	Uşaq məhsulları	Детские товары
 D	toys	Toys	Oyuncaqlar	Игрушки
 D	school	School	Məktəb	Школа
@@ -196,7 +200,6 @@ D	documents	Documents	Sənədlər	Документы
 D	lending	Money lent	Borc verilən	Дал в долг
 D	bonus	Bonus	Bonus	Премия
 D	advance	Advance	Avans	Аванс
-D	freelance	Freelance	Frilans	Фриланс
 D	businessIncome	Business income	Biznes gəliri	Доход от бизнеса
 D	rentalIncome	Rental income	Kirayə gəliri	Доход от аренды
 D	interest	Interest	Faiz	Проценты
@@ -216,7 +219,7 @@ L	accessories	accessories	en
 L	accommodation	hotels	en
 L	ad gunleri	birthday	az
 L	ad gunu	birthday	az
-L	additional income	otherIncome	en
+L	additional income	freelance	en
 L	advance	advance	en
 L	after school	kidsActivities	en
 L	ai	ai	en,az
@@ -244,7 +247,7 @@ L	analiz	labTests	az
 L	analizler	labTests	az
 L	apartment rent	rent	en
 L	app purchases	software	en
-L	apparel	clothes	en
+L	apparel	clothing	en
 L	appliances	appliances	en
 L	applications	software	en
 L	apps	software	en
@@ -304,6 +307,7 @@ L	barlar	bars	az
 L	bars	bars	en
 L	basqa	other	az
 L	baxici	nanny	az
+L	baxim	beauty	az
 L	bayram	celebrations	az
 L	bayramlar	celebrations	az
 L	baytar	vet	az
@@ -311,6 +315,7 @@ L	baytarliq	vet	az
 L	bazaar	bazaar	en
 L	bazar	bazaar	az
 L	beauty	beauty	en
+L	beauty care	beauty	en
 L	beauty salon	beauty	en
 L	beer	alcohol	en
 L	benefits	benefits	en
@@ -389,6 +394,7 @@ L	cash	cash	en
 L	cash back	cashback	en
 L	cash withdrawal	cash	en
 L	cashback	cashback	en,az,ru
+L	cashback interest	cashbackInterest	en
 L	casino	betting	en
 L	cat	pets	en
 L	catdirilma	delivery	az
@@ -420,8 +426,8 @@ L	cleaning	cleaning	en
 L	cleaning service	cleaning	en
 L	cleaning supplies	household	en
 L	clinic	doctor	en
-L	clothes	clothes	en
-L	clothing	clothes	en
+L	clothes	clothing	en
+L	clothing	clothing	en
 L	cloud	cloud	en
 L	cloud storage	cloud	en
 L	clubs	bars	en
@@ -433,6 +439,7 @@ L	coffee shops	cafe	en
 L	college	university	en
 L	commission	bankFees	en
 L	commissions	bankFees	en
+L	communication	mobileInternet	en
 L	commute	transport	en
 L	commuting	transport	en
 L	company	business	en
@@ -530,7 +537,7 @@ L	ehtiyat hisseleri	carRepair	az
 L	ekskursiya	tours	az
 L	ekskursiyalar	tours	az
 L	el isleri	hobbies	az
-L	elave gelir	otherIncome	az
+L	elave gelir	freelance	az
 L	elave is	freelance	az
 L	electric bill	electricity	en
 L	electricity	electricity	en
@@ -576,7 +583,7 @@ L	excursion	tours	en
 L	excursions	tours	en
 L	exhibition	museum	en
 L	exhibitions	museum	en
-L	extra income	otherIncome	en
+L	extra income	freelance	en
 L	eyewear	glasses	en
 L	eylence	entertainment	az
 L	eylenceler	entertainment	az
@@ -615,6 +622,7 @@ L	fotoqrafiya	photo	az
 L	fovqelade	unexpected	az
 L	fragrance	perfume	en
 L	freelance	freelance	en
+L	freelance side income	freelance	en
 L	frilans	freelance	az
 L	fruit	fruitVeg	en
 L	fruits	fruitVeg	en
@@ -639,8 +647,8 @@ L	gece klubu	bars	az
 L	geri odeme	refunds	az
 L	geri odemeler	refunds	az
 L	geri qaytarma	refunds	az
-L	geyim	clothes	az
-L	geyimler	clothes	az
+L	geyim	clothing	az
+L	geyimler	clothing	az
 L	gezinti	outings	az
 L	gezmek	outings	az
 L	gift	gifts	en
@@ -654,6 +662,7 @@ L	going out	outings	en
 L	gold	jewelry	en
 L	government fees	documents	en
 L	gozellik	beauty	az
+L	gozellik baxim	beauty	az
 L	gozellik salonu	beauty	az
 L	gozlenilmez	unexpected	az
 L	gozlenilmez xercler	unexpected	az
@@ -670,6 +679,7 @@ L	gunorta yemeyi	lunch	az
 L	gym	fitness	en
 L	gym membership	fitness	en
 L	hair	hair	en
+L	hair salon	salon	en
 L	haircut	hair	en
 L	hairdresser	hair	en
 L	hamam	spa	az
@@ -762,6 +772,8 @@ L	kargo	postal	az
 L	kartdan karta	transfers	az
 L	kazino	betting	az
 L	kesbek	cashback	az
+L	kesbek faiz	cashbackInterest	az
+L	kesbek faizler	cashbackInterest	az
 L	kids	kids	en
 L	kids activities	kidsActivities	en
 L	kilse	religion	az
@@ -884,8 +896,11 @@ L	misc	other	en
 L	miscellaneous	other	en
 L	mobil	mobile	az
 L	mobil balans	mobile	az
+L	mobil internet	mobileInternet	az
 L	mobil rabite	mobile	az
+L	mobil rabite internet	mobileInternet	az
 L	mobile	mobile	en
+L	mobile internet	mobileInternet	en
 L	mobile phone	mobile	en
 L	money from family	allowanceIn	en
 L	money lent	lending	en
@@ -964,9 +979,9 @@ L	oyuncaqlar	toys	az
 L	oyunlar	games	az
 L	ozum ucun	personal	az
 L	ozune qulluq	personalCare	az
-L	paltar	clothes	az
+L	paltar	clothing	az
 L	paltar yuma	laundry	az
-L	paltarlar	clothes	az
+L	paltarlar	clothing	az
 L	pampers	babyGoods	az
 L	parcels	postal	en
 L	parents	family	en
@@ -1001,6 +1016,7 @@ L	phone	mobile	en
 L	phone accessories	phoneDevice	en
 L	phone bill	mobile	en
 L	phone credit	mobile	en
+L	phone internet	mobileInternet	en
 L	photo	photo	en
 L	photo shoot	photo	en
 L	photography	photo	en
@@ -1064,6 +1080,7 @@ L	qizil	jewelry	az
 L	qohumlar	family	az
 L	qrant	scholarship	az
 L	qumar	betting	az
+L	rabite	mobileInternet	az
 L	railway	train	en
 L	received gifts	giftsReceived	en
 L	refund	refunds	en
@@ -1101,7 +1118,7 @@ L	sair	other	az
 L	salary	salary	en
 L	salary advance	advance	en
 L	sales	businessIncome	en
-L	salon	beauty	en,az
+L	salon	salon	en,az
 L	sam yemeyi	dinner	az
 L	samokat	scooter	az
 L	satilan esyalar	soldItems	az
@@ -1145,6 +1162,7 @@ L	shopping	shopping	en
 L	shows	concerts	en
 L	si aletleri	ai	az
 L	side hustle	freelance	en
+L	side income	freelance	en
 L	side job	freelance	en
 L	sifaris yemek	delivery	az
 L	sightseeing	tours	en
@@ -1226,8 +1244,10 @@ L	tedbirler	events	az
 L	teeth	dentist	en
 L	tehsil	education	az
 L	tehsil haqqi	university	az
+L	telecom	mobileInternet	en
 L	telefon	mobile	az
 L	telefon aksesuarlari	phoneDevice	az
+L	telefon internet	mobileInternet	az
 L	telefon pulu	mobile	az
 L	television	tv	en
 L	televiziya	tv	az
@@ -1509,7 +1529,8 @@ L	долги	debt	ru
 L	дом	home	ru
 L	домашние животные	pets	ru
 L	домен	cloud	ru
-L	дополнительныи доход	otherIncome	ru
+L	доп доход	freelance	ru
+L	дополнительныи доход	freelance	ru
 L	дорога	transport	ru
 L	доставка	delivery	ru
 L	доставка воды	drinkingWater	ru
@@ -1599,6 +1620,7 @@ L	кофеини	cafe	ru
 L	кофеиня	cafe	ru
 L	кошка	pets	ru
 L	красота	beauty	ru
+L	красота уход	beauty	ru
 L	кредит	loan	ru
 L	кредитка	creditCard	ru
 L	кредитная карта	creditCard	ru
@@ -1611,6 +1633,7 @@ L	курорт	vacation	ru
 L	курс	courses	ru
 L	курсы	courses	ru
 L	кэшбэк	cashback	ru
+L	кэшбэк проценты	cashbackInterest	ru
 L	лаборатория	labTests	ru
 L	лекарства	pharmacy	ru
 L	линзы	glasses	ru
@@ -1673,7 +1696,7 @@ L	общественныи транспорт	publicTransport	ru
 L	овощи	fruitVeg	ru
 L	овощи фрукты	fruitVeg	ru
 L	огород	garden	ru
-L	одежда	clothes	ru
+L	одежда	clothing	ru
 L	одолжил	lending	ru
 L	онлаин кинотеатр	streaming	ru
 L	онлаин кинотеатры	streaming	ru
@@ -1812,7 +1835,7 @@ L	рынок	bazaar	ru
 L	сад	garden	ru
 L	садака	charity	ru
 L	садик	kindergarten	ru
-L	салон	beauty	ru
+L	салон	salon	ru
 L	салон красоты	beauty	ru
 L	самокат	scooter	ru
 L	сауна	spa	ru
@@ -1820,7 +1843,8 @@ L	сбережения	savings	ru
 L	свадьба	wedding	ru
 L	свадьбы	wedding	ru
 L	свет	electricity	ru
-L	связь	mobile	ru
+L	связь	mobileInternet	ru
+L	связь интернет	mobileInternet	ru
 L	сдача в аренду	rentalIncome	ru
 L	сдача квартиры	rentalIncome	ru
 L	секции	kidsActivities	ru
@@ -1869,6 +1893,7 @@ L	тв	tv	ru
 L	театр	theatre	ru
 L	телевидение	tv	ru
 L	телефон	mobile	ru
+L	телефон интернет	mobileInternet	ru
 L	терапия	therapy	ru
 L	техника	electronics	ru
 L	топливо	fuel	ru

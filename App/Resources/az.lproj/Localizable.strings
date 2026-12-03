@@ -61,6 +61,15 @@
 "cat.giftsReceived" = "Alınan hədiyyələr";
 "cat.refunds" = "Geri ödəmələr";
 "cat.otherIncome" = "Digər gəlir";
+"cat.taxi" = "Taksi";
+"cat.mobileInternet" = "Mobil və internet";
+"cat.clothing" = "Geyim";
+"cat.beauty" = "Gözəllik və baxım";
+"cat.sport" = "İdman";
+"cat.kids" = "Uşaqlar";
+"cat.pets" = "Ev heyvanları";
+"cat.freelance" = "Əlavə gəlir";
+"cat.cashbackInterest" = "Keşbek və faiz";
 "home.allCards" = "Bütün kartlar";
 "home.spentIn" = "%@ xərcləri";
 "home.safe" = "Bu gün xərcləyə bilərsən";
@@ -314,7 +323,7 @@
 "subs.changeDate" = "Tarixi dəyiş";
 "reports.change" = "%2$@ ilə müqayisədə %1$@";
 "capture.working" = "İşləyir · son ödəniş %@";
-"capture.notSetUp" = "Hələ qurulmayıb";
+"capture.notSetUp" = "İlk Apple Pay ödənişi gözlənilir";
 "cloud.title" = "Google ilə sinxronizasiya";
 "cloud.hint" = "Gmail ilə daxil ol: tarixçən onlayn qorunsun, eyni məlumatlar saytda və başqa cihazlarda görünsün. Daxil olmasan, hər şey yalnız bu iPhone-da qalır.";
 "cloud.onbHint" = "Qəpik-quruşdan artıq saytda və ya başqa telefonda istifadə edirsən? Məlumatlarını bura gətirmək üçün daxil ol.";

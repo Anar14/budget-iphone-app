@@ -181,7 +181,7 @@ struct SettingsView: View {
                     Label(L.t("capture.working", L.dayTitle(last) + ", " + L.date(last, "HHmm")), systemImage: "checkmark.circle.fill")
                         .font(.footnote).foregroundStyle(Color.positive)
                 } else {
-                    Label(L.t("capture.notSetUp"), systemImage: "exclamationmark.circle.fill")
+                    Label(L.t("capture.notSetUp"), systemImage: "clock")
                         .font(.footnote).foregroundStyle(Color.warning)
                 }
                 Text(L.t("settings.captureSub")).font(.footnote).foregroundStyle(.secondary).lineLimit(2)

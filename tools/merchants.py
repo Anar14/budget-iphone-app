@@ -33,9 +33,8 @@ teahouse, yemekxana, bakery, pekarnya, patisserie, shirniyyat, sirniyyat, desser
 baskin robbins, cinnabon, dunkin, simit sarayi, simit, cafe city, chocolate, food court, foodcourt
 """,
 "publicTransport": """
-bolt, uber, yango, taxi, taksi, такси, metro, bakikart, bakucard, ayna, bakubus,
-baku bus, avtobus, autobus, bus, ady, railway, demiryolu, demir yolu, dəmir yolu, train, qatar, scooter,
-ride, transport, neqliyyat, nəqliyyat, 189 taxi, ekonom taxi
+metro, bakikart, bakucard, ayna, bakubus,
+baku bus, avtobus, autobus, bus, ady, railway, demiryolu, demir yolu, dəmir yolu, train, qatar, scooter, transport, neqliyyat, nəqliyyat
 """,
 "car": """
 azpetrol, socar, socar petroleum, lukoil, ist petrol, istpetrol, petrol, petroleum, benzin, yanacaq,
@@ -52,25 +51,19 @@ github, dropbox, linkedin, patreon, telegram, telegram premium, zoom, figma, 1pa
 expressvpn, vpn, chess com, deezer, tidal, audible, kindle unlimited, playstation plus, ps plus
 """,
 "bills": """
-azercell, bakcell, nar mobile, narmobile, naxtel, azerisiq, azerishiq, azeriqaz, azerigaz, azersu,
-citynet, aile, aztelekom, baktelekom, baku telecom, katv, ultel, azeronline, uninet, sazz,
-kommunal, communal, kommunal xidmet, emanat, e manat, million, milli on, millikart, mtk, menzil,
-internet, telefon balans, mobil balans
+azerisiq, azerishiq, azeriqaz, azerigaz, azersu, aile,
+kommunal, communal, kommunal xidmet, emanat, e manat, million, milli on, millikart, mtk, menzil
 """,
 "health": """
 aptek, apteka, аптека, pharm, pharma, pharmacy, zeytun, zeytun aptek, buta aptek, clinic, klinika,
 клиника, medical, medikal, medicus, mediclub, medera, bona dea, referans, lab, laboratoriya, hospital,
 xestexana, xəstəxana, stomatologiya, stomatoloq, dental, dent, dis hekimi, optika, optic, optics,
-eynek, fitness, gym, sport club, idman, yoga, pilates, spa, massage, masaj
+eynek
 """,
 "shopping": """
 trendyol, aliexpress, amazon, temu, shein, ebay, kontakt, kontakt home, irshad, irshad electronics,
-baku electronics, optimal, optimal electronics, soliton, umico, birmarket, lc waikiki, waikiki, zara,
-mango, bershka, pull bear, stradivarius, massimo dutti, oysho, defacto, koton, colin, colins, mavi,
-adidas, nike, puma, new balance, skechers, new yorker, hm, flo, ipekyol, boyner, beymen, mall,
-park bulvar, deniz mall, ganjlik mall, gencllik mall, sevinc, sephora, l occitane, gold apple,
-rive gauche, flormar, golden rose, watsons, kosmetika, parfum, parfumeriya, ayaqqabi, geyim, butik,
-boutique, outlet, samsung, xiaomi, kiddy, mothercare
+baku electronics, optimal, optimal electronics, soliton, umico, birmarket, mall,
+park bulvar, deniz mall, ganjlik mall, gencllik mall, sevinc, samsung, xiaomi
 """,
 "home": """
 embawood, ikea, mebel, мебель, furniture, english home, madame coco, karaca, pasabahce, jumbo,
@@ -97,6 +90,38 @@ deftərxana, defterxana
 """,
 "gifts": """
 flower, flowers, florist, gul, gül, guller, cicek, çiçək, gift, hediyye, hədiyyə, souvenir, suvenir
+""",
+"taxi": """
+bolt, uber, yango, taxi, taksi, такси, 189 taxi, ekonom taxi, maxim taxi, ride, cab
+""",
+"mobileInternet": """
+azercell, bakcell, nar mobile, narmobile, naxtel, citynet, aztelekom, baktelekom, baku telecom, katv,
+ultel, azeronline, uninet, sazz, internet, telefon balans, mobil balans, mobile balance, wifi, fiber
+""",
+"clothing": """
+lc waikiki, waikiki, zara, mango, bershka, pull bear, stradivarius, massimo dutti, oysho, defacto, koton,
+colin, colins, mavi, adidas, nike, puma, new balance, skechers, new yorker, hm, flo, ipekyol, boyner,
+beymen, ayaqqabi, geyim, butik, boutique, outlet, tommy hilfiger, calvin klein, lacoste, us polo,
+levis, gap, marks spencer, uniqlo, intimissimi, calzedonia, victoria secret, network, ramsey, damat
+""",
+"beauty": """
+sephora, l occitane, gold apple, rive gauche, flormar, golden rose, watsons, kosmetika, parfum,
+parfumeriya, spa, massage, masaj, barber, barbershop, berber, bərbər, berberxana, beauty,
+beauty salon, gozellik, gözəllik, gozellik salonu, manikur, manikür, nail, nails, kirpik, brow,
+kosmetoloq, kosmetologiya, epilyasiya, lazer epilyasiya, solarium, hair, hairdresser, парикмахерская
+""",
+"sport": """
+fitness, gym, sport club, sportclub, idman, idman zali, yoga, pilates, crossfit, boxing, boks, karate,
+gures, hovuz, swimming pool, decathlon, sportmaster, sport shop, sportshop, world class, gold gym,
+golds gym, fitnes, trener, тренажерный, фитнес
+""",
+"kids": """
+kiddy, mothercare, uşaq, usaq, usaq dunyasi, uşaq dünyası, oyuncaq, toys, toyzz, toys r us, bebek,
+baby, babyshop, pampers, bağça, bagca, kindergarten, детский мир, детский, игрушки, kidzania, cocuk
+""",
+"pets": """
+pet shop, petshop, pet, zoo, zoomagazin, zoo magazin, vet, veterinar, baytar, vet klinika, royal canin,
+whiskas, pedigree, pet food, зоомагазин, ветеринар
 """,
 "bankFees": """
 komissiya, commission, bank fee, service fee, kart haqqi, illik xidmet, annual fee

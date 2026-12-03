@@ -28,10 +28,30 @@ final class AppTests: XCTestCase {
 
     func testCategoriesAreSeeded() {
         let all = EntryService.categories(context)
-        XCTAssertEqual(all.count, 19)
+        XCTAssertEqual(all.count, 28)
         XCTAssertNotNil(EntryService.category(key: "bankFees", context))
         XCTAssertNotNil(EntryService.category(key: "publicTransport", context))
         XCTAssertNotNil(EntryService.category(key: "car", context))
+    }
+
+    func testNewBuiltInsReachOldInstalls() {
+        // An install from before: no Taxi, Sport … but the person made "Fitness" themselves.
+        for c in EntryService.categories(context, includeArchived: true) where Seed.addedLater[c.systemKey ?? ""] != nil {
+            context.delete(c)
+        }
+        let fitness = Category(systemKey: nil, customName: "Fitness", kind: .expense, icon: "ph-barbell", colorHex: "2B9348", sortOrder: 40)
+        context.insert(fitness)
+        try? context.save()
+
+        Seed.addNewBuiltIns(context)
+        XCTAssertNotNil(EntryService.category(key: "taxi", context)?.systemKey)
+        XCTAssertNotNil(EntryService.category(key: "cashbackInterest", context)?.systemKey)
+        // No second Sport next to their Fitness; gym payments go to Fitness.
+        XCTAssertEqual(EntryService.category(key: "sport", context)?.id, fitness.id)
+        XCTAssertEqual(EntryService.categories(context).count, 28)
+        // Running it again adds nothing.
+        Seed.addNewBuiltIns(context)
+        XCTAssertEqual(EntryService.categories(context).count, 28)
     }
 
     func testCategoryIconsAreBundledAndUsed() {

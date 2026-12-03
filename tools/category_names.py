@@ -35,7 +35,14 @@ N = [
 ("salary", "Salary|Wage|Wages|Paycheck", "Maaş|Əmək haqqı", "Зарплата|Заработная плата|ЗП"),
 ("giftsReceived", "Gifts received|Gift money|Received gifts", "Alınan hədiyyələr|Hədiyyə pulu", "Полученные подарки|Подаренные деньги"),
 ("refunds", "Refunds|Refund|Returns", "Geri ödəmələr|Geri ödəmə|Geri qaytarma|Qaytarma", "Возвраты|Возврат"),
-("otherIncome", "Other income|Extra income|Additional income", "Digər gəlir|Əlavə gəlir", "Другой доход|Прочие доходы|Дополнительный доход"),
+("otherIncome", "Other income", "Digər gəlir", "Другой доход|Прочие доходы"),
+("taxi", "Taxi|Taxis|Cab|Cabs|Ride hailing", "Taksi", "Такси"),
+("mobileInternet", "Mobile and internet|Mobile & internet|Phone and internet|Telecom|Communication", "Mobil və internet|Rabitə|Telefon və internet|Mobil rabitə və internet", "Связь и интернет|Связь|Телефон и интернет"),
+("clothing", "Clothing|Clothes|Apparel", "Geyim|Paltar|Geyimlər|Paltarlar", "Одежда"),
+("beauty", "Beauty and care|Beauty & care|Beauty|Beauty salon", "Gözəllik və baxım|Gözəllik|Gözəllik salonu|Baxım", "Красота и уход|Красота|Салон красоты"),
+("kids", "Kids|Children|Child|Baby|Babies", "Uşaqlar|Uşaq|Körpə|Uşaq xərcləri", "Дети|Ребёнок|Малыш|Расходы на детей"),
+("freelance", "Freelance and side income|Freelance|Side income|Side job|Side hustle|Part-time job|Gig work|Extra income|Additional income", "Əlavə gəlir|Frilans|Əlavə iş|Yarım ştat", "Доп. доход|Дополнительный доход|Фриланс|Подработка|Халтура"),
+("cashbackInterest", "Cashback and interest|Cashback & interest", "Keşbek və faiz|Keşbek və faizlər", "Кэшбэк и проценты"),
 
 # --- Food and drink ---
 ("food", "Food|Meals|Eating", "Yemək|Yeməklər|Qida", "Еда|Питание"),
@@ -60,7 +67,6 @@ N = [
 
 # --- Transport and car ---
 ("transport", "Transport|Transportation|Commute|Commuting|Travel costs", "Nəqliyyat|Yol|Yol xərcləri|Yol pulu", "Транспорт|Проезд|Дорога"),
-("taxi", "Taxi|Taxis|Cab|Cabs|Ride hailing", "Taksi", "Такси"),
 ("metro", "Metro|Subway|Underground", "Metro|Metro kartı", "Метро"),
 ("bus", "Bus|Buses", "Avtobus|Avtobuslar", "Автобус|Автобусы"),
 ("train", "Train|Trains|Railway|Train tickets", "Qatar|Qatar biletləri", "Поезд|Поезда|ЖД билеты|Ж/д билеты"),
@@ -83,7 +89,7 @@ N = [
 ("gas", "Gas|Natural gas|Gas bill", "Qaz|Qaz pulu|Təbii qaz", "Газ|Оплата газа"),
 ("water", "Water|Water bill", "Su|Su pulu", "Вода|Оплата воды|Водоснабжение"),
 ("internet", "Internet|Wi-Fi|Wifi|Broadband", "İnternet|İnternet pulu", "Интернет|Вай-фай|Wi-Fi"),
-("mobile", "Mobile|Mobile phone|Phone bill|Phone|Cell phone|Phone credit|Top-up", "Mobil rabitə|Telefon|Mobil|Telefon pulu|Balans|Mobil balans", "Мобильная связь|Телефон|Связь|Сотовая связь|Баланс телефона"),
+("mobile", "Mobile|Mobile phone|Phone bill|Phone|Cell phone|Phone credit|Top-up", "Mobil rabitə|Telefon|Mobil|Telefon pulu|Balans|Mobil balans", "Мобильная связь|Телефон|Сотовая связь|Баланс телефона"),
 ("tv", "TV|Television|Cable TV", "Televiziya|TV|Kabel TV|Kabel televiziyası", "Телевидение|ТВ|Кабельное ТВ"),
 ("furniture", "Furniture", "Mebel", "Мебель"),
 ("homeRepair", "Home repair|Repairs|Repair|Renovation", "Təmir|Ev təmiri|Təmir işləri", "Ремонт|Ремонт дома|Ремонт квартиры"),
@@ -96,11 +102,10 @@ N = [
 ("homeSecurity", "Security|Alarm|Concierge", "Mühafizə|Siqnalizasiya|Konsyerj", "Охрана|Сигнализация|Консьерж"),
 
 # --- Clothes and personal care ---
-("clothes", "Clothes|Clothing|Apparel", "Geyim|Paltar|Geyimlər|Paltarlar", "Одежда"),
 ("shoes", "Shoes|Footwear", "Ayaqqabı|Ayaqqabılar", "Обувь"),
 ("accessories", "Accessories|Bags|Watches", "Aksesuarlar|Aksesuar|Çantalar|Saatlar", "Аксессуары|Сумки|Часы"),
 ("jewelry", "Jewelry|Jewellery|Gold", "Zərgərlik|Zinət əşyaları|Qızıl", "Ювелирные изделия|Украшения|Золото|Бижутерия"),
-("beauty", "Beauty|Beauty salon|Salon", "Gözəllik|Gözəllik salonu|Salon", "Красота|Салон красоты|Салон"),
+("salon", "Salon|Hair salon", "Salon", "Салон"),
 ("hair", "Haircut|Hairdresser|Barber|Barbershop|Hair", "Bərbər|Bərbərxana|Saç|Saç kəsimi|Saç düzümü", "Парикмахерская|Стрижка|Барбершоп|Барбер|Парикмахер"),
 ("nails", "Manicure|Nails|Pedicure", "Manikür|Dırnaq|Pedikür", "Маникюр|Ногти|Педикюр"),
 ("cosmetics", "Cosmetics|Makeup|Make-up|Skincare", "Kosmetika|Makiyaj|Dəriyə qulluq", "Косметика|Макияж|Уход за кожей"),
@@ -147,7 +152,6 @@ N = [
 ("betting", "Betting|Gambling|Lottery|Casino", "Mərc|Lotereya|Qumar|Kazino", "Ставки|Лотерея|Азартные игры|Казино"),
 
 # --- Family, kids and pets ---
-("kids", "Children|Kids|Child|Baby|Babies", "Uşaqlar|Uşaq|Körpə|Uşaq xərcləri", "Дети|Ребёнок|Малыш|Расходы на детей"),
 ("babyGoods", "Baby goods|Diapers|Baby food", "Uşaq məhsulları|Pampers|Uşaq bezi|Uşaq qidası", "Детские товары|Подгузники|Памперсы|Детское питание"),
 ("toys", "Toys", "Oyuncaqlar|Oyuncaq", "Игрушки|Игрушка"),
 ("school", "School|School supplies|School fees", "Məktəb|Məktəb ləvazimatları|Məktəb xərcləri", "Школа|Школьные принадлежности|Расходы на школу"),
@@ -219,7 +223,6 @@ N = [
 # --- Income ---
 ("bonus", "Bonus|Bonuses", "Bonus|Mükafat|Premiya|Bonuslar", "Премия|Бонус|Бонусы|Премии"),
 ("advance", "Advance|Salary advance", "Avans", "Аванс"),
-("freelance", "Freelance|Side job|Side hustle|Part-time job|Gig work", "Frilans|Əlavə iş|Yarım ştat", "Фриланс|Подработка|Халтура"),
 ("businessIncome", "Business income|Sales|Revenue|Profit", "Biznes gəliri|Satış|Satışlar|Mənfəət|Qazanc", "Доход от бизнеса|Продажи|Выручка|Прибыль"),
 ("rentalIncome", "Rental income|Rent income|Rent received", "Kirayə gəliri|İcarə gəliri|Kirayədən gəlir", "Доход от аренды|Сдача квартиры|Сдача в аренду"),
 ("interest", "Interest|Deposit interest|Interest income", "Faiz|Faizlər|Əmanət faizi|Faiz gəliri", "Проценты|Проценты по вкладу|Процентный доход"),
