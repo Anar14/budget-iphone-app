@@ -76,6 +76,9 @@ struct QuickAddView: View {
     @State private var friendName = ""
     @State private var loaded = false
     @State private var savedCount = 0
+    /// True while the system keyboard is up (note, friend, fee…). The number pad hides then,
+    /// so the two keyboards never sit on top of each other.
+    @State private var keyboardUp = false
 
     init(initialKind: EntryKind = .expense) {
         _kind = State(initialValue: initialKind)
@@ -118,6 +121,9 @@ struct QuickAddView: View {
                         Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity, minHeight: 64)
+                    .contentShape(Rectangle())
+                    // Tapping the amount closes the keyboard and brings the number pad back.
+                    .onTapGesture { if keyboardUp { hideKeyboard() } }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(L.t("add.amount"))
                     .accessibilityValue(AmountKeypad.display(amountText) + " " + (isForeign ? currency : "AZN"))
@@ -149,7 +155,10 @@ struct QuickAddView: View {
                     Button(saveTitle, action: save)
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!canSave)
-                    AmountKeypad(text: $amountText)
+                    if !keyboardUp {
+                        AmountKeypad(text: $amountText)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -163,7 +172,17 @@ struct QuickAddView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L.t("common.save"), action: save).disabled(!canSave).fontWeight(.semibold)
                 }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(L.t("common.done")) { hideKeyboard() }.fontWeight(.semibold)
+                }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.2)) { keyboardUp = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.2)) { keyboardUp = false }
         }
         .sensoryFeedback(.success, trigger: savedCount)
         .onAppear(perform: load)
@@ -284,6 +303,10 @@ struct QuickAddView: View {
     }
 
     // MARK: Logic
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
 
     private func defaultCategory(for kind: EntryKind) -> Category? {
         EntryService.categoriesByUse(kind: kind == .income ? .income : .expense, context).first

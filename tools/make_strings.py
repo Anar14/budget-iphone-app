@@ -15,6 +15,7 @@ S = {
 "common.change": ("Change", "Dəyiş", "Изменить"),
 "common.close": ("Close", "Bağla", "Закрыть"),
 "common.continue": ("Continue", "Davam et", "Продолжить"),
+"common.done": ("Done", "Hazır", "Готово"),
 "common.delete": ("Delete", "Sil", "Удалить"),
 "common.edit": ("Edit", "Düzəliş et", "Изменить"),
 "common.fewer": ("Fewer", "Az göstər", "Меньше"),
@@ -184,6 +185,10 @@ S = {
 "plan.near": ("80% used", "80% istifadə olunub", "Использовано 80%"),
 
 "settings.language": ("Language", "Dil", "Язык"),
+"settings.appearance": ("Appearance", "Görünüş", "Оформление"),
+"settings.appearance.automatic": ("Automatic", "Avtomatik", "Авто"),
+"settings.appearance.light": ("Light", "İşıqlı", "Светлая"),
+"settings.appearance.dark": ("Dark", "Qaranlıq", "Тёмная"),
 "settings.faceID": ("Lock with Face ID", "Face ID ilə kilidlə", "Блокировка Face ID"),
 "settings.faceIDHint": ("Optional. You can turn it off any time.", "İstəyə bağlıdır. İstənilən vaxt söndürə bilərsən.", "Необязательно. Можно выключить в любой момент."),
 "settings.wallets": ("Wallets", "Hesablar", "Кошельки"),

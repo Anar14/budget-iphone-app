@@ -12,6 +12,7 @@
 "common.change" = "Dəyiş";
 "common.close" = "Bağla";
 "common.continue" = "Davam et";
+"common.done" = "Hazır";
 "common.delete" = "Sil";
 "common.edit" = "Düzəliş et";
 "common.fewer" = "Az göstər";
@@ -166,6 +167,10 @@
 "plan.over" = "Limitdən %@ AZN artıq";
 "plan.near" = "80% istifadə olunub";
 "settings.language" = "Dil";
+"settings.appearance" = "Görünüş";
+"settings.appearance.automatic" = "Avtomatik";
+"settings.appearance.light" = "İşıqlı";
+"settings.appearance.dark" = "Qaranlıq";
 "settings.faceID" = "Face ID ilə kilidlə";
 "settings.faceIDHint" = "İstəyə bağlıdır. İstənilən vaxt söndürə bilərsən.";
 "settings.wallets" = "Hesablar";
