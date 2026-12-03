@@ -20,6 +20,36 @@ refreshToday();
 
 /* ---------- words in three languages: [English, Azerbaijani, Russian] ---------- */
 const D = {
+stats:['Statistics','Statistika','Статистика'],statsOpen:['Month vs last month, forecast, trends and more','Ay müqayisəsi, proqnoz, trendlər və daha çox','Сравнение месяцев, прогноз, тренды и другое'],
+statsEmpty:['Statistics appear once you have some entries.','Əməliyyatlar olanda statistika burada görünəcək.','Статистика появится, когда будут записи.'],
+statsBasis:['Based on {n} of entries, since {d}.','Əməliyyatlar {d} tarixindən başlayır ({n}).','Записи начинаются с {d} ({n}).'],
+statsShort:['Figures get more accurate as your history grows.','Tarixçə böyüdükcə rəqəmlər daha dəqiq olacaq.','С ростом истории цифры станут точнее.'],
+days_one:['{n} day','{n} gün','{n} день'],days_few:['{n} days','{n} gün','{n} дня'],days_many:['{n} days','{n} gün','{n} дней'],days_other:['{n} days','{n} gün','{n} дня'],
+cmpT:['This month vs last month','Bu ay və keçən ay','Этот месяц и прошлый'],perDayNow:['Spent per day this month','Bu ay gündəlik xərc','Тратите в день в этом месяце'],
+cmpMore:['{p}% more per day','gündə {p}% çox','в день на {p}% больше'],cmpLess:['{p}% less per day','gündə {p}% az','в день на {p}% меньше'],cmpSameP:['About the same','Təxminən eyni','Примерно так же'],
+cmpFull:['Compared per day with the same days of last month.','Keçən ayın eyni günləri ilə gündəlik müqayisə.','Сравнение в день с теми же днями прошлого месяца.'],
+cmpPartial:['Your entries start on {d}, so last month counts only from that day, per day.','Əməliyyatların {d} tarixindən başlayır, ona görə keçən ay yalnız o gündən, gündəlik ortaya görə sayılır.','Ваши записи начинаются с {d}, поэтому прошлый месяц считается только с этого дня, в среднем за день.'],
+cmpNone:['You started this month, so the comparison with last month begins next month.','Bu ay başlamısan, ona görə keçən ayla müqayisə gələn ay başlayacaq.','Вы начали в этом месяце, поэтому сравнение с прошлым месяцем появится в следующем.'],
+lastMonthAll:['All of {m}','{m}, bütün ay','Весь {m}'],cmpCats:['Biggest changes, at the same pace','Ən böyük dəyişikliklər, eyni templə','Самые большие изменения при том же темпе'],cmpNew:['nothing last month','keçən ay yox idi','в прошлом месяце не было'],cmpEarly:['It is early in the month, so a few big days can swing this a lot.','Ayın əvvəlidir, ona görə bir neçə böyük xərc bu rəqəmi çox dəyişə bilər.','Месяц только начался, поэтому несколько крупных трат сильно влияют на эту цифру.'],wasAbout:['last month about {a}','keçən ay təxminən {a}','в прошлом месяце около {a}'],
+fcT:['Daily average and forecast','Gündəlik orta və proqnoz','Среднее в день и прогноз'],fcDaily:['Per day','Gündə','В день'],fcEnd:['Expected by {d}','{d} tarixinədək gözlənilir','Ожидается к {d}'],
+fcSoFar:['Spent so far','İndiyədək','Уже потрачено'],fcStill:['Likely still to spend','Hələ xərclənəcək','Ещё, скорее всего'],
+fcBasis_one:['Per day is the average of the last {n} day, without subscriptions.','Gündəlik məbləğ son {n} günün ortasıdır, abunəliklər daxil deyil.','В день: среднее за последний {n} день, без подписок.'],
+fcBasis_few:['Per day is the average of the last {n} days, without subscriptions.','Gündəlik məbləğ son {n} günün ortasıdır, abunəliklər daxil deyil.','В день: среднее за последние {n} дня, без подписок.'],
+fcBasis_many:['Per day is the average of the last {n} days, without subscriptions.','Gündəlik məbləğ son {n} günün ortasıdır, abunəliklər daxil deyil.','В день: среднее за последние {n} дней, без подписок.'],
+fcBasis_other:['Per day is the average of the last {n} days, without subscriptions.','Gündəlik məbləğ son {n} günün ortasıdır, abunəliklər daxil deyil.','В день: среднее за последние {n} дня, без подписок.'],
+fcSubs:['The forecast adds {a} AZN of subscriptions still to pay this month.','Proqnoza bu ay hələ ödənilməli {a} AZN abunəlik əlavə olunub.','В прогноз добавлены подписки, которые ещё нужно оплатить в этом месяце: {a} AZN.'],
+fcRough:['With under two weeks of entries this is a rough guess.','İki həftədən az əməliyyat olduğu üçün bu, təxmini rəqəmdir.','Записей меньше чем за две недели, поэтому это грубая оценка.'],
+fcUnder:['{a} AZN under your budget','Büdcədən {a} AZN az','На {a} AZN меньше бюджета'],fcOver:['{a} AZN over your budget','Büdcədən {a} AZN çox','На {a} AZN больше бюджета'],
+trT:['Trends','Trendlər','Тренды'],trWeeks:['Weeks','Həftələr','Недели'],trMonths:['Months','Aylar','Месяцы'],trPartial:['Not complete','Tam deyil','Неполный'],trPartialS:['not complete','tam deyil','неполный'],
+trAvgW:['A full week costs you {a} AZN on average.','Tam həftə orta hesabla {a} AZN olur.','Полная неделя обходится в среднем в {a} AZN.'],trAvgM:['A full month costs you {a} AZN on average.','Tam ay orta hesabla {a} AZN olur.','Полный месяц обходится в среднем в {a} AZN.'],
+trSavedS:['saved','qənaət','сбережено'],trGrow:['A new bar appears with each week and month you record.','Yazdığın hər həftə və ay üçün yeni sütun əlavə olunacaq.','С каждой новой неделей и месяцем появится новый столбец.'],
+topT:['Top spending','Ən çox xərclər','Крупнейшие траты'],topPay:['Biggest payments','Ən böyük ödənişlər','Самые крупные платежи'],topOften:['Where you pay most often','Ən tez-tez ödədiyin yerlər','Где вы платите чаще всего'],avgEach:['{a} AZN each on average','hər dəfə orta {a} AZN','в среднем {a} AZN за раз'],
+wdT:['Spending by weekday','Həftənin günləri üzrə xərc','Траты по дням недели'],wdTop:['You spend the most on {w}s: {a} AZN on average.','Ən çox xərclədiyin gün: {w}, orta hesabla {a} AZN.','Больше всего вы тратите в день «{w}»: в среднем {a} AZN.'],
+wdBasis:['Average for each day of the week since {d}, without subscriptions.','{d} tarixindən bəri həftənin hər günü üçün orta, abunəliklər daxil deyil.','Среднее по каждому дню недели с {d}, без подписок.'],
+wdFew:['Each day has only a few weeks behind it so far.','Hələlik hər gün üçün cəmi bir neçə həftə var.','Пока у каждого дня всего несколько недель.'],
+wdNeed:['This shows up after two weeks of entries.','Bu, iki həftəlik əməliyyatdan sonra görünəcək.','Это появится после двух недель записей.'],
+subMonth:['Per month','Ayda','В месяц'],subYear:['Per year','İldə','В год'],subYearEach:['{a} AZN a year','ildə {a} AZN','{a} AZN в год'],subNone:['No subscriptions yet.','Hələ abunəlik yoxdur.','Подписок пока нет.'],
+subRates:['Other currencies are counted at the rates in Settings.','Digər valyutalar Ayarlardakı məzənnə ilə hesablanır.','Другие валюты считаются по курсам из настроек.'],
 home:['Home','Əsas','Главная'],spentOfB:['Spent {a} of {b}','Xərclənib: {a} / {b}','Потрачено {a} из {b}'],aheadPace:['{a} AZN ahead of pace','Plandan {a} AZN çox','На {a} AZN выше плана'],onPace:['On pace','Plan üzrə','В графике'],overBudget:['Over budget','Büdcə aşılıb','Бюджет превышен'],
 notSpending:['not spending','xərc deyil','не расход'],nCards:['{n} cards','{n} kart','карт: {n}'],remindTomorrow:['Reminder · Tomorrow','Xatırlatma · Sabah','Напоминание · Завтра'],dueTodayB:['Due today','Bu gün ödənilir','Оплата сегодня'],
 vsPrevPill:['vs {p}','{p} ilə müqayisədə','к периоду {p}'],reached:['Reached','Çatıldı','Достигнуто'],setBudgetHero:['See how much you can spend each day.','Hər gün nə qədər xərcləyə biləcəyini gör.','Узнайте, сколько можно тратить в день.'],
@@ -479,6 +509,7 @@ function reports() {
   const ndays = span + 1;
   const pspent = sumE(pexp), pchg = pspent > 0 ? Math.round((spent - pspent) / pspent * 100) : 0;
   return `<h1 class="lt" style="margin-top:12px">${t('reports')}</h1>
+  <button class="card pad sumcard" data-act="stats"><span class="sico">${svg('chart')}</span><span class="grow"><b style="display:block">${t('stats')}</b><span class="t2 para">${t('statsOpen')}</span></span>${svg('chev')}</button>
   <div class="segc" role="group" aria-label="${t('reports')}">${['day', 'week', 'month'].map(m => `<button data-act="rmode" data-v="${m}" aria-pressed="${mode === m}">${t(m)}</button>`).join('')}</div>
   <div class="pnav"><button class="icb" data-act="rnav" data-v="-1" aria-label="${t('back')}">${svg('left', 'ico')}</button><b>${esc(periodName(mode, s, e))}</b><button class="icb" data-act="rnav" data-v="1" ${canNext ? '' : 'disabled'} aria-label="${t('more')}">${svg('chev', 'ico')}</button></div>
   <section class="card pad"><div class="lab">${t('totalSpent')}</div><div class="sumrow"><div class="rhuge num">${fmt(spent)} <small>AZN</small></div>${pspent > 0 ? `<span class="pill ${pchg > 0 ? 'warn' : 'pos'}">${svg(pchg > 0 ? 'arrup' : 'arrdn')}${Math.abs(pchg)}% ${t('vsPrevPill', { p: esc(pname) })}</span>` : ''}</div>
@@ -494,6 +525,157 @@ function donut(cats, total) {
   const C = 2 * Math.PI * 40; let acc = 0;
   const arcs = cats.map(([c, v]) => { const len = v / total * C; const a = `<circle r="40" cx="60" cy="60" fill="none" stroke="${catCol(c)}" stroke-width="18" stroke-dasharray="${Math.max(len - (cats.length > 1 ? 1.5 : 0), 0.5)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)" data-act="rcat" data-v="${esc(c)}"><title>${esc(cn(c))}: ${fmt(v)} AZN</title></circle>`; acc += len; return a; }).join('');
   return `<div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="${t('byCat')}">${arcs}<text x="60" y="57" text-anchor="middle" class="dl">${t('totalSpent')}</text><text x="60" y="73" text-anchor="middle" class="dv">${fmt0(total)}</text></svg></div>`;
+}
+/* ---------- statistics (opened from Reports; nothing here shows until someone taps it) ----------
+   Works with a short history: every figure says what it is based on, comparisons use days
+   that have entries, and charts show only the weeks or months that exist. */
+const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5); // b − a, in days
+function subTxIds() { const ids = new Set(); for (const s of S.subs) for (const k in (s.paidTx || {})) ids.add(s.paidTx[k]); return ids; }
+// Subscription payments are left out of "per day" figures, so a 50 AZN gym fee does not look like a daily habit.
+function isSubPay(x, ids) { return ids.has(x.id) || S.subs.some(s => s.name && x.note === s.name && x.cat === s.cat); }
+function statsData() {
+  const exp = S.tx.filter(x => x.type === 'exp' && x.d <= TD), ids = subTxIds();
+  const first = S.tx.filter(x => x.d <= TD).reduce((m, x) => !m || x.d < m ? x.d : m, null);
+  if (!first) return null;
+  const hist = daysBetween(first, TD) + 1;
+  const sumIn = (a, b, f) => sumE(exp.filter(x => x.d >= a && x.d <= b && (!f || f(x))));
+  const everyday = x => !isSubPay(x, ids);
+  // 1. This month so far against the same days of last month. When the history starts inside
+  //    that stretch, both sides are compared per day, using only the days that have entries.
+  const mStart = YM + '-01', day = TODAY.getDate();
+  const lmStart = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1);
+  const lmEnd = iso(new Date(TODAY.getFullYear(), TODAY.getMonth(), 0));
+  // When the history starts after those same days, the rest of last month that has entries is used instead.
+  let pEnd = iso(addDays(lmStart, Math.min(day, dim(lmStart)) - 1));
+  if (first > pEnd && first <= lmEnd) pEnd = lmEnd;
+  const pFrom = first > iso(lmStart) ? first : iso(lmStart);
+  const cover = first > pEnd ? 'none' : first > iso(lmStart) ? 'partial' : 'full';
+  const pDays = cover === 'none' ? 0 : daysBetween(pFrom, pEnd) + 1;
+  const spent = sumIn(mStart, TD), pSpent = cover === 'none' ? 0 : sumIn(pFrom, pEnd);
+  const perDay = spent / day, pPerDay = pDays ? pSpent / pDays : 0;
+  const cats = {}; exp.filter(x => x.d >= mStart).forEach(x => { cats[x.cat] = cats[x.cat] || [0, 0]; cats[x.cat][0] += x.amt; });
+  if (pDays) exp.filter(x => x.d >= pFrom && x.d <= pEnd).forEach(x => { cats[x.cat] = cats[x.cat] || [0, 0]; cats[x.cat][1] += x.amt * day / pDays; });
+  const moves = Object.entries(cats).map(([c, [a, b]]) => [c, a, b, a - b]).filter(m => Math.abs(m[3]) >= 1).sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).slice(0, 4);
+  const cmp = { cover, pFrom, pEnd, spent, pSpent, day, pDays, perDay, pPerDay, change: pPerDay > 0 ? (perDay - pPerDay) / pPerDay : null, moves,
+    lastFull: first <= iso(lmStart) ? sumIn(iso(lmStart), lmEnd) : null };
+  // 2. Daily average and forecast: the last 30 days (or all of them, when fewer), without subscriptions,
+  //    then that pace for the days left, plus subscriptions not yet paid this month.
+  const basis = Math.min(30, hist), bFrom = iso(addDays(TODAY, -(basis - 1)));
+  const daily = sumIn(bFrom, TD, everyday) / basis;
+  const left = dim(TODAY) - day;
+  const subsLeft = S.subs.filter(s => subState(s) !== 'paid').reduce((a, s) => a + subAzn(s), 0);
+  const fc = { spent, daily, basis, left, subsLeft, total: spent + daily * left + subsLeft, rough: hist < 14, end: new Date(TODAY.getFullYear(), TODAY.getMonth(), dim(TODAY)) };
+  // 3. Trends: weeks (Monday to Sunday) or months, only those that overlap the history.
+  const weeks = [], months = [];
+  const wk0 = addDays(TODAY, -((TODAY.getDay() + 6) % 7));
+  for (let i = 7; i >= 0; i--) {
+    const s = iso(addDays(wk0, -7 * i)), e = iso(addDays(wk0, -7 * i + 6));
+    if (e < first) continue;
+    weeks.push({ s, e, label: shortDate(parse(s)), spent: sumIn(s, e), inc: 0, partial: s < first || e > TD });
+  }
+  for (let i = 11; i >= 0; i--) {
+    const ms = new Date(TODAY.getFullYear(), TODAY.getMonth() - i, 1), s = iso(ms), e = iso(new Date(ms.getFullYear(), ms.getMonth() + 1, 0));
+    if (e < first) continue;
+    const inc = sumE(S.tx.filter(x => x.type === 'inc' && x.d >= s && x.d <= e));
+    months.push({ s, e, label: cap(dn().ms[ms.getMonth()]).replace(/\.$/, ''), name: monthYear(ms), spent: sumIn(s, e), inc, partial: s < first || e > TD });
+  }
+  // 4. Top spending over the same 30 days.
+  const inB = exp.filter(x => x.d >= bFrom);
+  const bc = {}; inB.forEach(x => bc[x.cat] = (bc[x.cat] || 0) + x.amt);
+  const topCats = Object.entries(bc).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const bigPays = [...inB].sort((a, b) => b.amt - a.amt).slice(0, 5);
+  const pl = {}; inB.filter(x => x.note && !x.settle).forEach(x => { const k = mkey(x.note) || x.note.toLowerCase(); pl[k] = pl[k] || { n: x.note, c: 0, a: 0 }; pl[k].c++; pl[k].a += x.amt; });
+  const often = Object.values(pl).filter(p => p.c > 1).sort((a, b) => b.c - a.c || b.a - a.a).slice(0, 5);
+  // 5. Weekdays: finished days only (not today), up to the last 12 weeks, without subscriptions.
+  const wdFrom = first > iso(addDays(TODAY, -84)) ? first : iso(addDays(TODAY, -84)), wdTo = iso(addDays(TODAY, -1));
+  const wdDays = wdTo >= wdFrom ? daysBetween(wdFrom, wdTo) + 1 : 0;
+  const wd = [1, 2, 3, 4, 5, 6, 0].map(w => ({ w, n: 0, a: 0 }));
+  for (let d = parse(wdFrom), i = 0; i < wdDays; i++, d = addDays(d, 1)) wd.find(o => o.w === d.getDay()).n++;
+  exp.filter(x => x.d >= wdFrom && x.d <= wdTo && everyday(x)).forEach(x => wd.find(o => o.w === parse(x.d).getDay()).a += x.amt);
+  wd.forEach(o => o.avg = o.n ? o.a / o.n : 0);
+  // 6. Subscriptions: what they cost each month and each year.
+  const subs = S.subs.map(s => ({ s, azn: subAzn(s) })).sort((a, b) => b.azn - a.azn);
+  const subMonth = subs.reduce((a, x) => a + x.azn, 0);
+  return { first, hist, cmp, fc, weeks, months, bFrom, topCats, bigPays, often, wd, wdDays, wdFrom, subs, subMonth };
+}
+function statsPage() {
+  const z = statsData();
+  const head = `<button class="link" data-act="back" style="margin-top:6px">‹ ${t('reports')}</button><h1 class="lt">${t('stats')}</h1>`;
+  if (!z) return head + `<section class="card"><p class="empty para">${t('statsEmpty')}</p></section>`;
+  const sign = n => n > 0 ? '+' : n < 0 ? '−' : '';
+  const pct = r => Math.abs(Math.round(r * 100));
+  const { cmp, fc } = z;
+  const intro = `<p class="t2 para stint">${t('statsBasis', { n: tn('days', z.hist), d: esc(shortDate(parse(z.first))) })}${z.hist < 60 ? ' ' + t('statsShort') : ''}</p>`;
+
+  // 1. Month vs last month
+  const thisName = dateRange(parse(YM + '-01'), TODAY);
+  let c1;
+  if (cmp.cover === 'none') {
+    c1 = `<p class="empty para">${t('cmpNone')}</p>`;
+  } else {
+    const ch = cmp.change, r = ch === null ? 0 : Math.round(ch * 100);
+    const head1 = ch === null ? '' : Math.abs(r) < 3 ? `<span class="pill mute">${t('cmpSameP')}</span>` : `<span class="pill ${r > 0 ? 'warn' : 'pos'}">${svg(r > 0 ? 'arrup' : 'arrdn')}${t(r > 0 ? 'cmpMore' : 'cmpLess', { p: Math.abs(r) })}</span>`;
+    const pName = dateRange(parse(cmp.pFrom), parse(cmp.pEnd));
+    const mx = Math.max(cmp.perDay, cmp.pPerDay, 0.01);
+    c1 = `<div class="sumrow"><div><div class="lab">${t('perDayNow')}</div><div class="rhuge num">${fmt(cmp.perDay)} <small>AZN</small></div></div>${head1}</div>
+    <div class="cmpbars stbars"><div><span>${esc(pName)}</span><span class="tr"><i style="width:${cmp.pPerDay / mx * 100}%;background:var(--acct)"></i></span><span class="num">${fmt(cmp.pPerDay)}</span></div>
+    <div><span>${esc(thisName)}</span><span class="tr"><i style="width:${cmp.perDay / mx * 100}%;background:var(--accf)"></i></span><span class="num">${fmt(cmp.perDay)}</span></div></div>
+    <div class="minifigs"><span>${esc(thisName)} <b class="num">${fmt(cmp.spent)}</b></span><span>${esc(pName)} <b class="num">${fmt(cmp.pSpent)}</b></span>${cmp.lastFull !== null ? `<span>${t('lastMonthAll', { m: esc(monthName(new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1))) })} <b class="num">${fmt(cmp.lastFull)}</b></span>` : ''}</div>
+    ${cmp.cover === 'partial' ? `<p class="hint">${t('cmpPartial', { d: esc(shortDate(parse(cmp.pFrom))) })}</p>` : `<p class="hint">${t('cmpFull')}</p>`}${cmp.day < 7 ? `<p class="hint">${t('cmpEarly')}</p>` : ''}
+    ${cmp.moves.length ? `<div class="lab" style="margin-top:14px">${t('cmpCats')}</div>` + cmp.moves.map(([c, a, b, d]) => `<button class="row lrow" data-act="rcatm" data-v="${esc(c)}"><span class="ic sm" style="background:${catCol(c)}">${svg(catById(c) ? catById(c).ic : 'ph-tag')}</span><span class="grow"><span class="t1" style="display:block">${esc(cn(c))}</span><span class="t2">${fmt(a)} · ${b >= 0.5 ? t('wasAbout', { a: fmt(b) }) : t('cmpNew')}</span></span><span class="num amt ${d > 0 ? 'warnt' : 'pos'}">${sign(d)}${fmt(Math.abs(d))}</span></button>`).join('') : ''}`;
+  }
+
+  // 2. Daily average and forecast
+  const budgetLine = S.budget > 0 ? (fc.total <= S.budget ? `<span class="pill pos">${t('fcUnder', { a: fmt0(S.budget - fc.total) })}</span>` : `<span class="pill warn">${t('fcOver', { a: fmt0(fc.total - S.budget) })}</span>`) : '';
+  const spentW = fc.total > 0 ? fc.spent / Math.max(fc.total, S.budget || 0) * 100 : 0, restW = fc.total > 0 ? (fc.total - fc.spent) / Math.max(fc.total, S.budget || 0) * 100 : 0;
+  const c2 = `<div class="figrow2"><div><div class="lab">${t('fcDaily')}</div><div class="rhuge num">${fmt(fc.daily)} <small>AZN</small></div></div>
+  <div><div class="lab">${t('fcEnd', { d: esc(shortDate(fc.end)) })}</div><div class="rhuge num">≈ ${fmt0(fc.total)} <small>AZN</small></div></div></div>
+  <div class="fcbar" aria-hidden="true"><i style="width:${spentW}%"></i><i class="rest" style="width:${restW}%"></i>${S.budget > 0 ? `<b style="left:${Math.min(100, S.budget / Math.max(fc.total, S.budget) * 100)}%"></b>` : ''}</div>
+  <div class="minifigs"><span><span class="key k1"></span>${t('fcSoFar')} <b class="num">${fmt(fc.spent)}</b></span><span><span class="key k2"></span>${t('fcStill')} <b class="num">${fmt(fc.total - fc.spent)}</b></span>${S.budget > 0 ? `<span><span class="key k3"></span>${t('budget')} <b class="num">${fmt0(S.budget)}</b></span>` : ''}</div>
+  ${budgetLine ? `<div style="margin:6px 0 2px">${budgetLine}</div>` : ''}
+  <p class="hint">${tn('fcBasis', fc.basis)}${fc.subsLeft > 0 ? ' ' + t('fcSubs', { a: fmt(fc.subsLeft) }) : ''}${fc.rough ? ' ' + t('fcRough') : ''}</p>`;
+
+  // 3. Trends
+  const tk = ui.stTrend || (z.months.length >= 4 ? 'months' : 'weeks');
+  const pts = tk === 'weeks' ? z.weeks : z.months;
+  const tmx = Math.max(...pts.map(p => Math.max(p.spent, tk === 'months' ? p.inc : 0)), 1);
+  const full = pts.filter(p => !p.partial), avg = full.length ? sumE(full.map(p => ({ amt: p.spent }))) / full.length : null;
+  const c3 = `<div class="segc" role="group" aria-label="${t('trT')}">${[['weeks', t('trWeeks')], ['months', t('trMonths')]].map(([v, l]) => `<button data-act="sttrend" data-v="${v}" aria-pressed="${tk === v}">${l}</button>`).join('')}</div>
+  <div class="tbars${tk === 'months' ? ' two' : ''}" role="img" aria-label="${esc(pts.map(p => `${p.name || p.label}: ${fmt(p.spent)} AZN`).join(', '))}">${pts.map(p => `<div class="tb${p.partial ? ' part' : ''}"><span class="tv num">${fmt0(p.spent)}</span><div class="tcol"><i class="sp" style="height:${p.spent / tmx * 100}%"></i>${tk === 'months' ? `<i class="in" style="height:${p.inc / tmx * 100}%"></i>` : ''}</div><span class="tl">${esc(p.label)}</span></div>`).join('')}</div>
+  <div class="minifigs"><span><span class="key k1"></span>${t('totalSpent')}</span>${tk === 'months' ? `<span><span class="key k4"></span>${t('income')}</span>` : ''}${pts.some(p => p.partial) ? `<span><span class="key k2"></span>${t('trPartial')}</span>` : ''}</div>
+  ${avg !== null && full.length >= 2 ? `<p class="t2 para">${t(tk === 'weeks' ? 'trAvgW' : 'trAvgM', { a: fmt0(avg) })}</p>` : ''}
+  ${tk === 'months' ? z.months.slice().reverse().map(m => { const sr = m.inc > 0 ? (m.inc - m.spent) / m.inc : null; return `<div class="row"><div class="grow"><div class="t1">${esc(m.name)}${m.partial ? ` <span class="pill mute">${t('trPartialS')}</span>` : ''}</div><div class="t2 num">${t('totalSpent')} ${fmt0(m.spent)} · ${t('income')} ${fmt0(m.inc)}</div></div><div class="amt">${sr === null ? '<span class="t2">—</span>' : `<span class="num" style="font-weight:600;color:var(${sr < 0 ? '--neg' : '--pos'})">${sign(sr)}${pct(sr)}%</span><div class="t2">${t('trSavedS')}</div>`}</div></div>`; }).join('') : ''}
+  ${pts.length < (tk === 'weeks' ? 8 : 6) ? `<p class="hint">${t('trGrow')}</p>` : ''}`;
+
+  // 4. Top spending
+  const top0 = z.topCats.length ? z.topCats[0][1] : 1, topTotal = z.topCats.reduce((a, c) => a + c[1], 0) || 1;
+  const c4 = !z.topCats.length ? `<p class="empty">${t('noSpend')}</p>` : `<div class="lab">${t('categories')}</div>${z.topCats.map(([c, v]) => `<button class="row lrow" data-act="rcatb" data-v="${esc(c)}"><span class="ic sm" style="background:${catCol(c)}">${svg(catById(c) ? catById(c).ic : 'ph-tag')}</span><span class="grow"><span class="t1" style="display:block">${esc(cn(c))}</span><span class="minibar"><i style="width:${v / top0 * 100}%;background:${catCol(c)}"></i></span></span><span class="num amt">${fmt(v)}</span></button>`).join('')}
+  <div class="lab" style="margin-top:14px">${t('topPay')}</div>${z.bigPays.map(x => `<button class="row lrow" data-act="edit" data-id="${x.id}"><span class="ic sm" style="background:${catCol(x.cat)}">${svg(catById(x.cat) ? catById(x.cat).ic : 'ph-tag')}</span><span class="grow"><span class="t1" style="display:block">${esc(x.settle ? (x.friend || cn(x.cat)) : (x.note || cn(x.cat)))}</span><span class="t2">${esc(short(x.d))} · ${esc(cn(x.cat))}</span></span><span class="num amt">${fmt(x.amt)}</span></button>`).join('')}
+  ${z.often.length ? `<div class="lab" style="margin-top:14px">${t('topOften')}</div>${z.often.map((p, i) => `<div class="row place"><span class="rk${i === 0 ? ' r1' : ''}">${i + 1}</span><div class="grow"><div class="t1">${esc(p.n)}</div><div class="t2">${tn('visits', p.c)} · ${t('avgEach', { a: fmt(p.a / p.c) })}</div></div><div class="num amt">${fmt(p.a)}</div></div>`).join('')}` : ''}`;
+
+  // 5. Weekdays
+  let c5;
+  if (z.wdDays < 14) c5 = `<p class="empty para">${t('wdNeed')}</p>`;
+  else {
+    const wmx = Math.max(...z.wd.map(o => o.avg), 1), best = z.wd.reduce((a, o) => o.avg > a.avg ? o : a, z.wd[0]);
+    c5 = `<p class="t1 para" style="margin:4px 0 8px">${t('wdTop', { w: esc(cap(dn().w[best.w])), a: fmt(best.avg) })}</p>
+    <div class="wdays">${z.wd.map(o => `<div class="wd${o === best ? ' on' : ''}"><span class="wv num">${fmt0(o.avg)}</span><div class="wcol"><i style="height:${o.avg / wmx * 100}%"></i></div><span class="wl">${esc(cap(dn().ws[o.w]).replace(/\.$/, ''))}</span></div>`).join('')}</div>
+    <p class="hint">${t('wdBasis', { d: esc(shortDate(parse(z.wdFrom))) })}${z.wdDays < 28 ? ' ' + t('wdFew') : ''}</p>`;
+  }
+
+  // 6. Subscriptions
+  const c6 = !z.subs.length ? `<p class="empty">${t('subNone')}</p>` : `<div class="figrow2"><div><div class="lab">${t('subMonth')}</div><div class="rhuge num">${fmt(z.subMonth)} <small>AZN</small></div></div><div><div class="lab">${t('subYear')}</div><div class="rhuge num">${fmt0(z.subMonth * 12)} <small>AZN</small></div></div></div>
+  ${z.subs.map(({ s, azn }) => `<div class="row"><span class="ic sm" style="background:${catCol(s.cat)}">${svg(catById(s.cat) ? catById(s.cat).ic : 'ph-tag')}</span><div class="grow"><div class="t1">${esc(s.name)}</div><div class="t2">${t('subYearEach', { a: fmt0(azn * 12) })}</div></div><div class="amt"><span class="num">${fmt(azn)}</span><div class="t2">${Math.round(azn / z.subMonth * 100)}%</div></div></div>`).join('')}
+  ${z.subs.some(x => x.s.cur !== 'AZN') ? `<p class="hint">${t('subRates')}</p>` : ''}`;
+
+  const sec = (id, ic, title, sub, body) => `<div class="sh sth" id="st-${id}"><span class="sico">${svg(ic)}</span><div class="grow"><h2>${title}</h2>${sub ? `<div class="t2">${sub}</div>` : ''}</div></div><section class="card pad">${body}</section>`;
+  return head + intro +
+    sec('cmp', 'arrup', t('cmpT'), esc(thisName), c1) +
+    sec('fc', 'cal', t('fcT'), esc(monthYear(TODAY)), c2) +
+    sec('tr', 'chart', t('trT'), '', c3) +
+    sec('top', 'trophy', t('topT'), esc(dateRange(parse(z.bFrom), TODAY)), c4) +
+    sec('wd', 'cal', t('wdT'), '', c5) +
+    sec('sub', 'rep', t('subs'), '', c6);
 }
 function subsScr() {
   const g = { overdue: [], upcoming: [], paid: [] }; S.subs.forEach(s => g[subState(s)].push(s));
@@ -1005,9 +1187,9 @@ function render() {
   root.lang = S.lang; root.classList.toggle('large', !!S.large);
   if (S.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = S.theme;
   if (!S.onboarded) { app.innerHTML = onboarding(); renderSheet(); renderToast(); persist(); return; }
-  const scr = ui.page === 'tx' ? txPage() : { home, subs: subsScr, reports, plan: planScr, settings: setScr }[ui.tab]();
+  const scr = ui.page === 'tx' ? txPage() : ui.page === 'stats' ? statsPage() : { home, subs: subsScr, reports, plan: planScr, settings: setScr }[ui.tab]();
   app.innerHTML = `<nav class="tabs" aria-label="Qəpik-quruş"><div class="brand"><img src="icons/icon-192.png" alt="">Qəpik-quruş</div>${TABS.map(([k, ic]) => `<button class="tab" data-act="tab" data-v="${k}" ${ui.tab === k && !ui.page ? 'aria-current="page"' : ''}>${svg(ic)}<span>${t(k)}</span></button>`).join('')}</nav>
-  <div class="topbar" aria-hidden="true">${ui.page === 'tx' ? t('transactions') : t(ui.tab)}</div>
+  <div class="topbar" aria-hidden="true">${ui.page === 'tx' ? t('transactions') : ui.page === 'stats' ? t('stats') : t(ui.tab)}</div>
   <main class="scr${ui.tab === 'home' && !ui.page ? ' wide' : ''}" id="scr">${scr}</main>
   <button class="fab" data-act="add" data-lp="menu" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${t('add')}</span></button>
   ${ui.addMenu ? `<div class="mscrim" data-act="closemenu"></div><div class="addmenu" role="menu" aria-label="${t('add')}">${[['exp', t('expense'), 'arrup'], ['inc', t('income'), 'arrdn'], ['tr', t('transfer'), 'tr']].map(([v, l, ic]) => `<button role="menuitem" data-act="addtype" data-v="${v}">${svg(ic, 'ico')}${l}</button>`).join('')}</div>` : ''}`;
@@ -1059,7 +1241,11 @@ document.addEventListener('click', e => {
     case 'summary': ui.sheet = { kind: 'summary', ym: v }; break;
     case 'sumrep': ui.sheet = null; ui.tab = 'reports'; ui.page = null; ui.rep = { mode: 'month', a: v + '-01' }; scrollTop(); break;
     case 'hw': ui.homeW = v === 'all' || ui.homeW === v ? null : v; full = true; break;
-    case 'back': ui.page = null; break;
+    case 'back': ui.page = ui.page === 'tx' && ui.from === 'stats' ? 'stats' : null; ui.from = null; break;
+    case 'stats': ui.page = 'stats'; ui.from = null; scrollTop(); break;
+    case 'sttrend': ui.stTrend = v; break;
+    case 'rcatm': ui.page = 'tx'; ui.from = 'stats'; ui.f = { w: 'all', type: 'exp', q: '', cat: v, d1: YM + '-01', d2: TD }; scrollTop(); break;
+    case 'rcatb': ui.page = 'tx'; ui.from = 'stats'; ui.f = { w: 'all', type: 'exp', q: '', cat: v, d1: iso(addDays(TODAY, -29)), d2: TD }; scrollTop(); break;
     case 'fw': ui.f.w = v; break;
     case 'ft': ui.f.type = v; break;
     case 'edit': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x) return; ui.sheet = { kind: 'edit', id: x.id, amt: x.amt.toFixed(2), cat: x.cat, w: x.w, to: x.to, note: x.note || '', friend: x.friend || '', d: x.d, t: x.t }; break; }

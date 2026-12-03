@@ -3,7 +3,7 @@
 The same budget app as the iPhone version, as a website that also installs on the Home Screen (a PWA).
 Plain HTML, CSS and JavaScript: no build step, no server, no accounts.
 
-- Home, Subscriptions, Reports (day, week, month), Plan (budget, category limits, savings goals) and Settings, like the iPhone app.
+- Home, Subscriptions, Reports (day, week, month, plus Statistics behind a button), Plan (budget, category limits, savings goals) and Settings, like the iPhone app.
 - Azerbaijani, English and Russian; light and dark; larger text.
 - Wallets per card plus cash, transfers and ATM withdrawals with bank fees, payments in other currencies, settle up with a friend.
 - Auto-categories from the place name, learned from your changes.
