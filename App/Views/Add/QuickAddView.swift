@@ -70,8 +70,10 @@ struct QuickAddView: View {
     @State private var toWalletID: UUID?
     @State private var feeText = ""
     @State private var merchant = ""
-    @State private var dayChoice = 0 // 0 today, 1 yesterday, 2 other
-    @State private var otherDate = Date()
+    /// The day (and time) of the entry. Today and Yesterday set it; the date field below changes it directly.
+    @State private var entryDay = Date()
+    /// True once the date field was used, so its time is kept; otherwise the time of saving is used.
+    @State private var pickedInField = false
     @State private var settleUp = false
     @State private var friendName = ""
     @State private var loaded = false
@@ -133,15 +135,22 @@ struct QuickAddView: View {
                     if kind == .transfer { transferFields } else { entryFields }
 
                     LabeledField(label: L.t("add.date")) {
+                        let cal = Calendar.budget()
                         FlowLayout {
-                            ChipButton(title: L.t("common.today"), selected: dayChoice == 0) { dayChoice = 0 }
-                            ChipButton(title: L.t("common.yesterday"), selected: dayChoice == 1) { dayChoice = 1 }
-                            ChipButton(title: dayChoice == 2 ? L.shortDay(otherDate) : L.t("add.otherDate"), selected: dayChoice == 2) { dayChoice = 2 }
+                            ChipButton(title: L.t("common.today"), selected: cal.isDateInToday(entryDay)) {
+                                entryDay = Date(); pickedInField = false
+                            }
+                            ChipButton(title: L.t("common.yesterday"), selected: cal.isDateInYesterday(entryDay)) {
+                                entryDay = cal.date(byAdding: .day, value: -1, to: Date()) ?? Date(); pickedInField = false
+                            }
                         }
-                        if dayChoice == 2 {
-                            DatePicker(L.t("add.date"), selection: $otherDate, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
-                                .datePickerStyle(.compact)
-                        }
+                        // Always shown, like on the website: one tap opens the calendar or the time.
+                        DatePicker(L.t("add.date"),
+                                   selection: Binding(get: { entryDay }, set: { entryDay = $0; pickedInField = true }),
+                                   in: ...Date(), displayedComponents: [.date, .hourAndMinute])
+                            .datePickerStyle(.compact)
+                            .labelsHidden()
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -320,13 +329,12 @@ struct QuickAddView: View {
     }
 
     private var entryDate: Date {
+        if pickedInField { return entryDay }
+        // Today or Yesterday from the chips: that day, at the time of saving.
         let cal = Calendar.budget()
-        switch dayChoice {
-        case 0: return Date()
-        case 1:
-            return cal.date(byAdding: .day, value: -1, to: Date()) ?? Date()
-        default: return otherDate
-        }
+        if cal.isDateInToday(entryDay) { return Date() }
+        let now = cal.dateComponents([.hour, .minute, .second], from: Date())
+        return cal.date(bySettingHour: now.hour ?? 12, minute: now.minute ?? 0, second: now.second ?? 0, of: entryDay) ?? entryDay
     }
 
     private func save() {

@@ -259,7 +259,15 @@ const ui = { tab: 'home', page: null, f: { w: 'all', type: 'all', q: '' }, rep: 
 
 /* ---------- lookups ---------- */
 const catById = id => S.cats.find(c => c.id === id);
-const cn = id => { const c = catById(id); if (c && c.name) return c.name; return D['cat_' + id] ? t('cat_' + id) : '?'; };
+// A category name the person typed follows the language too when it is a common one (category-names.js).
+const CAT_STOP = new Set(['and', 've', 'и', 'the', 'for', 'of']);
+const catNorm = x => x.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '').replace(/ı/g, 'i').replace(/ə/g, 'e').split(/[^\p{L}\p{N}]+/u).filter(w => w && !CAT_STOP.has(w)).join(' ');
+const catLocal = name => {
+  const hit = typeof CATNAMES !== 'undefined' && CATNAMES.l[catNorm(name)]; if (!hit) return name;
+  if (hit[1].split(',').includes(S.lang)) return name;
+  const d = CATNAMES.d[hit[0]]; return d ? (d[LI[S.lang]] ?? d[0]) : name;
+};
+const cn = id => { const c = catById(id); if (c && c.name) return catLocal(c.name.trim()); return D['cat_' + id] ? t('cat_' + id) : '?'; };
 const catCol = id => (catById(id) || { col: '#7A7274' }).col;
 const catIc = id => { const c = catById(id) || { col: '#7A7274', ic: 'dots' }; return `<span class="ic" style="background:${c.col}">${svg(c.ic)}</span>`; };
 const visCats = inc => S.cats.filter(c => c.inc === inc && !c.hidden);
