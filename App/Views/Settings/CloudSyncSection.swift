@@ -64,7 +64,7 @@ struct CloudSyncSection: View {
             }
         }
         .frame(minHeight: 44)
-        Button(L.t("cloud.joinCancel"), role: .destructive) {
+        Button(L.t("cloud.joinCancel"), role: .cancel) {
             Task { await cloud.answerJoin(nil) }
         }
         .frame(minHeight: 44)
