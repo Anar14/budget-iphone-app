@@ -30,6 +30,8 @@ final class Wallet {
     /// Words that appear in the Apple Pay card name for this wallet, for example "Kapital" or "4821".
     var cardMatch: String = ""
     var createdAt: Date = Date()
+    /// Id shared with the website and other devices (cloud sync). Nil until first synced.
+    var cloudID: String?
 
     @Relationship(deleteRule: .nullify, inverse: \Entry.wallet) var entries: [Entry]? = []
     @Relationship(deleteRule: .nullify, inverse: \Entry.toWallet) var incomingTransfers: [Entry]? = []
@@ -87,6 +89,8 @@ final class Category {
     var isArchived: Bool = false
     /// Optional monthly limit in qəpik (Plan tab).
     var monthlyLimitMinor: Int?
+    /// Id shared with the website and other devices (cloud sync). Nil until first synced.
+    var cloudID: String?
 
     @Relationship(deleteRule: .nullify, inverse: \Entry.category) var entries: [Entry]? = []
     @Relationship(deleteRule: .cascade, inverse: \MerchantRule.category) var rules: [MerchantRule]? = []
@@ -135,6 +139,8 @@ final class Entry {
     var friendName: String = ""
     /// Set when an automatic payment looks like a subscription; the app asks the person to confirm.
     var suggestedSubscriptionID: UUID?
+    /// Id shared with the website and other devices (cloud sync). Nil until first synced.
+    var cloudID: String?
     var createdAt: Date = Date()
 
     var wallet: Wallet?
@@ -224,6 +230,8 @@ final class Subscription {
     var nextDueDate: Date = Date()
     var lastPaidDate: Date?
     var isActive: Bool = true
+    /// Id shared with the website and other devices (cloud sync). Nil until first synced.
+    var cloudID: String?
     var createdAt: Date = Date()
 
     var wallet: Wallet?
@@ -262,6 +270,8 @@ final class SavingsGoal {
     var name: String = ""
     var targetMinor: Int = 0
     var savedMinor: Int = 0
+    /// Id shared with the website and other devices (cloud sync). Nil until first synced.
+    var cloudID: String?
     /// A reached goal the person put away; it is folded under "Archived".
     var isArchived: Bool = false
     var createdAt: Date = Date()

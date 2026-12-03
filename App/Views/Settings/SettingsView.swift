@@ -25,6 +25,10 @@ struct SettingsView: View {
                 NavigationLink { CaptureSetupView() } label: { automationCard }
             }
 
+            if CloudConfig.isOn {
+                CloudSyncSection()
+            }
+
             Section(L.t("settings.data")) {
                 NavigationLink { ImportSpendeeView() } label: {
                     row("square.and.arrow.down", L.t("settings.import"), L.t("settings.importSub"), color: "2F6FD0")
@@ -49,6 +53,8 @@ struct SettingsView: View {
                                 .buttonStyle(SecondaryButtonStyle(wide: true))
                             Button(L.t("settings.restoreYes")) {
                                 BackupService.restore(f, context, settings: settings)
+                                // Joined with the account on the next sync, rather than deleting from it.
+                                CloudSync.shared.relink()
                                 pendingRestore = nil
                                 undo.show(L.t("settings.restored"))
                             }

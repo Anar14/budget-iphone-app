@@ -251,7 +251,8 @@ function upgrade(s) {
   for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; if (c.id === 'travel' && c.ic === 'globe') c.ic = 'plane'; c.ic = phOf(c.ic); }
   return s;
 }
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } };
+let Sync = null; // Google sign-in and cloud sync (sync.js); null when it is not set up
+const persist = () => { const j = JSON.stringify(S); try { localStorage.setItem(KEY, j); } catch (e) { storageOK = false; } if (Sync) Sync.changed(j); };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const ui = { tab: 'home', page: null, f: { w: 'all', type: 'all', q: '' }, rep: { mode: 'month', a: TD }, sheet: null, toast: null, onb: null };
@@ -726,8 +727,9 @@ function setScr() {
   const grp = l => `<div class="dayh"><span>${l}</span></div>`;
   return `<h1 class="lt" style="margin-top:12px">${t('settings')}</h1>
   <section class="card pad apcard"><div class="aprow"><span class="ic aptile">${svg('layers')}</span><div class="grow"><div class="t1 para">${t('apT')}</div><div class="t2 para">${t('apWeb')}</div></div></div></section>
+  ${Sync ? Sync.section() : ''}
   ${grp(t('data'))}<section class="card">${gi('sheet', 'import', '#2F8A4E', 'up', t('import'), 'Spendee · CSV')}${gi('sheet', 'export', '#1F6FB2', 't_rep', t('export'), t('exportSub'))}${gi('backup', '', '#8A6A3A', 'dl', t('backup'), t('lastBackup', { d: S.lastBackup ? short(S.lastBackup) : t('never') }))}${gi('askrestore', '', '#7A7274', 'rep', t('restore'))}</section>
-  <p class="hint para" style="margin:-6px 6px 0">${t('dataHint')}</p>
+  <p class="hint para" style="margin:-6px 6px 0">${t(Sync && Sync.signedIn() ? 'dataHintSync' : 'dataHint')}</p>
   ${grp(t('display'))}<section class="card pad"><div class="hrow"><span class="t1">${t('language')}</span><div style="width:160px">${seg('lang', [['az', 'AZ', 'az', 'Azərbaycan'], ['en', 'EN', 'en', 'English'], ['ru', 'RU', 'ru', 'Русский']], S.lang, t('language'))}</div></div>
   <div class="t1" style="margin-top:8px">${t('appearance')}</div>${seg('theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]], S.theme, t('appearance'))}
   ${tr('large', S.large, t('large'), t('largeHint'))}</section>
@@ -746,7 +748,7 @@ function onboarding() {
   <button class="link" data-act="onbcard">+ ${t('addCard')}</button>
   <div class="two"><div class="t1" style="padding-left:4px">${t('cash')}</div><input class="in num" data-ob="cash" value="${esc(o.cash)}" inputmode="decimal" placeholder="${t('balToday')}" aria-label="${t('cash')}, ${t('balToday')}"></div></section>
   <button class="btn wide" data-act="onbstart">${t('start')}</button>
-  <div class="btns" style="justify-content:center;margin-top:12px"><button class="link" data-act="sample">${t('trySample')}</button><button class="link" data-act="restore">${t('restore')}</button></div></div>`;
+  <div class="btns" style="justify-content:center;margin-top:12px"><button class="link" data-act="sample">${t('trySample')}</button><button class="link" data-act="restore">${t('restore')}</button>${Sync ? Sync.onboardingButton() : ''}</div></div>`;
 }
 function finishOnboarding() {
   const o = ui.onb; S.wallets = [];
@@ -1422,11 +1424,11 @@ document.addEventListener('click', e => {
         try {
           const j = JSON.parse(text); const data = j && j.data ? j.data : j;
           if (!data || !Array.isArray(data.tx) || !Array.isArray(data.wallets)) throw 0;
-          const before = snap(); S = upgrade(data); S.onboarded = true; ui.sheet = null; ui.page = null; ui.tab = 'home'; toast(t('restored'), before); render();
+          const before = snap(); S = upgrade(data); S.onboarded = true; if (Sync) Sync.relink(); ui.sheet = null; ui.page = null; ui.tab = 'home'; toast(t('restored'), before); render();
         } catch (err) { alert(t('badFile')); }
       });
       return;
-    case 'erase': { const l = S.lang; S = blank(l); ui.sheet = null; ui.page = null; ui.tab = 'home'; ui.toast = null; } break;
+    case 'erase': if (Sync) Sync.beforeErase(); { const l = S.lang; S = blank(l); ui.sheet = null; ui.page = null; ui.tab = 'home'; ui.toast = null; } break;
     // Restore and Erase replace data, so they ask first, inside the page.
     case 'askerase': ui.sheet = { kind: 'confirm', msg: t('eraseAsk'), act: 'erase', label: t('erase') }; break;
     case 'install': if (installEvt) { installEvt.prompt(); installEvt = null; } break;
@@ -1438,7 +1440,7 @@ document.addEventListener('click', e => {
     case 'rnav': ui.rep.a = shift(ui.rep.mode, ui.rep.a, +v); if (ui.rep.a > TD) ui.rep.a = TD; break;
     case 'rday': ui.rep = { mode: 'day', a: v }; scrollTop(); break;
     case 'undo': if (ui.toast && ui.toast.undo) { S = JSON.parse(ui.toast.undo); ui.toast = null; if (ui.sheet && !['wallets', 'wallet', 'cat'].includes(ui.sheet.kind)) ui.sheet = null; else if (ui.sheet) ui.sheet = { kind: 'wallets' }; } break;
-    default: return;
+    default: if (Sync) Sync.act(a); return;
   }
   if (full) render(); else renderSheet();
   // Keep keyboard focus on the control that was used.
@@ -1503,6 +1505,16 @@ document.addEventListener('touchend', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const before = TD; refreshToday(); if (TD !== before && !ui.sheet) render(); } });
 window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { S = upgrade(JSON.parse(e.newValue)); if (!ui.sheet) render(); } catch (err) {} } });
 
+if (window.QQSync) Sync = window.QQSync({
+  D, t, esc, loc, BASE_CATS, blank,
+  today: () => TD,
+  get: () => S,
+  set: s => { S = upgrade(s); },
+  save: persist,
+  toast: msg => toast(msg),
+  // After a sync: redraw, unless the person is in the middle of something (an open sheet).
+  refresh: soft => { if (soft && ui.tab !== 'settings') return; if (!ui.sheet) render(); },
+});
 render();
 // On the 1st (to the 3rd), the first time the app opens, show last month's summary once.
 function offerSummary() {

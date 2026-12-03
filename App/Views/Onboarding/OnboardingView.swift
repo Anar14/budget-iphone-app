@@ -77,6 +77,7 @@ struct OnboardingView: View {
             Button(L.t("common.continue")) { step = 1 }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.top, 8)
+            CloudSignInOnboardingButton()
         }
     }
 

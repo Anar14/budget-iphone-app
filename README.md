@@ -15,6 +15,7 @@ Built from the product plan and the clickable design mock-up in the "Budget plan
 - Statistics, opened from Reports only when you want them: this month against last month per day, daily average and month-end forecast, weekly and monthly trends with savings rate, top spending, spending by weekday and what subscriptions cost per month and year. Made for a short history: each figure says what it is based on and charts grow week by week.
 - Optional monthly budget ("Safe to spend today"), category limits with an 80% warning, and savings goals.
 - Optional Face ID lock, Spendee CSV import, Excel (.xlsx) and CSV export.
+- Optional Google sign-in that keeps the history in Firebase (free plan) and syncs it with the website: see `docs/CLOUD-SYNC.md` and, for the one-time setup, `docs/CLOUD-SYNC-SETUP.md`.
 - Azerbaijani, English and Russian, switchable inside the app. Dynamic Type and VoiceOver labels throughout.
 - Not yet: bank SMS capture (next update), home screen widget, monthly summary notification.
 
