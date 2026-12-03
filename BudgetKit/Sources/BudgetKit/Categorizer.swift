@@ -31,7 +31,7 @@ public enum MerchantNormalizer {
 }
 
 /// Guesses a category from the merchant name: first from what the person taught it,
-/// then from a short built-in list of well-known places in Azerbaijan and online.
+/// then from a built-in list of shops and services in Azerbaijan and online (tools/merchants.py).
 public struct MerchantCategorizer: Sendable {
     public enum Suggestion: Equatable, Sendable {
         /// A category the person picked before for this merchant (the app's own id string).
@@ -47,29 +47,8 @@ public struct MerchantCategorizer: Sendable {
         self.learnedRules = learnedRules
     }
 
-    public static let builtIn: [(keyword: String, category: String)] = [
-        ("bravo", "groceries"), ("araz", "groceries"), ("bazarstore", "groceries"), ("bazar store", "groceries"),
-        ("oba", "groceries"), ("neptun", "groceries"), ("rahat", "groceries"), ("al market", "groceries"),
-        ("spar", "groceries"), ("grandmart", "groceries"), ("carrefour", "groceries"),
-        ("wolt food", "restaurant"), ("wolt", "restaurant"), ("bolt food", "restaurant"), ("mcdonald", "restaurant"),
-        ("kfc", "restaurant"), ("starbucks", "restaurant"), ("coffee", "restaurant"), ("cafe", "restaurant"),
-        ("kafe", "restaurant"), ("restoran", "restaurant"), ("restaurant", "restaurant"), ("burger", "restaurant"),
-        ("pizza", "restaurant"), ("papa john", "restaurant"), ("dominos", "restaurant"), ("mado", "restaurant"),
-        ("bolt", "publicTransport"), ("uber", "publicTransport"), ("yango", "publicTransport"), ("taxi", "publicTransport"),
-        ("metro", "publicTransport"), ("bakikart", "publicTransport"), ("bakucard", "publicTransport"),
-        ("azpetrol", "car"), ("socar", "car"), ("lukoil", "car"), ("parking", "car"), ("avtoyuma", "car"),
-        ("netflix", "subscriptions"), ("spotify", "subscriptions"), ("apple", "subscriptions"), ("icloud", "subscriptions"),
-        ("claude", "subscriptions"), ("anthropic", "subscriptions"), ("openai", "subscriptions"), ("chatgpt", "subscriptions"),
-        ("youtube", "subscriptions"), ("google", "subscriptions"),
-        ("azercell", "bills"), ("bakcell", "bills"), ("nar mobile", "bills"), ("azerisiq", "bills"), ("azeriqaz", "bills"),
-        ("azersu", "bills"), ("citynet", "bills"), ("aile", "bills"),
-        ("aptek", "health"), ("pharm", "health"), ("zeytun", "health"), ("clinic", "health"), ("klinika", "health"),
-        ("trendyol", "shopping"), ("aliexpress", "shopping"), ("amazon", "shopping"), ("temu", "shopping"),
-        ("kontakt", "shopping"), ("irshad", "shopping"), ("baku electronics", "shopping"), ("lc waikiki", "shopping"),
-        ("zara", "shopping"), ("park cinema", "entertainment"), ("cinemaplus", "entertainment"), ("steam", "entertainment"),
-        ("azal", "travel"), ("booking", "travel"), ("airbnb", "travel"), ("hotel", "travel"),
-        ("udemy", "education"), ("coursera", "education"), ("ali and nino", "education")
-    ]
+    // The built-in list (`builtIn`) is in MerchantList.generated.swift, made by tools/merchants.py.
+
 
     public func suggest(merchant: String) -> Suggestion? {
         let key = MerchantNormalizer.key(merchant)

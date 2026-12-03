@@ -53,7 +53,7 @@ subRates:['Other currencies are counted at the rates in Settings.','Digər valyu
 home:['Home','Əsas','Главная'],spentOfB:['Spent {a} of {b}','Xərclənib: {a} / {b}','Потрачено {a} из {b}'],aheadPace:['{a} AZN ahead of pace','Plandan {a} AZN çox','На {a} AZN выше плана'],onPace:['On pace','Plan üzrə','В графике'],overBudget:['Over budget','Büdcə aşılıb','Бюджет превышен'],
 notSpending:['not spending','xərc deyil','не расход'],nCards:['{n} cards','{n} kart','карт: {n}'],remindTomorrow:['Reminder · Tomorrow','Xatırlatma · Sabah','Напоминание · Завтра'],dueTodayB:['Due today','Bu gün ödənilir','Оплата сегодня'],
 vsPrevPill:['vs {p}','{p} ilə müqayisədə','к периоду {p}'],reached:['Reached','Çatıldı','Достигнуто'],setBudgetHero:['See how much you can spend each day.','Hər gün nə qədər xərcləyə biləcəyini gör.','Узнайте, сколько можно тратить в день.'],
-guessed:['Guessed from {m}','{m} üzrə təxmin edildi','Угадано по «{m}»'],checkAZN:['Check AZN','AZN-i yoxla','Проверьте AZN'],estimate:['estimate, tap to edit','təxmini, dəyişmək üçün toxun','оценка, нажмите, чтобы изменить'],
+guessed:['Guessed from {m}','{m} üzrə təxmin edildi','Угадано по «{m}»'],checkAZN:['Check AZN','AZN-i yoxla','Проверьте AZN'],needsCat:['Needs a category','Kateqoriya seç','Выберите категорию'],needsCatTitle:['Choose a category for these Apple Pay payments','Bu Apple Pay ödənişləri üçün kateqoriya seç','Выберите категорию для этих платежей Apple Pay'],needsCatHint:['The app will remember each shop.','Tətbiq hər mağazanı yadda saxlayacaq.','Приложение запомнит каждый магазин.'],estimate:['estimate, tap to edit','təxmini, dəyişmək üçün toxun','оценка, нажмите, чтобы изменить'],
 iconSearch:['Search icons, e.g. coffee','İkon axtar, məsələn qəhvə','Поиск значка, например кофе'],iconNone:['No icon matches. Try another word.','Uyğun ikon yoxdur. Başqa söz yoxla.','Ничего не найдено. Попробуйте другое слово.'],sumTitle:['{m} summary','{m} xülasəsi','Итоги: {m}'],sumSub:['Your month in short','Ayın qısa xülasəsi','Ваш месяц коротко'],sumSpent:['Spent in {m}','{m} xərcləri','Расходы за {m}'],sumBudget:['Budget','Büdcə','Бюджет'],sumUnder:['under budget','büdcədən az','меньше бюджета'],sumOver:['over budget','büdcədən çox','больше бюджета'],sumNoBudget:['no budget set','büdcə yoxdur','бюджет не задан'],sumSaved:['Saved','Qənaət','Сбережено'],sumSavedS:['income − spending','gəlir − xərc','доход − расходы'],sumTop:['Top category','Ən çox xərc','Больше всего'],sumChange:['Biggest change','Ən böyük dəyişiklik','Самое большое изменение'],sumVisited:['Most visited: {p}, {n}','Ən çox gedilən: {p}, {n}','Чаще всего: {p}, {n}'],sumReport:['See {m} report','{m} hesabatına bax','Открыть отчёт за {m}'],sumDone:['Done','Hazırdır','Готово'],sumCard:['{m} summary is ready','{m} xülasəsi hazırdır','Итоги за {m} готовы'],
 saveAmt:['Save {a}','{a} yadda saxla','Сохранить {a}'],visits_one:['{n} visit','{n} dəfə','{n} раз'],visits_few:['{n} visits','{n} dəfə','{n} раза'],visits_other:['{n} visits','{n} dəfə','{n} раз'],leftDays:['{a} AZN left · {d} days','{a} AZN qalıb · {d} gün','Осталось {a} AZN · дней: {d}'],overBy:['{a} AZN over budget','Büdcədən {a} AZN artıq','Бюджет превышен на {a} AZN'],
 useArchive:['Use or archive','İstifadə et və ya arxivlə','Использовать или в архив'],archiveGoal:['Archive this goal','Məqsədi arxivlə','Отправить цель в архив'],archiveHint:['You reached {g}. Archive it to keep it out of the way; the amount stays in the history.','{g} məqsədinə çatdın. Arxivləsən, siyahıdan çıxacaq; məbləğ tarixçədə qalır.','Цель «{g}» достигнута. В архиве она не мешает; сумма останется в истории.'],archived:['Archived','Arxiv','Архив'],
@@ -111,7 +111,7 @@ onbWallets:['Your wallets','Hesabların','Ваши кошельки'],onbWallets
 cardName:['Card name','Kartın adı','Название карты'],balToday:['AZN today','Bu gün, AZN','Сегодня, AZN'],addCard:['Add a card','Kart əlavə et','Добавить карту'],start:['Start','Başla','Начать'],
 trySample:['Try it with sample data first','Əvvəlcə nümunə məlumatla yoxla','Сначала попробовать на примере'],sampleOn:['You are looking at sample data.','Nümunə məlumata baxırsan.','Вы смотрите пример данных.'],startOwn:['Start with my own data','Öz məlumatımla başla','Начать со своих данных'],
 cat_restaurant:['Restaurant','Restoran','Рестораны'],cat_groceries:['Groceries','Ərzaq','Продукты'],cat_transport:['Public transport','İctimai nəqliyyat','Общ. транспорт'],cat_car:['Car','Avtomobil','Автомобиль'],cat_shopping:['Shopping','Alış-veriş','Покупки'],cat_home:['Home','Ev','Дом'],cat_bills:['Bills and utilities','Kommunal','Коммунальные'],cat_subs:['Subscriptions','Abunəliklər','Подписки'],cat_health:['Health','Sağlamlıq','Здоровье'],cat_fun:['Entertainment','Əyləncə','Развлечения'],cat_travel:['Travel','Səyahət','Путешествия'],cat_edu:['Education','Təhsil','Образование'],cat_gifts:['Gifts','Hədiyyələr','Подарки'],cat_fees:['Bank fees','Bank komissiyaları','Комиссии банка'],cat_other:['Other','Digər','Другое'],
-cat_salary:['Salary','Maaş','Зарплата'],cat_giftsIn:['Gifts received','Alınan hədiyyələr','Полученные подарки'],cat_refunds:['Refunds','Geri ödəmələr','Возвраты'],cat_otherIn:['Other income','Digər gəlir','Другой доход'],
+cat_salary:['Salary','Maaş','Зарплата'],cat_giftsIn:['Gifts received','Alınan hədiyyələr','Полученные подарки'],cat_refunds:['Refunds','Geri ödəmələr','Возвраты'],cat_otherIn:['Other income','Digər gəlir','Другой доход'],cat_taxi:['Taxi','Taksi','Такси'],cat_bakery:['Bakery','Çörəkxana','Пекарня'],cat_mobileInternet:['Mobile and internet','Mobil və internet','Связь и интернет'],cat_clothing:['Clothing','Geyim','Одежда'],cat_beauty:['Beauty and care','Gözəllik və baxım','Красота и уход'],cat_sport:['Sport','İdman','Спорт'],cat_kids:['Kids','Uşaqlar','Дети'],cat_pets:['Pets','Ev heyvanları','Питомцы'],cat_freelance:['Freelance and side income','Əlavə gəlir','Доп. доход'],cat_cashbackInterest:['Cashback and interest','Keşbek və faiz','Кэшбэк и проценты'],
 col_date:['Date','Tarix','Дата'],col_time:['Time','Saat','Время'],col_type:['Type','Növ','Тип'],col_cat:['Category','Kateqoriya','Категория'],col_wallet:['Wallet','Hesab','Кошелёк'],col_to:['To wallet','Hansı hesaba','В кошелёк'],col_amt:['Amount (AZN)','Məbləğ (AZN)','Сумма (AZN)'],col_orig:['Original amount','İlkin məbləğ','Исходная сумма'],col_cur:['Currency','Valyuta','Валюта'],col_note:['Place or note','Yer və ya qeyd','Место или заметка'],col_src:['Source','Mənbə','Источник'],sheet:['Entries','Əməliyyatlar','Операции']
 };
 const LI = { en: 0, az: 1, ru: 2 }, LOC = { en: 'en-GB', az: 'az-Latn-AZ', ru: 'ru-RU' };
@@ -225,11 +225,20 @@ const OLD_COLS = {"restaurant": "#d9480f", "groceries": "#2b8a3e", "transport": 
 /* Category icons: Phosphor (solid), from category-icons.js. Older icon names move to the matching new one. */
 const CI = window.CATICONS || { paths: {}, groups: [], words: {}, fromOld: {} };
 const phOf = ic => ic && String(ic).startsWith('ph-') ? ic : 'ph-' + (CI.fromOld[ic] || 'tag');
-const BASE_CATS = [['restaurant','#D2551E','rest'],['groceries','#2F8A4E','groc'],['transport','#1F6FB2','bus'],['car','#3F4A56','car'],['shopping','#B8336A','bag'],['home','#9C4A1A','home'],['bills','#C27A0E','bolt'],['subs','#6A4BC4','rep'],['health','#C4314B','heart'],['fun','#0E7C86','play'],['travel','#4F5BD5','plane'],['edu','#5C7CFA','book'],['gifts','#A61E4D','gift'],['fees','#8A6A3A','pct'],['other','#7A7274','dots'],['salary','#2F8A4E','inc',1],['giftsIn','#2F8A4E','gift',1],['refunds','#2F8A4E','inc',1],['otherIn','#2F8A4E','dots',1]]
+const BASE_CATS = [['groceries','#2F8A4E','groc'],['restaurant','#D2551E','rest'],['bakery','#B5651D','ph-cookie'],['transport','#1F6FB2','bus'],['taxi','#C9A227','ph-taxi'],['car','#3F4A56','car'],['home','#9C4A1A','home'],['bills','#C27A0E','bolt'],['mobileInternet','#3B7DD8','ph-wifi-high'],['subs','#6A4BC4','rep'],['shopping','#B8336A','bag'],['clothing','#8E3A8A','ph-t-shirt'],['beauty','#D6336C','ph-sparkle'],['health','#C4314B','heart'],['sport','#2B9348','ph-barbell'],['fun','#0E7C86','play'],['travel','#4F5BD5','plane'],['edu','#5C7CFA','book'],['kids','#F08C00','ph-baby'],['pets','#8D6E63','ph-paw-print'],['gifts','#A61E4D','gift'],['fees','#8A6A3A','pct'],['other','#7A7274','dots'],['salary','#2F8A4E','inc',1],['freelance','#2F8A4E','ph-laptop',1],['cashbackInterest','#2F8A4E','ph-coins',1],['giftsIn','#2F8A4E','gift',1],['refunds','#2F8A4E','inc',1],['otherIn','#2F8A4E','dots',1]]
   .map(([id, col, ic, inc]) => ({ id, col, ic: phOf(ic), inc: !!inc, name: '', hidden: false }));
 const RATES0 = { USD: 1.70, EUR: 1.95, GBP: 2.25, TRY: 0.042, RUB: 0.021, GEL: 0.63 };
 
 /* ---------- state ---------- */
+const CAT_STOP = new Set(['and', 've', 'и', 'the', 'for', 'of']);
+const catNorm = x => x.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '').replace(/ı/g, 'i').replace(/ə/g, 'e').split(/[^\p{L}\p{N}]+/u).filter(w => w && !CAT_STOP.has(w)).join(' ');
+// Built-in categories added in an update, and the common names (category-names.js keys) of a category
+// the person may already have made for the same thing ("Fitness" for Sport). Same list as Seed.addedLater.
+const ADDED_LATER = { taxi: ['taxi'], bakery: ['bakery'], mobileInternet: ['mobileInternet', 'mobile', 'internet'], clothing: ['clothing'], beauty: ['beauty', 'salon', 'hair', 'nails', 'cosmetics', 'personalCare'], sport: ['sport', 'fitness'], kids: ['kids', 'babyGoods', 'toys'], pets: ['pets', 'vet'], freelance: ['freelance'], cashbackInterest: ['cashbackInterest', 'cashback', 'interest'] };
+function standIn(id, cats) {
+  const keys = ADDED_LATER[id], b = BASE_CATS.find(x => x.id === id); if (!keys || !b || typeof CATNAMES === 'undefined') return null;
+  return cats.find(c => c.name && !c.hidden && c.inc === b.inc && !BASE_CATS.some(x => x.id === c.id) && (h => h && keys.includes(h[0]))(CATNAMES.l[catNorm(c.name)])) || null;
+}
 const KEY = 'qepik-qurus-web-v1';
 function blank(lang) {
   return { v: 1, lang: lang || guessLang(), theme: 'auto', large: false, onboarded: false, sample: false,
@@ -246,7 +255,7 @@ upgrade(S);
 function upgrade(s) {
   const b = blank(s.lang);
   for (const k in b) if (s[k] === undefined) s[k] = b[k];
-  for (const c of BASE_CATS) if (!s.cats.find(x => x.id === c.id)) s.cats.push({ ...c });
+  for (const c of BASE_CATS) if (!s.cats.find(x => x.id === c.id) && !standIn(c.id, s.cats)) s.cats.push({ ...c });
   // Built-in categories still on their original colour move to the new palette; colours the person picked stay.
   for (const c of s.cats) { const b0 = BASE_CATS.find(x => x.id === c.id); if (b0 && OLD_COLS[c.id] && String(c.col).toLowerCase() === OLD_COLS[c.id]) c.col = b0.col; if (c.id === 'travel' && c.ic === 'globe') c.ic = 'plane'; c.ic = phOf(c.ic); }
   return s;
@@ -259,9 +268,8 @@ const ui = { tab: 'home', page: null, f: { w: 'all', type: 'all', q: '' }, rep: 
 
 /* ---------- lookups ---------- */
 const catById = id => S.cats.find(c => c.id === id);
+const needsCat = x => x.src === 'ap' && x.type === 'exp' && x.cat === 'other';
 // A category name the person typed follows the language too when it is a common one (category-names.js).
-const CAT_STOP = new Set(['and', 've', 'и', 'the', 'for', 'of']);
-const catNorm = x => x.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '').replace(/ı/g, 'i').replace(/ə/g, 'e').split(/[^\p{L}\p{N}]+/u).filter(w => w && !CAT_STOP.has(w)).join(' ');
 const catLocal = name => {
   const hit = typeof CATNAMES !== 'undefined' && CATNAMES.l[catNorm(name)]; if (!hit) return name;
   if (hit[1].split(',').includes(S.lang)) return name;
@@ -284,18 +292,10 @@ function mkey(s) {
   const f = String(s || '').toLowerCase().replace(/ə/g, 'e').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
   return f.replace(/\d/g, '').replace(/[^\p{L} ]/gu, ' ').split(' ').filter(w => w && !STOP.has(w)).slice(0, 3).join(' ');
 }
-const BUILTIN = [['bravo','groceries'],['araz','groceries'],['bazarstore','groceries'],['bazar store','groceries'],['oba','groceries'],['neptun','groceries'],['rahat','groceries'],['al market','groceries'],['spar','groceries'],['grandmart','groceries'],['carrefour','groceries'],
-['wolt','restaurant'],['bolt food','restaurant'],['mcdonald','restaurant'],['kfc','restaurant'],['starbucks','restaurant'],['coffee','restaurant'],['cafe','restaurant'],['kafe','restaurant'],['restoran','restaurant'],['restaurant','restaurant'],['burger','restaurant'],['pizza','restaurant'],['papa john','restaurant'],['dominos','restaurant'],['mado','restaurant'],
-['bolt','transport'],['uber','transport'],['yango','transport'],['taxi','transport'],['metro','transport'],['bakikart','transport'],['bakucard','transport'],
-['azpetrol','car'],['socar','car'],['lukoil','car'],['parking','car'],['avtoyuma','car'],
-['netflix','subs'],['spotify','subs'],['apple','subs'],['icloud','subs'],['claude','subs'],['anthropic','subs'],['openai','subs'],['chatgpt','subs'],['youtube','subs'],['google','subs'],
-['azercell','bills'],['bakcell','bills'],['nar mobile','bills'],['azerisiq','bills'],['azeriqaz','bills'],['azersu','bills'],['citynet','bills'],['aile','bills'],
-['aptek','health'],['pharm','health'],['zeytun','health'],['clinic','health'],['klinika','health'],
-['trendyol','shopping'],['aliexpress','shopping'],['amazon','shopping'],['temu','shopping'],['kontakt','shopping'],['irshad','shopping'],['baku electronics','shopping'],['lc waikiki','shopping'],['zara','shopping'],
-['park cinema','fun'],['cinemaplus','fun'],['steam','fun'],['azal','travel'],['booking','travel'],['airbnb','travel'],['hotel','travel'],['udemy','edu'],['coursera','edu'],['ali and nino','edu']];
+// BUILTIN (shop word → category) is in merchants.js, made by tools/merchants.py.
 function suggestCat(note, inc) {
   const k = mkey(note); if (!k) return null;
-  const ok = id => { const c = catById(id); return c && !c.hidden && c.inc === inc ? id : null; };
+  const ok = id => { const c = catById(id) || standIn(id, S.cats); return c && !c.hidden && c.inc === inc ? c.id : null; };
   if (S.rules[k]) return ok(S.rules[k]);
   const first = k.split(' ')[0];
   if (first.length >= 3) {
@@ -379,10 +379,12 @@ function txRow(x) {
   const foreign = x.cur && x.cur !== 'AZN' && x.orig;
   // An AZN amount estimated from the rate is marked ≈ and asks to be checked against the bank.
   const fx = foreign ? `<div class="t2 num">${x.est ? '≈ ' : ''}${amt} AZN</div>${x.est ? `<div class="chk">${t('checkAZN')}</div>` : ''}` : '';
+  // An Apple Pay payment the app couldn't place went to Other: ask for a category (manual Other entries are fine).
+  const nc = needsCat(x) ? `<div class="chk">${t('needsCat')}</div>` : '';
   if (foreign) amt = (x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : '') + fmt(x.orig) + ' ' + x.cur;
   const badge = x.type === 'tr' ? t('notSpending') : src;
-  const aria = `${title}, ${extra ? extra + ', ' : ''}${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}${x.est ? ', ' + t('checkAZN') : ''}`;
-  return `<button class="row" data-act="edit" data-id="${x.id}" aria-label="${esc(aria)}">${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}</div></button>`;
+  const aria = `${title}, ${extra ? extra + ', ' : ''}${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}${x.est ? ', ' + t('checkAZN') : ''}${needsCat(x) ? ', ' + t('needsCat') : ''}`;
+  return `<button class="row" data-act="edit" data-id="${x.id}" aria-label="${esc(aria)}">${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}${nc}</div></button>`;
 }
 
 /* ---------- screens ---------- */
@@ -449,13 +451,15 @@ function home() {
   }
   const month = `<section class="card pad figrow"><div><div class="lab">${t('spentIn', { m: monthName(TODAY) })}</div><b class="num">${fmt(spent)} AZN</b></div><div><div class="lab">${t('income')}</div><b class="num pos">+${fmt(inc)} AZN</b></div></section>`;
   const latest = sorted().filter(x => !hw || x.w === hw || x.to === hw).slice(0, 8);
+  const pick = sorted().filter(needsCat).slice(0, 5);
   const g = {}; latest.forEach(x => (g[x.d] = g[x.d] || []).push(x));
   const groups = Object.keys(g).map(d => { const sp = sumE(g[d].filter(x => x.type === 'exp')); return `<div class="dayh"><span>${esc(dayLabel(d))}</span><span class="num">${sp ? '−' + fmt(sp) + ' AZN' : ''}</span></div><section class="card">${g[d].map(txRow).join('')}</section>`; }).join('');
   const left = `<div class="date">${esc(cap(fullDate(TODAY)))}</div><h1 class="lt">${t('home')}</h1>
   ${ws.length ? `<div class="wallets" role="group" aria-label="${t('wallets')}">${allCard}${cards.map(wcard).join('')}${ws.filter(w => w.kind !== 'card').map(wcard).join('')}</div>` : ''}
   ${readyMonth() ? `<button class="card pad sumcard" data-act="summary" data-v="${readyMonth()}"><span class="sico">${svg('spark')}</span><b>${t('sumCard', { m: monthName(new Date(+readyMonth().slice(0, 4), +readyMonth().slice(5, 7) - 1, 1)) })}</b>${svg('chev')}</button>` : ''}
   ${hero}${month}
-  ${due.length ? `<section class="card">${due.map(subRow).join('')}</section>` : ''}`;
+  ${due.length ? `<section class="card">${due.map(subRow).join('')}</section>` : ''}
+  ${pick.length ? `<div class="sh"><h2>${t('needsCatTitle')}</h2></div><p class="hint">${t('needsCatHint')}</p><section class="card">${pick.map(txRow).join('')}</section>` : ''}`;
   const right = `<div class="sh"><h2>${t('latest')}</h2>${latest.length ? `<button class="link" data-act="all">${t('seeAll')}</button>` : ''}</div>${latest.length ? groups : `<section class="card"><p class="empty para">${hw ? '—' : t('noEntries')}</p></section>`}`;
   return `${S.sample ? `<div class="card pad wrap" style="margin-top:8px"><div class="t1">${t('sampleOn')}</div><button class="btn" style="margin-top:8px" data-act="startown">${t('startOwn')}</button></div>` : ''}
   ${!storageOK ? `<div class="bad">${t('noStorage')}</div>` : ''}<div class="homegrid"><div>${left}</div><div>${right}</div></div>`;
@@ -709,7 +713,7 @@ function planScr() {
   // Savings goals are always gold. A reached goal offers "Use or archive" instead of "Put money aside".
   const goal = (g, i) => {
     const pc = g.target ? g.saved / g.target * 100 : 0, done = pc >= 100;
-    return `<div class="row goal"><div class="grow"><div class="hrow"><span class="t1">${esc(g.name)}</span>${done ? `<span class="pill gold">${svg('check')}${t('reached')}</span>` : `<span class="num t2">${Math.round(pc)}%</span>`}</div><div class="meter gold thick" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pc))}%"></i></div>
+    return `<div class="row goal"><div class="grow"><div class="hrow"><span class="t1">${esc(g.name)}</span><span>${done ? `<span class="pill gold">${svg('check')}${t('reached')}</span>` : `<span class="num t2">${Math.round(pc)}%</span>`}<button class="link" data-act="rmgoal" data-v="${i}" aria-label="${t('remove')}: ${esc(g.name)}">${t('remove')}</button></span></div><div class="meter gold thick" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pc))}%"></i></div>
     <div class="hrow"><span class="t2 num">${t('spentOf', { s: fmt0(g.saved), l: fmt0(g.target) })}</span>${done ? `<button class="btn sec sm" data-act="sheet" data-v="goaldone" data-i="${i}">${t('useArchive')}</button>` : `<button class="btn gold sm" data-act="sheet" data-v="goaladd" data-i="${i}">+ ${t('addMoney')}</button>`}</div>
     </div></div>`;
   };

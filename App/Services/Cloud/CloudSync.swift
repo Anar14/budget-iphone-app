@@ -57,6 +57,16 @@ final class CloudSync {
     /// A message for the toast bar; RootView shows it and clears it.
     var message: String?
 
+    /// Signing in to an account that already has data while this iPhone has data too: the account's data
+    /// replaces this iPhone's, or the person cancels. The two are never mixed.
+    struct JoinQuestion: Equatable {
+        /// This iPhone's data came from a different account.
+        var otherAccount: Bool
+    }
+    enum JoinChoice { case useAccount }
+    /// Set while the person decides; nothing syncs until they answer.
+    private(set) var joinQuestion: JoinQuestion?
+
     @ObservationIgnored private var idToken: String?
     @ObservationIgnored private var idTokenExpiry = Date.distantPast
     @ObservationIgnored private var running = false
@@ -67,6 +77,14 @@ final class CloudSync {
     @ObservationIgnored private var authSession: ASWebAuthenticationSession?
     @ObservationIgnored private let anchor = AuthAnchor()
     @ObservationIgnored private var state = SyncState()
+    @ObservationIgnored private var replaceLocal = false
+
+    /// The account this iPhone's data last synced with. Kept after sign-out so signing in to a
+    /// different account never mixes the two.
+    private var dataOwner: String? {
+        get { UserDefaults.standard.string(forKey: "cloud.dataOwner") }
+        set { UserDefaults.standard.set(newValue, forKey: "cloud.dataOwner") }
+    }
 
     private init() {
         guard CloudConfig.isOn else { return }
@@ -196,8 +214,21 @@ final class CloudSync {
         dataChanged()
     }
 
+    /// The person's answer to `joinQuestion`; nil cancels and signs out.
+    func answerJoin(_ choice: JoinChoice?) async {
+        guard joinQuestion != nil else { return }
+        joinQuestion = nil
+        switch choice {
+        case .useAccount?: replaceLocal = true
+        default: signOut(); return
+        }
+        await sync(manual: true)
+        appBecameActive()
+    }
+
     func signOut() {
         ticker?.cancel(); pending?.cancel()
+        joinQuestion = nil; replaceLocal = false
         account = nil; idToken = nil; status = .idle; lastSync = nil
         Keychain.set(nil, for: "refresh")
         UserDefaults.standard.removeObject(forKey: "cloud.account")
@@ -309,7 +340,7 @@ final class CloudSync {
     // MARK: Syncing
 
     func sync(manual: Bool = false) async {
-        guard CloudConfig.isOn, account != nil else { return }
+        guard CloudConfig.isOn, account != nil, joinQuestion == nil else { return }
         if running { runAgain = true; return }
         running = true
         status = .busy
@@ -345,6 +376,7 @@ final class CloudSync {
     /// One round: join the account the first time, otherwise send what changed here and fetch what changed elsewhere.
     private func round(manual: Bool) async throws -> String? {
         if !state.linked { return try await link(manual: manual) }
+        if dataOwner != state.uid { dataOwner = state.uid }
 
         // 1. Send.
         let (mine, added) = CloudRecords.all(context, settings: settings)
@@ -406,6 +438,19 @@ final class CloudSync {
         let remote = try await pull(since: nil)
         var live: [String: CloudRecord] = [:]
         for it in remote { if let r = it.record { live[it.cid] = r } }
+        let accountHasData = live.values.contains { r in
+            ["entry", "subscription", "goal"].contains(r.kind) || (r.kind == "wallet" && !CloudRecords.bool(r.d["hidden"]))
+        }
+        let replaced = replaceLocal
+        if replaced {
+            // "Use my account's data": this iPhone starts over with exactly what the account has.
+            replaceLocal = false
+            eraseLocal()
+        } else if settings.onboardingDone && accountHasData && localHasData && dataOwner != account?.uid {
+            // Never join two sets of data without asking, and never join two different accounts.
+            joinQuestion = JoinQuestion(otherAccount: dataOwner != nil)
+            return nil
+        }
         let fresh = !settings.onboardingDone
         if fresh && !live.values.contains(where: { $0.kind == "wallet" && !CloudRecords.bool($0.d["hidden"]) }) {
             // A new iPhone and nothing in the account yet: wait until there is something to send.
@@ -435,10 +480,28 @@ final class CloudSync {
         s.last = Date()
         state = s
         state.save()
+        dataOwner = account?.uid
         NotificationService.rescheduleSubscriptions(context)
         let added = up.filter { !($0.kind == "category" && $0.d?["key"] is String) && $0.kind != "settings" && $0.kind != "rules" }.count
-        if fresh { return L.t("cloud.loaded") }
+        if fresh || replaced { return L.t("cloud.loaded") }
         return added > 0 ? L.t("cloud.merged", "\(added)") : L.t("cloud.signedIn")
+    }
+
+    /// Payments, subscriptions or goals on this iPhone.
+    private var localHasData: Bool {
+        ((try? context.fetchCount(FetchDescriptor<Entry>())) ?? 0) > 0
+            || ((try? context.fetchCount(FetchDescriptor<Subscription>())) ?? 0) > 0
+            || ((try? context.fetchCount(FetchDescriptor<SavingsGoal>())) ?? 0) > 0
+    }
+
+    /// Removes everything on this iPhone and puts back the built-in categories, like a new install,
+    /// so the account's data can be loaded on its own.
+    private func eraseLocal() {
+        func wipe<T: PersistentModel>(_ t: T.Type) { for x in (try? context.fetch(FetchDescriptor<T>())) ?? [] { context.delete(x) } }
+        wipe(Entry.self); wipe(Subscription.self); wipe(MerchantRule.self); wipe(SavingsGoal.self)
+        wipe(Category.self); wipe(Wallet.self)
+        saveContext()
+        Seed.insertCategoriesIfNeeded(context)
     }
 
     // MARK: Helpers

@@ -77,6 +77,11 @@ struct EntryRow: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.warning)
                 }
+                if entry.needsCategory {
+                    Text(L.t("entry.needsCategory"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.warning)
+                }
             }
         }
         .padding(.vertical, 9)
@@ -97,6 +102,7 @@ struct EntryRow: View {
             parts.append(L.spokenMoney(orig, currency: cur))
         }
         parts.append(badgeLabel)
+        if entry.needsCategory { parts.append(L.t("entry.needsCategory")) }
         return parts.joined(separator: ", ")
     }
 }

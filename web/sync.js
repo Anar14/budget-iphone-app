@@ -9,7 +9,7 @@ window.QQSync = function (host) {
 'use strict';
 const CFG = window.QQ_FIREBASE || {};
 const ON = !!(CFG.apiKey && CFG.projectId && CFG.webClientId);
-const AUTH_KEY = 'qepik-qurus-auth-v1', SYNC_KEY = 'qepik-qurus-sync-v1', PEND_KEY = 'qepik-qurus-auth-pending', RET_KEY = 'qepik-qurus-auth-return';
+const OWNER_KEY = 'qepik-qurus-data-owner', AUTH_KEY = 'qepik-qurus-auth-v1', SYNC_KEY = 'qepik-qurus-sync-v1', PEND_KEY = 'qepik-qurus-auth-pending', RET_KEY = 'qepik-qurus-auth-return';
 const EMU = CFG.emulator; // only for local tests: { auth: 'http://127.0.0.1:9099', firestore: 'http://127.0.0.1:8080' }
 const IDT = (EMU ? EMU.auth + '/' : 'https://') + 'identitytoolkit.googleapis.com/v1/';
 const STK = (EMU ? EMU.auth + '/' : 'https://') + 'securetoken.googleapis.com/v1/token';
@@ -36,6 +36,13 @@ dataHintSync:['Saved on this device and in your Google account, so it is safe ev
 restoredCloud:['Signed in. Your data was loaded from your account.','Daxil oldun. Məlumatların hesabından yükləndi.','Вы вошли. Данные загружены из аккаунта.'],
 sampleNoSync:['Sample data is not synced. Start your own budget to sync it.','Nümunə məlumatlar sinxronlaşmır. Sinxronizasiya üçün öz büdcəni başlat.','Пример не синхронизируется. Начните свой бюджет, чтобы синхронизировать.'],
 signInAgain:['Please sign in again.','Yenidən daxil ol.','Войдите снова.'],
+joinTitle:['This account already has data','Bu hesabda artıq məlumat var','В этом аккаунте уже есть данные'],
+joinText:["If you continue, the data on this device will be deleted and replaced with your account's data.","Davam etsən, bu cihazdakı məlumatlar silinəcək və yerinə hesabındakı məlumatlar gələcək.","Если продолжить, данные на этом устройстве удалятся и вместо них появятся данные вашего аккаунта."],
+joinOther:["This device has data from a different Google account. If you continue, it will be deleted and replaced with this account's data.","Bu cihazda başqa Google hesabının məlumatları var. Davam etsən, onlar silinəcək və yerinə bu hesabın məlumatları gələcək.","На этом устройстве данные другого аккаунта Google. Если продолжить, они удалятся и вместо них появятся данные этого аккаунта."],
+useAccount:["Continue","Davam et","Продолжить"],
+useAccountHint:["Your account's data will be shown on this device.","Bu cihazda hesabındakı məlumatlar görünəcək.","На этом устройстве будут данные вашего аккаунта."],
+joinCancel:["Cancel","Ləğv et","Отмена"],
+syncWaiting:['Waiting for your choice. Nothing is synced yet.','Seçimini gözləyir. Hələ heç nə sinxronlaşmayıb.','Ждёт вашего выбора. Пока ничего не синхронизировано.'],
 cloudEmpty:['Nothing is saved in your account yet.','Hesabında hələ heç nə saxlanmayıb.','В аккаунте пока ничего нет.'],
 });
 const t = host.t;
@@ -185,6 +192,7 @@ function tidy(S) { // after applying: wallets in the shared order
 /* ---------- Firebase over REST ---------- */
 let auth = load(AUTH_KEY);   // { uid, email, name, refresh }
 let idTok = null, idExp = 0;
+let join = null, joinAnswer = null; // the question shown after signing in to an account that has data
 let busy = false, again = false, timer = 0, status = 'idle', errMsg = '', lastJson = null;
 const stLoad = () => { const s = load(SYNC_KEY); return s && auth && s.uid === auth.uid ? s : { uid: auth && auth.uid, linked: false, base: {}, rh: {}, cur: null, last: null }; };
 
@@ -271,6 +279,18 @@ async function link(S) {
   for (const it of remote) { const d = parsed(it); if (d) live.set(it.cid, { k: it.k, d }); }
   const st = stLoad();
   st.cur = remote.length ? { at: remote[remote.length - 1].at, name: remote[remote.length - 1].name } : null;
+  const accountHas = [...live.values()].some(r => ['entry', 'subscription', 'goal'].includes(r.k) || (r.k === 'wallet' && !r.d.hidden));
+  const localHas = !S.sample && ((S.tx || []).length || (S.subs || []).length || (S.goals || []).length);
+  const owner = load(OWNER_KEY), answer = joinAnswer; joinAnswer = null;
+  if (answer === 'account') {
+    // "Use my account's data": this device starts over with exactly what the account has.
+    const keep = { lang: S.lang, theme: S.theme, large: S.large };
+    S = host.blank(S.lang); Object.assign(S, keep, { onboarded: true });
+  } else if (S.onboarded && accountHas && localHas && owner !== auth.uid) {
+    // Never join two sets of data without asking, and never join two different accounts.
+    join = { other: !!owner };
+    return { st, msg: null, ask: true };
+  }
   const fresh = !S.onboarded || S.sample;
   if (fresh) {
     // A new or sample device: take what the account has, if anything.
@@ -291,9 +311,10 @@ async function link(S) {
   for (const [cid, r] of out) st.base[cid] = recHash(r);
   for (const it of remote) { const d = parsed(it); if (d) st.rh[it.cid] = recHash({ k: it.k, d }); }
   st.linked = true;
+  save(OWNER_KEY, auth.uid);
   host.set(S);
   const n = up.filter(c => !(c.k === 'category' && c.d.key) && c.k !== 'settings' && c.k !== 'rules').length;
-  return { st, msg: fresh ? t('restoredCloud') : n ? t('mergedT', { n }) : t('signedInT') };
+  return { st, msg: fresh || answer === 'account' ? t('restoredCloud') : n ? t('mergedT', { n }) : t('signedInT') };
 }
 
 /* ---------- one round: send what changed here, then fetch what changed elsewhere ---------- */
@@ -303,11 +324,13 @@ async function round(manual) {
   if (!S.onboarded || S.sample) { if (st.linked) { st = { uid: auth.uid, linked: false, base: {}, rh: {}, cur: null }; save(SYNC_KEY, st); } }
   if (!st.linked) {
     const r = await link(S);
+    if (r.ask) return null;
     st = r.st; st.last = Date.now(); save(SYNC_KEY, st);
     if (r.empty) return manual && !S.sample ? t('cloudEmpty') : null;
     host.save(); host.refresh();
     return r.msg;
   }
+  if (load(OWNER_KEY) !== auth.uid) save(OWNER_KEY, auth.uid);
   // 1. send
   let { out, added } = records(S);
   const ch = [];
@@ -350,7 +373,7 @@ async function round(manual) {
 }
 
 async function sync(manual) {
-  if (!ON || !auth) return;
+  if (!ON || !auth || join) return;
   if (busy) { again = true; return; }
   busy = true; status = 'busy'; if (manual) host.refresh();
   try {
@@ -396,6 +419,7 @@ async function checkReturn() {
 }
 function signOut(ask) {
   if (ask && !confirm(t('signOutAsk'))) return;
+  join = null; joinAnswer = null;
   auth = null; idTok = null; status = 'idle';
   save(AUTH_KEY, null); save(SYNC_KEY, null);
   host.refresh();
@@ -406,6 +430,10 @@ const timeStr = ms => { try { return new Intl.DateTimeFormat(host.loc(), { hour:
 function section() {
   if (!ON) return '';
   if (!auth) return `<section class="card pad"><h2 class="h" style="margin-top:0">${t('syncTitle')}</h2><p class="t2 para" style="margin:0 0 10px">${t('syncHint')}</p><button class="btn" data-act="signin">${G} ${t('signIn')}</button></section>`;
+  if (join) return `<section class="card pad"><h2 class="h" style="margin-top:0">${t('syncTitle')}</h2><p class="t1 para" style="margin:0 0 2px">${t('signedAs', { e: host.esc(auth.email || auth.name) })}</p><p class="t2 para" style="margin:0 0 10px" role="status">${t('syncWaiting')}</p>
+  <h3 class="h" style="margin:8px 0 4px">${t('joinTitle')}</h3><p class="t2 para" style="margin:0 0 10px">${t(join.other ? 'joinOther' : 'joinText')}</p>
+  <button class="btn" data-act="join-account">${t('useAccount')}</button><p class="t2 para" style="margin:4px 0 10px">${t('useAccountHint')}</p>
+  <button class="link" data-act="join-cancel">${t('joinCancel')}</button></section>`;
   const st = load(SYNC_KEY) || {};
   const line = status === 'busy' ? t('syncing') : status === 'offline' ? t('syncOffline') : status === 'error' ? t('syncErr', { e: host.esc(errMsg) }) : status === 'sample' ? t('sampleNoSync') : st.last ? t('syncedAt', { d: timeStr(st.last) }) : '';
   return `<section class="card pad"><h2 class="h" style="margin-top:0">${t('syncTitle')}</h2><p class="t1 para" style="margin:0 0 2px">${t('signedAs', { e: host.esc(auth.email || auth.name) })}</p><p class="t2 para" style="margin:0 0 10px" id="syncline" role="status">${line}</p>
@@ -417,6 +445,8 @@ function act(a) {
     case 'signin': signIn(); return true;
     case 'signout': signOut(true); return true;
     case 'syncnow': sync(true); return true;
+    case 'join-account': if (join) { join = null; joinAnswer = 'account'; sync(true); } return true;
+    case 'join-cancel': signOut(false); return true;
   }
   return false;
 }

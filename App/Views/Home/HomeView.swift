@@ -35,7 +35,7 @@ struct HomeView: View {
     }
 
     private var needsAttention: [Entry] {
-        entries.prefix(300).filter { $0.needsAZNCheck || $0.suggestedSubscriptionID != nil }
+        entries.prefix(300).filter { $0.needsAZNCheck || $0.suggestedSubscriptionID != nil || $0.needsCategory }
     }
 
     var body: some View {
@@ -206,6 +206,18 @@ struct HomeView: View {
                         }
                     }
                     .padding(.vertical, 10)
+                } else if e.needsCategory && !e.needsAZNCheck {
+                    Button { editing = e } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label(L.t("home.pickCategory", e.title), systemImage: "tag")
+                                .font(.body.weight(.semibold))
+                            Text(L.t("home.pickCategoryHint", L.money(e.amountMinor), L.dayTitle(e.date)))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 } else if e.needsAZNCheck {
                     Button { editing = e } label: {
                         VStack(alignment: .leading, spacing: 2) {

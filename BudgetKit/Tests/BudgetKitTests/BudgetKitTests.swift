@@ -199,11 +199,34 @@ final class CategorizerTests: XCTestCase {
         XCTAssertEqual(c.suggest(merchant: "Bravo"), .system("groceries"))
         XCTAssertEqual(c.suggest(merchant: "WOLT"), .system("restaurant"))
         XCTAssertEqual(c.suggest(merchant: "Bolt Food"), .system("restaurant"))
-        XCTAssertEqual(c.suggest(merchant: "Bolt"), .system("publicTransport"))
+        XCTAssertEqual(c.suggest(merchant: "Bolt"), .system("taxi"))
+        XCTAssertEqual(c.suggest(merchant: "BakuCard"), .system("publicTransport"))
+        XCTAssertEqual(c.suggest(merchant: "AZERCELL"), .system("mobileInternet"))
+        XCTAssertEqual(c.suggest(merchant: "GOLDS GYM"), .system("sport"))
         XCTAssertEqual(c.suggest(merchant: "AZPETROL 15"), .system("car"))
         XCTAssertEqual(c.suggest(merchant: "CLAUDE.AI SUBSCRIPTION"), .system("subscriptions"))
         XCTAssertNil(c.suggest(merchant: "Unknown Place"))
         XCTAssertNil(c.suggest(merchant: ""))
+    }
+
+    func testWiderShopList() {
+        let c = MerchantCategorizer()
+        XCTAssertEqual(c.suggest(merchant: "IST PETROL MMC"), .system("car"))
+        XCTAssertEqual(c.suggest(merchant: "SOCAR PETROLEUM AQS 41"), .system("car"))
+        XCTAssertEqual(c.suggest(merchant: "AZPARKING"), .system("car"))
+        XCTAssertEqual(c.suggest(merchant: "Al Market"), .system("groceries"))
+        XCTAssertEqual(c.suggest(merchant: "Zeytun Aptek 5"), .system("health"))
+        XCTAssertEqual(c.suggest(merchant: "Embawood"), .system("home"))
+        XCTAssertEqual(c.suggest(merchant: "iTicket.az"), .system("entertainment"))
+        XCTAssertEqual(c.suggest(merchant: "Libraff"), .system("education"))
+        XCTAssertEqual(c.suggest(merchant: "АПТЕКА 36"), .system("health"))
+        // Longer words win: Amazon Prime is a subscription, Amazon is shopping.
+        XCTAssertEqual(c.suggest(merchant: "AMAZON PRIME"), .system("subscriptions"))
+        XCTAssertEqual(c.suggest(merchant: "AMAZON.COM"), .system("shopping"))
+        // The list is sorted longest first and has no empty words.
+        let lengths = MerchantCategorizer.builtIn.map { $0.keyword.count }
+        XCTAssertEqual(lengths, lengths.sorted(by: >))
+        XCTAssertFalse(MerchantCategorizer.builtIn.contains { $0.keyword.count < 2 })
     }
 
     func testLearnedWins() {

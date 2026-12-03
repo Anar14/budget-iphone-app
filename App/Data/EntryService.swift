@@ -20,7 +20,9 @@ enum EntryService {
     }
 
     static func category(key: String, _ context: ModelContext) -> Category? {
-        categories(context, includeArchived: true).first { $0.systemKey == key }
+        let all = categories(context, includeArchived: true)
+        // A newer built-in (Taxi, Sport …) may stand in the person's own category ("Taksi", "Fitness").
+        return all.first { $0.systemKey == key } ?? Seed.customStandIn(for: key, among: all)
     }
 
     static func otherCategory(for kind: CategoryKind, _ context: ModelContext) -> Category? {

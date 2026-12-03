@@ -1,10 +1,20 @@
 name: Build app file (.ipa) for sideloading
 
-# Run by hand: GitHub → Actions → "Build app file (.ipa) for sideloading" → Run workflow.
+# Runs by itself after every merge to main that changes the iPhone app, and can also be run by hand:
+# GitHub → Actions → "Build app file (.ipa) for sideloading" → Run workflow.
 # The file appears under Releases as "Qepik-qurus.ipa". It is unsigned: AltStore or Sideloadly
 # signs it with your free Apple ID when installing. See docs/INSTALL-FREE-WINDOWS.md.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    # Website-only or docs-only changes don't need a new app file.
+    paths-ignore: ['web/**', 'docs/**', '**.md', '.github/workflows/website.yml']
+
+# Two merges close together: only the newest one publishes.
+concurrency:
+  group: ipa-latest
+  cancel-in-progress: true
 
 jobs:
   ipa:
