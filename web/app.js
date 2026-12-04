@@ -72,7 +72,7 @@ vsWhat:['Change compared with {p}','{p} ilə müqayisə','Сравнение с 
 type:['Type','Növ','Тип'],category:['Category','Kateqoriya','Категория'],wallet:['Wallet','Hesab','Кошелёк'],from:['From','Haradan','Откуда'],to:['To','Haraya','Куда'],
 note:['Note or place (optional)','Qeyd və ya yer (istəyə görə)','Заметка или место (необязательно)'],date:['Date','Tarix','Дата'],time:['Time','Saat','Время'],today:['Today','Bu gün','Сегодня'],yesterday:['Yesterday','Dünən','Вчера'],otherDate:['Other date','Başqa tarix','Другая дата'],more:['More','Daha çox','Ещё'],less:['Fewer','Az göstər','Меньше'],
 settle:['Settle up with a friend','Dostla hesablaşma','Расчёт с другом'],settleHint:['You are paying a friend back for your share. It counts as spending in this category, not a plain transfer.','Dostuna öz payını qaytarırsan. Bu, sadə köçürmə yox, bu kateqoriyada xərc sayılır.','Вы возвращаете другу свою долю. Это считается расходом в этой категории, а не простым переводом.'],friend:["Friend's name","Dostun adı",'Имя друга'],friendTo:['To {n}, settle up','{n}, hesablaşma','{n}, расчёт'],
-save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],selectB:['Select','Seç','Выбрать'],selAll:['Select all','Hamısını seç','Выбрать все'],deselAll:['Deselect all','Seçimi ləğv et','Снять выбор'],doneB:['Done','Hazır','Готово'],selItems:['Select items','Əməliyyatları seç','Выберите операции'],nSel:['{n} selected','{n} seçilib','Выбрано: {n}'],tapSel:['Tap transactions to select','Seçmək üçün əməliyyatlara toxun','Нажмите на операции, чтобы выбрать'],selSum:['{n} selected · spent {s}','{n} seçilib · xərc {s}','Выбрано: {n} · расход {s}'],delN:['Delete {n}','{n} sil','Удалить ({n})'],delAsk:['Delete {n} transactions? Wallet balances and reports will update.','{n} əməliyyat silinsin? Hesab qalıqları və hesabatlar yenilənəcək.','Удалить операции ({n})? Балансы и отчёты обновятся.'],deletedN:['{n} deleted','{n} silindi','Удалено: {n}'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],paidDate:['Date paid','Ödəniş tarixi','Дата оплаты'],dueDate:['Due date','Son tarix','Срок оплаты'],changeDate:['Change date','Tarixi dəyiş','Изменить дату'],
+save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],selectB:['Select','Seç','Выбрать'],place:['Place or merchant','Yer və ya satıcı','Место или продавец'],memo:['Note','Qeyd','Заметка'],tags:['Tags','Etiketlər','Метки'],tagsHint:['Separated by commas','Vergüllə ayır','Через запятую'],split:['Split into two','İkiyə böl','Разделить на две'],splitIntro:['Take part of {a} into a second entry with its own category.','{a} məbləğinin bir hissəsini ayrıca kateqoriyalı ikinci əməliyyata ayır.','Вынесите часть из {a} в отдельную запись со своей категорией.'],splitPart:['Amount to move, AZN','Ayrılacaq məbləğ, AZN','Сумма для переноса, AZN'],splitStays:['{a} stays in {c}.','{a} {c} kateqoriyasında qalır.','{a} остаётся в «{c}».'],splitDo:['Split','Böl','Разделить'],splitDone:['Split into two entries','İki əməliyyata bölündü','Разделено на две записи'],attention:['Needs a look','Baxmaq lazımdır','Нужно проверить'],isThisSub:['Is this your {n} subscription?','Bu, {n} abunəliyindir?','Это ваша подписка {n}?'],yesPaid:['Yes, mark as paid','Bəli, ödənildi','Да, отметить оплату'],no:['No','Xeyr','Нет'],checkAznT:['Check the AZN amount: {n}','AZN məbləğini yoxla: {n}','Проверьте сумму в AZN: {n}'],checkAznH:['{o} was estimated as {a}. Tap to enter what the bank took.','{o} təxminən {a} hesablanıb. Bankın tutduğunu yazmaq üçün toxun.','{o} примерно равно {a}. Нажмите, чтобы ввести списанную сумму.'],useExisting:['The payment {n} ({a}) will be marked as this subscription.','{n} ({a}) ödənişi bu abunəlik kimi qeyd olunacaq.','Платёж {n} ({a}) будет отмечен как эта подписка.'],allCats:['All categories','Bütün kateqoriyalar','Все категории'],dragHint:['Drag ⠿ to change the order.','Sıranı dəyişmək üçün ⠿ işarəsini sürüşdür.','Перетащите ⠿, чтобы изменить порядок.'],moveH:['Move {n}','{n} köçür','Переместить {n}'],selAll:['Select all','Hamısını seç','Выбрать все'],deselAll:['Deselect all','Seçimi ləğv et','Снять выбор'],doneB:['Done','Hazır','Готово'],selItems:['Select items','Əməliyyatları seç','Выберите операции'],nSel:['{n} selected','{n} seçilib','Выбрано: {n}'],tapSel:['Tap transactions to select','Seçmək üçün əməliyyatlara toxun','Нажмите на операции, чтобы выбрать'],selSum:['{n} selected · spent {s}','{n} seçilib · xərc {s}','Выбрано: {n} · расход {s}'],delN:['Delete {n}','{n} sil','Удалить ({n})'],delAsk:['Delete {n} transactions? Wallet balances and reports will update.','{n} əməliyyat silinsin? Hesab qalıqları və hesabatlar yenilənəcək.','Удалить операции ({n})? Балансы и отчёты обновятся.'],deletedN:['{n} deleted','{n} silindi','Удалено: {n}'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],paidDate:['Date paid','Ödəniş tarixi','Дата оплаты'],dueDate:['Due date','Son tarix','Срок оплаты'],changeDate:['Change date','Tarixi dəyiş','Изменить дату'],
 currency:['Currency','Valyuta','Валюта'],aznCharged:['AZN taken by the bank','Bankın tutduğu məbləğ, AZN','Списано банком, AZN'],fee:['Bank fee (optional)','Bank komissiyası (istəyə görə)','Комиссия банка (необязательно)'],feeHint:['The fee counts as spending in Bank fees. The transfer itself does not.','Komissiya "Bank komissiyaları"nda xərc sayılır. Köçürmənin özü yox.','Комиссия считается расходом в «Комиссии банка». Сам перевод нет.'],
 search:['Search','Axtar','Поиск'],all:['All','Hamısı','Все'],transactions:['Transactions','Əməliyyatlar','Операции'],back:['Back','Geri','Назад'],del:['Delete','Sil','Удалить'],edit:['Edit entry','Düzəliş et','Изменить запись'],
 manual:['Manual','Əl ilə','Вручную'],src_ap:['Apple Pay','Apple Pay','Apple Pay'],src_sp:['Spendee','Spendee','Spendee'],amount:['Amount','Məbləğ','Сумма'],atm:['Cash from ATM','Bankomatdan nağd','Снятие в банкомате'],sameWallet:['Pick two different wallets.','İki fərqli hesab seç.','Выберите разные кошельки.'],
@@ -269,6 +269,20 @@ const ui = { tab: 'home', page: null, f: { w: 'all', type: 'all', q: '' }, rep: 
 /* ---------- lookups ---------- */
 const catById = id => S.cats.find(c => c.id === id);
 const needsCat = x => x.src === 'ap' && x.type === 'exp' && x.cat === 'other';
+// An unpaid subscription this payment looks like (same idea as the iPhone app): name matches, amount within 15%, due within a week.
+const linkedTx = () => new Set(S.subs.flatMap(s => Object.values(s.paidTx || {})));
+function subMatch(x, linked) {
+  if (x.type !== 'exp' || x.nosub || !x.d.startsWith(YM) || (linked || linkedTx()).has(x.id)) return null;
+  const pk = mkey(x.note); if (!pk) return null;
+  return S.subs.find(s => {
+    if (s.paid[YM]) return false;
+    if (Math.abs(parse(subDue(s)) - parse(x.d)) > 7 * 864e5) return false;
+    const sk = mkey(s.name); if (!sk) return false;
+    if (!(pk.includes(sk) || sk.includes(pk) || pk.split(' ')[0] === sk.split(' ')[0])) return false;
+    const cur = x.cur && x.cur !== 'AZN' ? x.cur : 'AZN', amt = cur === 'AZN' ? x.amt : x.orig;
+    return s.cur !== cur || Math.abs(s.price - amt) <= s.price * 0.15;
+  }) || null;
+}
 // A category name the person typed follows the language too when it is a common one (category-names.js).
 const catLocal = name => {
   const hit = typeof CATNAMES !== 'undefined' && CATNAMES.l[catNorm(name)]; if (!hit) return name;
@@ -383,8 +397,17 @@ function unpay(s) {
   const id = s.paidTx && s.paidTx[YM], day = s.paid[YM];
   let x = id && S.tx.find(y => y.id === id);
   if (!x) x = S.tx.find(y => y.type === 'exp' && y.d === day && y.note === s.name);
-  if (x) S.tx = S.tx.filter(y => y !== x);
-  delete s.paid[YM]; if (s.paidTx) delete s.paidTx[YM];
+  // A payment that was already logged (Apple Pay, typed in) stays: only the link goes.
+  const kept = s.linked && s.linked[YM];
+  if (x && !kept) S.tx = S.tx.filter(y => y !== x);
+  if (x && kept) x.nosub = true;
+  delete s.paid[YM]; if (s.paidTx) delete s.paidTx[YM]; if (s.linked) delete s.linked[YM];
+}
+// The payment already in the list that this bill looks like, so marking it paid doesn't log it twice.
+const existingPay = s => { const lk = linkedTx(); return sorted().find(x => subMatch(x, lk) === s) || null; };
+function payWith(s, x) {
+  if (!x.cat || x.cat === 'other') x.cat = s.cat || 'subs';
+  s.paid[YM] = x.d; s.paidTx = s.paidTx || {}; s.paidTx[YM] = x.id; s.linked = s.linked || {}; s.linked[YM] = true; delete x.nosub;
 }
 
 /* ---------- rows ---------- */
@@ -406,7 +429,7 @@ function txRow(x) {
   const aria = `${title}, ${extra ? extra + ', ' : ''}${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}${x.est ? ', ' + t('checkAZN') : ''}${needsCat(x) ? ', ' + t('needsCat') : ''}`;
   const sel = ui.sel ? ui.sel.includes(x.id) : null;
   const tick = ui.sel ? `<span class="tick${sel ? ' on' : ''}" aria-hidden="true">${sel ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : ''}</span>` : '';
-  return `<button class="row" data-act="${ui.sel ? 'seltx' : 'edit'}" data-id="${x.id}"${ui.sel ? ` aria-pressed="${sel}"` : ''} aria-label="${esc(aria)}">${tick}${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}${nc}</div></button>`;
+  return `<button class="row" data-act="${ui.sel ? 'seltx' : 'edit'}" data-id="${x.id}"${ui.sel ? '' : ' data-lp="txmenu"'}${ui.sel ? ` aria-pressed="${sel}"` : ''} aria-label="${esc(aria)}">${tick}${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}${nc}</div></button>`;
 }
 
 /* ---------- screens ---------- */
@@ -478,6 +501,10 @@ function home() {
   const month = `<section class="card pad figrow"><div><div class="lab">${t('spentIn', { m: monthName(TODAY) })}</div><b class="num">${fmt(spent)} AZN</b></div><div><div class="lab">${t('income')}</div><b class="num pos">+${fmt(inc)} AZN</b></div></section>`;
   const latest = sorted().filter(x => !hw || x.w === hw || x.to === hw).slice(0, 8);
   const pick = sorted().filter(needsCat).slice(0, 5);
+  const lk = linkedTx(), look = sorted().filter(x => x.d >= iso(addDays(TODAY, -60))).map(x => ({ x, s: subMatch(x, lk) })).filter(o => o.s || o.x.est).slice(0, 5);
+  const lookCard = look.length ? `<div class="sh"><h2>${t('attention')}</h2></div><section class="card">${look.map(({ x, s }) => s
+    ? `<div class="row sr" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t1">${esc(t('isThisSub', { n: s.name }))}</div><div class="t2">${esc(x.note || cn(x.cat))} · <span class="num">${fmt(x.amt)} AZN</span> · ${esc(dayLabel(x.d))}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="paylink" data-id="${s.id}" data-x="${x.id}">${t('yesPaid')}</button><button class="btn sm sec" data-act="notsub" data-id="${x.id}">${t('no')}</button></div></div>`
+    : `<button class="row" data-act="edit" data-id="${x.id}"><span class="ic w">${svg('alert')}</span><div class="grow"><div class="t1">${esc(t('checkAznT', { n: x.note || cn(x.cat) }))}</div><div class="t2">${esc(t('checkAznH', { o: fmt(x.orig) + ' ' + x.cur, a: fmt(x.amt) + ' AZN' }))}</div></div>${svg('chev', 'chev')}</button>`).join('')}</section>` : '';
   const g = {}; latest.forEach(x => (g[x.d] = g[x.d] || []).push(x));
   const groups = Object.keys(g).map(d => { const sp = sumE(g[d].filter(x => x.type === 'exp')); return `<div class="dayh"><span>${esc(dayLabel(d))}</span><span class="num">${sp ? '−' + fmt(sp) + ' AZN' : ''}</span></div><section class="card">${g[d].map(txRow).join('')}</section>`; }).join('');
   const left = `<div class="date">${esc(cap(fullDate(TODAY)))}</div><h1 class="lt">${t('home')}</h1>
@@ -485,6 +512,7 @@ function home() {
   ${readyMonth() ? `<button class="card pad sumcard" data-act="summary" data-v="${readyMonth()}"><span class="sico">${svg('spark')}</span><b>${t('sumCard', { m: monthName(new Date(+readyMonth().slice(0, 4), +readyMonth().slice(5, 7) - 1, 1)) })}</b>${svg('chev')}</button>` : ''}
   ${hero}${month}
   ${due.length ? `<section class="card">${due.map(subRow).join('')}</section>` : ''}
+  ${lookCard}
   ${pick.length ? `<div class="sh"><h2>${t('needsCatTitle')}</h2></div><p class="hint">${t('needsCatHint')}</p><section class="card">${pick.map(txRow).join('')}</section>` : ''}`;
   const right = `<div class="sh"><h2>${t('latest')}</h2>${latest.length ? `<button class="link" data-act="all">${t('seeAll')}</button>` : ''}</div>${latest.length ? groups : `<section class="card"><p class="empty para">${hw ? '—' : t('noEntries')}</p></section>`}`;
   return `${S.sample ? `<div class="card pad wrap" style="margin-top:8px"><div class="t1">${t('sampleOn')}</div><button class="btn" style="margin-top:8px" data-act="startown">${t('startOwn')}</button></div>` : ''}
@@ -510,10 +538,11 @@ function txPage() {
     : `<div class="selhead"><button class="link" data-act="back">‹ ${t('back')}</button>${txFiltered().length ? `<button class="link" data-act="selstart"><b>${t('selectB')}</b></button>` : ''}</div><h1 class="lt">${t('transactions')}</h1>`;
   const bar = sel ? `<div class="selbar"><span class="t2">${vis.length ? t('selSum', { n: vis.length, s: fmt(sumE(vis.filter(x => x.type === 'exp'))) + ' AZN' }) : t('tapSel')}</span><button class="btn danger" data-act="askdelsel"${vis.length ? '' : ' disabled'}>${vis.length ? t('delN', { n: vis.length }) : t('del')}</button></div>` : '';
   return `${top}${bar}
-  ${ui.f.cat ? `<div class="fpill"><span class="dot" style="background:${catCol(ui.f.cat)}"></span><b>${esc(cn(ui.f.cat))}</b><span class="t2 num">${esc(short(ui.f.d1))} – ${esc(short(ui.f.d2))}</span><button class="link" data-act="clrf">${t('clearFilter')}</button></div>` : ''}
+  ${ui.f.cat && ui.f.d1 ? `<div class="fpill"><span class="dot" style="background:${catCol(ui.f.cat)}"></span><b>${esc(cn(ui.f.cat))}</b><span class="t2 num">${esc(short(ui.f.d1))} – ${esc(short(ui.f.d2))}</span><button class="link" data-act="clrf">${t('clearFilter')}</button></div>` : ''}
   <input class="in search" type="search" id="q" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(ui.f.q)}">
   <div class="chips" role="group" aria-label="${t('wallet')}" style="margin-bottom:8px">${[['all', t('all')], ...S.wallets.filter(w => !w.hidden || w.id === ui.f.w).map(w => [w.id, wn(w.id)])].map(([v, l]) => `<button class="chip" data-act="fw" data-v="${v}" aria-pressed="${ui.f.w === v}">${esc(l)}</button>`).join('')}</div>
   <div class="segc" role="group" aria-label="${t('type')}">${[['all', t('all')], ['exp', t('expense')], ['inc', t('income')], ['tr', t('transfer')]].map(([v, l]) => `<button data-act="ft" data-v="${v}" aria-pressed="${ui.f.type === v}">${l}</button>`).join('')}</div>
+  <label class="catf"><span class="vh">${t('category')}</span><select class="in" id="fcat">${[['', t('allCats')], ...S.cats.filter(c => (ui.f.type === 'all' || ui.f.type === 'tr' || c.inc === (ui.f.type === 'inc')) && (!c.hidden || c.id === ui.f.cat)).map(c => [c.id, cn(c.id)])].map(([v, l]) => `<option value="${esc(v)}"${(ui.f.cat || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
   <div id="txl">${txList()}</div>`;
 }
 function txFiltered() {
@@ -1039,20 +1068,32 @@ function sheetEdit(q) {
   const fx = x.cur && x.cur !== 'AZN' && x.orig;
   const body = x.type === 'tr'
     ? `<div class="field"><span class="lab">${t('from')}</span>${wChips('sw1', q.w, t('from'))}</div><div class="field"><span class="lab">${t('to')}</span>${wChips('sto', q.to, t('to'))}</div>${q.w === q.to ? `<p class="negt hint">${t('sameWallet')}</p>` : ''}`
-    : `<div class="field"><label class="lab" for="f-note">${t('note')}</label><input class="in" id="f-note" data-in="note" value="${esc(q.note)}" autocomplete="off"></div>
-      <div class="field"><span class="lab">${t('category')}</span>${chips('scat', S.cats.filter(c => c.inc === (x.type === 'inc') && (!c.hidden || c.id === q.cat)).map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'))}</div>
+    : `${x.settle ? '' : `<div class="field"><span class="lab">${t('type')}</span>${chips('etype', [['exp', t('expense')], ['inc', t('income')]], q.type, t('type'))}</div>`}
+      <div class="field"><label class="lab" for="f-note">${t('place')}</label><input class="in" id="f-note" data-in="note" value="${esc(q.note)}" autocomplete="off"></div>
+      <div class="field"><label class="lab" for="f-memo">${t('memo')}</label><input class="in" id="f-memo" data-in="memo" value="${esc(q.memo)}" autocomplete="off"></div>
+      <div class="field"><label class="lab" for="f-tags">${t('tags')}</label><input class="in" id="f-tags" data-in="tags" value="${esc(q.tags)}" placeholder="${t('tagsHint')}" autocomplete="off"></div>
+      <div class="field"><span class="lab">${t('category')}</span>${chips('scat', S.cats.filter(c => c.inc === (q.type === 'inc') && (!c.hidden || c.id === q.cat)).map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'))}</div>
       <div class="field"><span class="lab">${t('wallet')}</span>${wChips('sw1', q.w, t('wallet'))}</div>
       ${x.settle ? `<div class="field"><label class="lab" for="f-fr">${t('friend')}</label><input class="in" id="f-fr" data-in="friend" value="${esc(q.friend)}"></div>` : ''}`;
   return head(t('edit')) + `<p class="t2 para">${x.type === 'exp' ? t('expense') : x.type === 'inc' ? t('income') : t('transfer')} · ${x.src === 'ap' ? t('src_ap') : x.src === 'sp' ? t('src_sp') : t('manual')}${fx ? ` · ${fmt(x.orig)} ${x.cur}` : ''}</p>
   <div class="field"><label class="lab" for="f-amt">${t('amount')}, AZN</label><input class="in num" id="f-amt" inputmode="decimal" data-in="amt" value="${esc(q.amt)}">${x.est ? `<p class="hint"><span class="pill warn">${svg('alert')}${t('checkAZN')}</span> ${t('aznCharged')}</p>` : ''}</div>${body}${dateField(q)}
-  <button class="btn wide" data-act="saveedit" ${x.type === 'tr' && q.w === q.to ? 'disabled' : ''}>${t('save')}</button><div style="height:10px"></div><button class="btn danger wide" data-act="deltx">${t('del')}</button>`;
+  <button class="btn wide" data-act="saveedit" ${x.type === 'tr' && q.w === q.to ? 'disabled' : ''}>${t('save')}</button>${x.type === 'exp' && !x.settle ? `<div style="height:10px"></div><button class="btn sec wide" data-act="splitopen">${t('split')}</button>` : ''}<div style="height:10px"></div><button class="btn danger wide" data-act="deltx">${t('del')}</button>`;
+}
+function sheetSplit(q) {
+  const x = S.tx.find(y => y.id === q.id); if (!x) return '';
+  const p = num(q.part), ok = p > 0 && p < x.amt && q.cat;
+  return head(t('split')) + `<p class="t2 para">${esc(t('splitIntro', { a: fmt(x.amt) + ' AZN' }))}</p>
+  <div class="field"><label class="lab" for="f-part">${t('splitPart')}</label><input class="in num" id="f-part" inputmode="decimal" data-in="part" value="${esc(q.part)}"></div>
+  <p class="hint" id="f-stays">${p > 0 && p < x.amt ? esc(t('splitStays', { a: fmt(x.amt - p) + ' AZN', c: cn(x.cat) })) : ''}</p>
+  <div class="field"><span class="lab">${t('category')}</span>${chips('scat', visCats(false).map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'))}</div>
+  <button class="btn wide" data-act="dosplit" ${ok ? '' : 'disabled'}>${t('splitDo')}</button>`;
 }
 function sheetPay(q) {
   const s = S.subs.find(y => y.id === q.id);
   return head(esc(s.name) + ': ' + t('markPaid')) + `<p class="t2 para">${subWhen(s)} · <span class="num">${fmt(s.price)} ${s.cur}</span></p>
   <div class="field"><span class="lab">${t('payFrom')}</span>${wChips('sw1', q.w, t('payFrom'))}</div>
-  ${s.cur !== 'AZN' ? `<div class="field"><label class="lab" for="f-azn">${t('aznCharged')}</label><input class="in num" id="f-azn" inputmode="decimal" data-in="azn" value="${esc(q.azn)}"></div>` : ''}
-  ${payDateField(q, s)}
+  ${s.cur !== 'AZN' && !q.x ? `<div class="field"><label class="lab" for="f-azn">${t('aznCharged')}</label><input class="in num" id="f-azn" inputmode="decimal" data-in="azn" value="${esc(q.azn)}"></div>` : ''}
+  ${q.x ? (() => { const x = S.tx.find(y => y.id === q.x); return x ? `<p class="hint para">${esc(t('useExisting', { n: x.note || s.name, a: fmt(x.amt) + ' AZN' }))}</p>` : ''; })() : payDateField(q, s)}
   <button class="btn wide" data-act="savepay">${t('markPaid')}</button>`;
 }
 function sheetSub(q) {
@@ -1067,9 +1108,10 @@ function sheetSub(q) {
 }
 function sheetWallets() {
   const b = bal();
-  return head(t('walletsCats')) + `<h2 class="h">${t('wallets')}</h2><section class="card">${S.wallets.map(w => `<button class="row" data-act="editwallet" data-v="${w.id}"><span class="ic w">${svg(w.kind === 'card' ? 'card' : 'cash')}</span><div class="grow"><div class="t1">${esc(wn(w.id))}</div>${w.hidden ? `<div class="t2">${t('hidden')}</div>` : ''}</div><div class="num amt">${fmt(b[w.id])} AZN</div>${svg('chev', 'chev')}</button>`).join('')}</section>
+  const grip = (kind, id, name) => `<span class="grip" data-drag="${kind}" data-v="${id}" role="button" tabindex="0" aria-label="${esc(t('moveH', { n: name }))}">⠿</span>`;
+  return head(t('walletsCats')) + `<p class="hint">${t('dragHint')}</p><h2 class="h">${t('wallets')}</h2><section class="card" data-list="w">${S.wallets.map(w => `<div class="drow" data-id="${w.id}">${grip('w', w.id, wn(w.id))}<button class="row" data-act="editwallet" data-v="${w.id}"><span class="ic w">${svg(w.kind === 'card' ? 'card' : 'cash')}</span><div class="grow"><div class="t1">${esc(wn(w.id))}</div>${w.hidden ? `<div class="t2">${t('hidden')}</div>` : ''}</div><div class="num amt">${fmt(b[w.id])} AZN</div>${svg('chev', 'chev')}</button></div>`).join('')}</section>
   <button class="btn sec" data-act="editwallet" data-v="">+ ${t('addWallet')}</button>
-  ${[[false, t('expense')], [true, t('income')]].map(([inc, l]) => `<h2 class="h" style="margin-top:18px">${l}</h2><section class="card">${S.cats.filter(c => c.inc === inc).map(c => `<button class="row" data-act="editcat" data-v="${c.id}">${catIc(c.id)}<div class="grow"><div class="t1">${esc(cn(c.id))}</div>${c.hidden ? `<div class="t2">${t('hidden')}</div>` : ''}</div>${svg('chev', 'chev')}</button>`).join('')}</section><button class="btn sec" data-act="editcat" data-v="" data-inc="${inc ? 1 : ''}">+ ${t('addCat')}</button>`).join('')}`;
+  ${[[false, t('expense')], [true, t('income')]].map(([inc, l]) => `<h2 class="h" style="margin-top:18px">${l}</h2><section class="card" data-list="c">${S.cats.filter(c => c.inc === inc).map(c => `<div class="drow" data-id="${c.id}">${grip('c', c.id, cn(c.id))}<button class="row" data-act="editcat" data-v="${c.id}">${catIc(c.id)}<div class="grow"><div class="t1">${esc(cn(c.id))}</div>${c.hidden ? `<div class="t2">${t('hidden')}</div>` : ''}</div>${svg('chev', 'chev')}</button></div>`).join('')}</section><button class="btn sec" data-act="editcat" data-v="" data-inc="${inc ? 1 : ''}">+ ${t('addCat')}</button>`).join('')}`;
 }
 function sheetWallet(q) {
   const w = q.id && walletById(q.id);
@@ -1331,7 +1373,7 @@ function renderSheet() {
   const q = ui.sheet;
   document.body.classList.toggle('locked', !!q);
   if (!q) { ov.innerHTML = ''; return; }
-  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'paydate' ? sheetPayDate(q) : q.kind === 'sub' ? sheetSub(q) : q.kind === 'summary' ? sheetSummary(q) : sheetSimple(q);
+  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'split' ? sheetSplit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'paydate' ? sheetPayDate(q) : q.kind === 'sub' ? sheetSub(q) : q.kind === 'summary' ? sheetSummary(q) : sheetSimple(q);
   const old = ov.querySelector('.sheet'), st = old ? old.scrollTop : 0, same = old && old.dataset.kind === q.kind;
   ov.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" data-kind="${q.kind}" style="${old ? 'animation:none' : ''}">${inner}</div>`;
   ov.querySelector('.sheet').scrollTop = same ? st : 0;
@@ -1381,6 +1423,7 @@ function render() {
   <div class="topbar" aria-hidden="true">${ui.page === 'tx' ? t('transactions') : ui.page === 'stats' ? t('stats') : t(ui.tab)}</div>
   <main class="scr${ui.tab === 'home' && !ui.page ? ' wide' : ''}" id="scr">${scr}</main>
   <button class="fab" data-act="add" data-lp="menu" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${t('add')}</span></button>
+  ${ui.txMenu ? `<div class="mscrim" data-act="closetxmenu"></div><div class="addmenu txmenu" role="menu" style="top:${ui.txMenu.top}px;left:${ui.txMenu.left}px;right:auto;bottom:auto">${[['edit', t('edit'), 'chev'], ['sel', t('selectB'), 'check'], ['del', t('del'), 'x']].map(([v, l, ic]) => `<button role="menuitem" data-act="txmenu" data-v="${v}" data-id="${ui.txMenu.id}"${v === 'del' ? ' style="color:var(--neg)"' : ''}>${svg(ic, 'ico')}${l}</button>`).join('')}</div>` : ''}
   ${ui.addMenu ? `<div class="mscrim" data-act="closemenu"></div><div class="addmenu" role="menu" aria-label="${t('add')}">${[['exp', t('expense'), 'arrup'], ['inc', t('income'), 'arrdn'], ['tr', t('transfer'), 'tr']].map(([v, l, ic]) => `<button role="menuitem" data-act="addtype" data-v="${v}">${svg(ic, 'ico')}${l}</button>`).join('')}</div>` : ''}`;
   document.body.classList.toggle('selmode', !!(ui.sel && ui.page === 'tx'));
   renderSheet(); renderToast(); persist();
@@ -1406,13 +1449,47 @@ function longPress(el) {
   lpDone = el; lpAt = Date.now();
   if (el.dataset.lp === 'clear' && ui.sheet) { ui.sheet.amt = ''; ui.sheet.azn = ''; renderSheet(); }
   if (el.dataset.lp === 'menu') { ui.addMenu = true; render(); }
+  if (el.dataset.lp === 'txmenu') { const r = el.getBoundingClientRect(); ui.txMenu = { id: +el.dataset.id, top: Math.min(r.bottom - 6, innerHeight - 180), left: Math.min(Math.max(12, (lpX || r.left + 40) - 20), innerWidth - 220) }; render(); }
 }
+let lpX = 0;
 document.addEventListener('pointerdown', e => {
-  const el = e.target.closest('[data-lp]'); clearTimeout(lpTimer); lpDone = null; if (!el || e.button > 0) return;
+  const el = e.target.closest('[data-lp]'); clearTimeout(lpTimer); lpDone = null; lpX = e.clientX; if (!el || e.button > 0) return;
   lpTimer = setTimeout(() => longPress(el), 500);
 });
 ['pointerup', 'pointercancel', 'scroll'].forEach(n => document.addEventListener(n, () => clearTimeout(lpTimer), true));
-document.addEventListener('contextmenu', e => { const el = e.target.closest('[data-lp]'); if (el) { e.preventDefault(); clearTimeout(lpTimer); if (!lpDone) { longPress(el); if (e.button === 2) lpDone = null; } } });
+document.addEventListener('contextmenu', e => { lpX = e.clientX; const el = e.target.closest('[data-lp]'); if (el) { e.preventDefault(); clearTimeout(lpTimer); if (!lpDone) { longPress(el); if (e.button === 2) lpDone = null; } } });
+
+/* ---------- drag to reorder wallets and categories (Wallets & categories sheet) ---------- */
+let drag = null;
+function moveItem(kind, id, toId, after) {
+  const arr = kind === 'w' ? S.wallets : S.cats, from = arr.findIndex(x => String(x.id) === String(id));
+  if (from < 0 || String(id) === String(toId)) return false;
+  const [it] = arr.splice(from, 1); let to = arr.findIndex(x => String(x.id) === String(toId)); if (to < 0) { arr.splice(from, 0, it); return false; }
+  arr.splice(after ? to + 1 : to, 0, it); return true;
+}
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-drag]'); if (!g) return;
+  e.preventDefault(); const row = g.closest('.drow'), list = g.closest('[data-list]');
+  drag = { kind: g.dataset.drag, id: g.dataset.v, row, list, y0: e.clientY, before: snap() }; row.classList.add('dragging'); g.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; drag.row.style.transform = `translateY(${e.clientY - drag.y0}px)`;
+  const rows = [...drag.list.querySelectorAll('.drow')].filter(r => r !== drag.row);
+  rows.forEach(r => r.classList.remove('dropb', 'dropa'));
+  const over = rows.find(r => { const b = r.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; });
+  if (over) { const b = over.getBoundingClientRect(); drag.to = over.dataset.id; drag.after = e.clientY > b.top + b.height / 2; over.classList.add(drag.after ? 'dropa' : 'dropb'); } else drag.to = null;
+});
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => {
+  if (!drag) return; const d = drag; drag = null;
+  if (d.to && moveItem(d.kind, d.id, d.to, d.after)) { toast(t('savedT'), d.before); persist(); }
+  renderSheet();
+}));
+// Keyboard: arrow keys on a grip move the item one place.
+document.addEventListener('keydown', e => {
+  const g = e.target.closest && e.target.closest('[data-drag]'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault(); const row = g.closest('.drow'), sib = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling; if (!sib) return;
+  const before = snap(); if (moveItem(g.dataset.drag, g.dataset.v, sib.dataset.id, e.key === 'ArrowDown')) { toast(t('savedT'), before); persist(); renderSheet(); const n = document.querySelector(`[data-drag="${g.dataset.drag}"][data-v="${g.dataset.v}"]`); if (n) n.focus(); }
+}, true);
 
 /* ---------- actions ---------- */
 document.addEventListener('click', e => {
@@ -1423,7 +1500,7 @@ document.addEventListener('click', e => {
   const fk = a + '|' + (v ?? '');
   let full = true;
   switch (a) {
-    case 'tab': ui.tab = v; ui.page = null; ui.sel = null; scrollTop(); break;
+    case 'tab': ui.tab = v; ui.page = null; ui.sel = null; ui.txMenu = null; scrollTop(); break;
     case 'add': ui.addMenu = false; openAdd(); break;
     case 'wallet': ui.page = 'tx'; ui.f = { w: v, type: 'all', q: '' }; scrollTop(); break;
     case 'all': ui.page = 'tx'; ui.f = { w: ui.tab === 'home' && ui.homeW && walletById(ui.homeW) ? ui.homeW : 'all', type: 'all', q: '' }; scrollTop(); break;
@@ -1449,13 +1526,32 @@ document.addEventListener('click', e => {
     }
     case 'fw': ui.f.w = v; break;
     case 'ft': ui.f.type = v; break;
-    case 'edit': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x) return; ui.sheet = { kind: 'edit', id: x.id, amt: x.amt.toFixed(2), cat: x.cat, w: x.w, to: x.to, note: x.note || '', friend: x.friend || '', d: x.d, t: x.t }; break; }
+    case 'edit': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x) return; ui.sheet = { kind: 'edit', id: x.id, type: x.type, amt: x.amt.toFixed(2), cat: x.cat, w: x.w, to: x.to, note: x.note || '', memo: x.memo || '', tags: x.tags || '', friend: x.friend || '', d: x.d, t: x.t }; break; }
+    case 'etype': if (q.type !== v) { q.type = v; const c = visCats(v === 'inc'); q.cat = (c.find(y => y.id === (v === 'inc' ? 'otherIn' : 'other')) || c[0] || {}).id; } full = false; break;
+    case 'splitopen': ui.sheet = { kind: 'split', id: q.id, part: '', cat: null }; break;
+    case 'dosplit': {
+      const x = S.tx.find(y => y.id === q.id), p = r2(num(q.part)); if (!x || !(p > 0 && p < x.amt) || !q.cat) return;
+      const before = snap(), share = x.orig ? r2(x.orig * p / x.amt) : undefined;
+      S.tx.push({ id: S.nextId++, d: x.d, t: x.t, type: 'exp', cat: q.cat, amt: p, cur: x.cur, orig: share, w: x.w, note: x.note, memo: x.memo, src: x.src });
+      if (share !== undefined) x.orig = r2(x.orig - share);
+      x.amt = r2(x.amt - p); commit(t('splitDone'), before); return;
+    }
+    case 'txmenu': ui.txMenu = null; { const id = +el.dataset.id;
+      if (v === 'edit') { const b = document.createElement('button'); b.dataset.act = 'edit'; b.dataset.id = id; document.body.appendChild(b); b.click(); b.remove(); return; }
+      if (v === 'sel') { if (ui.page !== 'tx') { ui.page = 'tx'; ui.f = { w: 'all', type: 'all', q: '' }; scrollTop(); } ui.sel = [id]; break; }
+      if (v === 'del') { const before = snap(); S.tx = S.tx.filter(y => y.id !== id); commit(t('deleted'), before); return; }
+      break; }
+    case 'closetxmenu': ui.txMenu = null; break;
     case 'pay': {
       const s = S.subs.find(y => y.id === +el.dataset.id), w = walletById(s.w) && !walletById(s.w).hidden ? s.w : (visWallets()[0] || {}).id;
       // An AZN bill is recorded straight away; a bill in another currency asks first what the bank took in AZN.
+      const ex = existingPay(s);
+      if (ex) { ui.sheet = { kind: 'pay', id: s.id, w: ex.w, x: ex.id }; break; }
       if (s.cur === 'AZN') { const before = snap(); payNow(s, w, s.price); commit(t('markedPaid', { n: s.name }), before); return; }
       ui.sheet = { kind: 'pay', id: s.id, w, azn: subAzn(s).toFixed(2), azn0: subAzn(s).toFixed(2), d: payDay(s) }; break;
     }
+    case 'paylink': { const s = S.subs.find(y => y.id === +el.dataset.id); ui.sheet = { kind: 'pay', id: s.id, w: (S.tx.find(y => y.id === +el.dataset.x) || {}).w, x: +el.dataset.x }; break; }
+    case 'notsub': { const x = S.tx.find(y => y.id === +el.dataset.id); if (x) { const before = snap(); x.nosub = true; commit(t('savedT'), before); } return; }
     case 'paydate': { const s = S.subs.find(y => y.id === +el.dataset.id); ui.sheet = { kind: 'paydate', id: s.id, d: s.paid[YM] || payDay(s) }; break; }
     case 'savepaydate': {
       // Moves the payment entry; syncSubs then moves the subscription's paid date with it.
@@ -1513,6 +1609,8 @@ document.addEventListener('click', e => {
     case 'saveedit': {
       const x = S.tx.find(y => y.id === q.id), before = snap(); const n = num(q.amt); if (n > 0) x.amt = r2(n);
       delete x.est; // saving the entry confirms the AZN amount
+      if (x.type !== 'tr' && q.type && q.type !== x.type) x.type = q.type;
+      if (x.type !== 'tr') { x.memo = (q.memo || '').trim(); x.tags = (q.tags || '').split(',').map(s => s.trim()).filter(Boolean).join(', '); }
       let msg = t('savedT');
       x.d = q.d || x.d; if (q.t) x.t = q.t;
       if (x.type === 'tr') { x.w = q.w; x.to = q.to; }
@@ -1526,6 +1624,8 @@ document.addEventListener('click', e => {
     case 'deltx': { const before = snap(); S.tx = S.tx.filter(y => y.id !== q.id); commit(t('deleted'), before); return; }
     case 'savepay': {
       const s = S.subs.find(y => y.id === q.id), before = snap(); const fx = s.cur !== 'AZN';
+      const ex = q.x && S.tx.find(y => y.id === q.x);
+      if (ex) { if (q.w) ex.w = q.w; payWith(s, ex); commit(t('markedPaid', { n: s.name }), before); return; }
       payNow(s, q.w, fx ? num(q.azn) || subAzn(s) : s.price, !num(q.azn) || q.azn === q.azn0, q.d && q.d <= TD && q.d >= YM + '-01' ? q.d : payDay(s)); commit(t('markedPaid', { n: s.name }), before); return;
     }
     case 'newsub': ui.sheet = { kind: 'sub', name: '', price: '', cur: 'AZN', day: TODAY.getDate(), w: (visWallets()[0] || {}).id, cat: 'subs' }; break;
@@ -1661,6 +1761,9 @@ document.addEventListener('input', e => {
   if (el.dataset.rate) { q.r[el.dataset.rate] = el.value; return; }
   if (el.dataset.in) {
     q[el.dataset.in] = el.value;
+    if (q.kind === 'split') { const x = S.tx.find(y => y.id === q.id), p = num(q.part), st = document.getElementById('f-stays'), b = document.querySelector('[data-act="dosplit"]');
+      if (st) st.textContent = p > 0 && p < x.amt ? t('splitStays', { a: fmt(x.amt - p) + ' AZN', c: cn(x.cat) }) : '';
+      if (b) b.disabled = !(p > 0 && p < x.amt && q.cat); return; }
     // A new subscription takes its category from the name (Azercell → Bills) until one is picked.
     if (q.kind === 'sub' && el.dataset.in === 'name' && !q.catPicked) { const c = suggestCat(el.value, false); if (c && c !== q.cat) { q.cat = c; renderSheet(); const n = document.getElementById('f-n'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } }
     if (el.dataset.in === 'azn') { const pl = el.parentNode.querySelector('.pill'); if (pl) pl.hidden = !!el.value; }
@@ -1673,6 +1776,7 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'fcat') { ui.f.cat = e.target.value || undefined; if (!ui.f.cat) { delete ui.f.d1; delete ui.f.d2; } render(); return; }
   const el = e.target, q = ui.sheet; if (!q) return;
   if (el.dataset.impcat) { q.cmap[el.dataset.impcat] = el.value; return; }
   if (el.dataset.in) { q[el.dataset.in] = el.value; if (el.dataset.in === 'd' && el.value) { if (el.value > TD) q.d = TD; renderSheet(); } }
@@ -1680,6 +1784,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (!ui.sheet) {
     if (e.key === 'Escape' && ui.addMenu) { ui.addMenu = false; render(); return; }
+    if (e.key === 'Escape' && ui.txMenu) { ui.txMenu = null; render(); return; }
     // On a computer, N opens Quick Add (when not typing somewhere).
     if ((e.key === 'n' || e.key === 'N') && S.onboarded && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) {
       e.preventDefault(); ui.addMenu = false; openAdd(); render();
