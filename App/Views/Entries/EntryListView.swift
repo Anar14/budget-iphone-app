@@ -14,6 +14,10 @@ struct EntryListView: View {
     @State private var categoryID: UUID?
     @State private var search = ""
     @State private var editing: Entry?
+    /// Select mode: tick rows, then delete them together.
+    @State private var selecting = false
+    @State private var selected: Set<UUID> = []
+    @State private var confirmDelete = false
     /// Set when opened from a report: only this stretch of days, shown as a pill that clears it.
     @State private var period: Period?
     private let periodTitle: String
@@ -47,6 +51,20 @@ struct EntryListView: View {
             }
             return true
         }
+    }
+
+    /// Selected rows that the current filters still show: only these are deleted.
+    private var selectedEntries: [Entry] { filtered.filter { selected.contains($0.id) } }
+    private var allSelected: Bool { !filtered.isEmpty && filtered.allSatisfy { selected.contains($0.id) } }
+
+    private func setSelecting(_ on: Bool, with first: Entry? = nil) {
+        selecting = on
+        selected = first.map { [$0.id] } ?? []
+        undo.hidesAddButton = on
+    }
+
+    private func toggle(_ e: Entry) {
+        if selected.contains(e.id) { selected.remove(e.id) } else { selected.insert(e.id) }
     }
 
     struct DayGroup: Identifiable {
@@ -94,10 +112,22 @@ struct EntryListView: View {
 
                     VStack(spacing: 0) {
                         ForEach(group.items) { e in
-                            Button { editing = e } label: { EntryRow(entry: e) }
+                            Button { if selecting { toggle(e) } else { editing = e } } label: {
+                                HStack(spacing: 12) {
+                                    if selecting {
+                                        Image(systemName: selected.contains(e.id) ? "checkmark.circle.fill" : "circle")
+                                            .font(.title2)
+                                            .foregroundStyle(selected.contains(e.id) ? Color.brand : Color.secondary)
+                                            .accessibilityHidden(true)
+                                    }
+                                    EntryRow(entry: e)
+                                }
+                            }
                                 .buttonStyle(.plain)
+                                .accessibilityAddTraits(selecting && selected.contains(e.id) ? .isSelected : [])
                                 .contextMenu {
                                     Button(L.t("common.edit")) { editing = e }
+                                    Button(L.t("list.select")) { setSelecting(true, with: e) }
                                     Button(L.t("common.delete"), role: .destructive) {
                                         EntryService.delete([e], context, undo: undo)
                                     }
@@ -115,9 +145,62 @@ struct EntryListView: View {
             .padding(.bottom, 100)
         }
         .background(Color.screen)
-        .navigationTitle(walletTitle)
+        .navigationTitle(selecting ? (selected.isEmpty ? L.t("list.selectItems") : L.t("list.selected", String(selectedEntries.count))) : walletTitle)
         .searchable(text: $search, prompt: L.t("list.search"))
         .sheet(item: $editing) { e in EditEntryView(entry: e) }
+        .navigationBarBackButtonHidden(selecting)
+        .toolbar {
+            if selecting {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(allSelected ? L.t("list.deselectAll") : L.t("list.selectAll")) {
+                        selected = allSelected ? [] : Set(filtered.map(\.id))
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L.t("common.done")) { setSelecting(false) }.fontWeight(.semibold)
+                }
+            } else if !filtered.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L.t("list.select")) { setSelecting(true) }
+                }
+            }
+        }
+        .toolbar(selecting ? .hidden : .automatic, for: .tabBar)
+        .safeAreaInset(edge: .bottom) {
+            if selecting { selectionBar }
+        }
+        .confirmationDialog(L.t("list.deleteConfirm", String(selectedEntries.count)), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L.t("list.deleteN", String(selectedEntries.count)), role: .destructive) {
+                EntryService.delete(selectedEntries, context, undo: undo)
+                setSelecting(false)
+            }
+            Button(L.t("common.cancel"), role: .cancel) {}
+        }
+        .onDisappear { if selecting { setSelecting(false) } }
+    }
+
+    private var selectionBar: some View {
+        let items = selectedEntries
+        let spent = items.filter { $0.kind == .expense }.reduce(0) { $0 + $1.amountMinor }
+        return HStack(spacing: 12) {
+            Text(items.isEmpty ? L.t("list.tapToSelect") : L.t("list.selectedSum", String(items.count), L.money(spent)))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button(role: .destructive) { confirmDelete = true } label: {
+                Label(items.isEmpty ? L.t("common.delete") : L.t("list.deleteN", String(items.count)), systemImage: "trash")
+                    .font(.body.weight(.semibold))
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .foregroundStyle(.white)
+                    .background(items.isEmpty ? Color.secondary.opacity(0.4) : Color.negative, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(items.isEmpty)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
     }
 
     private var walletTitle: String {

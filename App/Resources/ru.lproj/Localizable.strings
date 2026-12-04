@@ -130,6 +130,15 @@
 "list.search" = "Поиск";
 "list.empty" = "Здесь ничего нет";
 "list.allCategories" = "Все категории";
+"list.select" = "Выбрать";
+"list.selectItems" = "Выберите операции";
+"list.selected" = "Выбрано: %@";
+"list.selectAll" = "Выбрать все";
+"list.deselectAll" = "Снять выбор";
+"list.tapToSelect" = "Нажмите на операции, чтобы выбрать";
+"list.selectedSum" = "Выбрано: %1$@ · расход %2$@";
+"list.deleteN" = "Удалить (%@)";
+"list.deleteConfirm" = "Удалить операции (%@)? Балансы и отчёты обновятся.";
 "subs.overdue" = "Просрочено";
 "subs.upcoming" = "Предстоящие";
 "subs.paidMonth" = "Оплачено в этом месяце";
