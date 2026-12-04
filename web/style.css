@@ -442,3 +442,12 @@ svg.ph{fill:currentColor!important;stroke:none!important}
 .wl{font-size:.72em;color:var(--mute);margin:3px 0 -1.6em}
 .wd.on .wl{color:var(--ink);font-weight:700}
 .sumcard .grow .t2{display:block}
+/* Reports: a picked day in the totals card, places that open */
+.sumday{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sumday .link.mini{min-height:28px}
+.pgrp>.row{border-top:1px solid var(--line)}
+.pgrp:first-child>.row{border-top:0}
+.pgrp>.row.on{border-top-color:transparent}
+.place .chev{flex:none}
+.shsub{display:inline-flex;align-items:center;gap:6px;font-size:.7em;font-weight:600;color:var(--mute);margin-left:6px;vertical-align:middle}
+.shsub .dot{width:10px;height:10px;border-radius:50%}

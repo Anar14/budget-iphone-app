@@ -22,6 +22,8 @@ struct ReportsView: View {
     @State private var pickedDay: Date?
     /// When the bars were last scrubbed, so that a scrub is not also taken as a swipe to another month.
     @State private var lastScrub = Date.distantPast
+    /// The place opened in "Top places" (its payments show under it).
+    @State private var pickedPlace: String?
     /// Which side the new period slides in from.
     @State private var direction: Edge = .trailing
     /// Set from outside (the monthly summary) to open a given month.
@@ -81,8 +83,8 @@ struct ReportsView: View {
                 categoryCard(s, colors: colors)
                 if kind == .day {
                     dayEntries
-                } else if !s.topMerchants.isEmpty {
-                    topPlaces(s)
+                } else {
+                    topPlaces(s, colors: colors)
                 }
             }
             .padding(.horizontal, 16)
@@ -140,6 +142,7 @@ struct ReportsView: View {
             anchor = period.shifted(by: step, calendar: calendar).start
             selectedCategory = nil
             pickedDay = nil
+            pickedPlace = nil
         }
     }
 
@@ -159,36 +162,92 @@ struct ReportsView: View {
         jump = nil
     }
 
-    private func topPlaces(_ s: ReportSummary) -> some View {
-        let top = Array(s.topMerchants.prefix(3))
+    /// Places for the picked category (or all spending), with the entries behind each.
+    private func places(_ s: ReportSummary) -> [(name: String, amountMinor: Int, entries: [Entry])] {
+        var groups: [String: (name: String, amount: Int, list: [Entry])] = [:]
+        for e in entries where e.kind == .expense && !e.isSettleUp && period.contains(e.date) {
+            if let sel = selectedCategory, (e.category?.id.uuidString ?? "") != sel { continue }
+            let name = e.merchant.isEmpty ? e.note : e.merchant
+            let key = MerchantNormalizer.key(name)
+            guard !key.isEmpty else { continue }
+            let g = groups[key]
+            groups[key] = (g?.name ?? name, (g?.amount ?? 0) + e.amountMinor, (g?.list ?? []) + [e])
+        }
+        return groups.values
+            .sorted { $0.amount != $1.amount ? $0.amount > $1.amount : $0.name < $1.name }
+            .prefix(selectedCategory == nil ? 3 : 6)
+            .map { (name: $0.name, amountMinor: $0.amount, entries: Array($0.list.reversed())) }
+    }
+
+    /// "Top places": follows the category picked above, and each place opens to show its payments.
+    @ViewBuilder private func topPlaces(_ s: ReportSummary, colors: [String: String]) -> some View {
+        let top = places(s)
         let most = max(1, top.first?.amountMinor ?? 1)
-        return VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(text: L.t("reports.topPlaces"))
-            ForEach(Array(top.enumerated()), id: \.offset) { i, m in
-                HStack(spacing: 12) {
-                    Text("\(i + 1)")
-                        .font(.subheadline.weight(.bold))
-                        .frame(width: 30, height: 30)
-                        .foregroundStyle(i == 0 ? Color.goldText : Color.secondary)
-                        .background(i == 0 ? Color.goldTint : Color.chip, in: Circle())
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(m.name).font(.body.weight(.semibold)).lineLimit(1)
-                            Spacer()
-                            Text(L.number(m.amountMinor)).font(.body.weight(.semibold)).monospacedDigit()
-                        }
-                        HStack(spacing: 8) {
-                            Text(visitsText(m.visits)).font(.footnote).foregroundStyle(.secondary)
-                            Meter(value: Double(m.amountMinor) / Double(most), color: i == 0 ? Color.gold : Color.brandFill.opacity(0.5), height: 4)
-                        }
+        let tint = selectedCategory.map { Color(hex: colors[$0] ?? "5C636E") }
+        if !top.isEmpty || selectedCategory != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    SectionTitle(text: L.t("reports.topPlaces"))
+                    if let sel = selectedCategory {
+                        Circle().fill(tint ?? .secondary).frame(width: 9, height: 9)
+                        Text(category(sel)?.displayName ?? L.t("cat.other")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                     }
                 }
-                .frame(minHeight: 56)
-                .accessibilityElement(children: .combine)
-                if i < top.count - 1 { Divider() }
+                if top.isEmpty, let sel = selectedCategory {
+                    Text(L.t("reports.noPlaces", category(sel)?.displayName ?? L.t("cat.other")))
+                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
+                }
+                ForEach(Array(top.enumerated()), id: \.offset) { i, m in
+                    let open = pickedPlace == m.name
+                    Button {
+                        withAnimation(.snappy(duration: 0.25)) { pickedPlace = open ? nil : m.name }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text("\(i + 1)")
+                                .font(.subheadline.weight(.bold))
+                                .frame(width: 30, height: 30)
+                                .foregroundStyle(i == 0 ? Color.goldText : Color.secondary)
+                                .background(i == 0 ? Color.goldTint : Color.chip, in: Circle())
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(m.name).font(.body.weight(.semibold)).lineLimit(1)
+                                    Spacer()
+                                    Text(L.number(m.amountMinor)).font(.body.weight(.semibold)).monospacedDigit()
+                                }
+                                HStack(spacing: 8) {
+                                    Text(visitsText(m.entries.count)).font(.footnote).foregroundStyle(.secondary)
+                                    Meter(value: Double(m.amountMinor) / Double(most),
+                                          color: tint ?? (i == 0 ? Color.gold : Color.brandFill.opacity(0.5)), height: 4)
+                                }
+                            }
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                .rotationEffect(.degrees(open ? 90 : 0))
+                        }
+                        .frame(minHeight: 56)
+                        .padding(.horizontal, open ? 8 : 0)
+                        .background(open ? Color.chip : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .padding(.horizontal, open ? -8 : 0)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(open ? .isSelected : [])
+                    if open {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(m.entries) { e in
+                                Button { editing = e } label: { EntryRow(entry: e) }.buttonStyle(.plain)
+                                Divider()
+                            }
+                        }
+                        .padding(.leading, 12)
+                        .overlay(alignment: .leading) { Rectangle().fill(Color.secondary.opacity(0.25)).frame(width: 2) }
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                    if i < top.count - 1 { Divider() }
+                }
             }
+            .card()
         }
-        .card()
     }
 
     private func visitsText(_ n: Int) -> String {
@@ -213,6 +272,77 @@ struct ReportsView: View {
     /// The spent figure big, the change against the same days before, then income and saved small.
     private func totalsCard(_ s: ReportSummary, colors: [String: String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let day = pickedDay, kind != .day {
+                daySummary(day, s)
+            } else {
+                periodSummary(s)
+            }
+            if kind != .day {
+                Divider().padding(.vertical, 4)
+                Text(L.t("reports.dailyAvg", L.number(s.dailyAverageMinor)))
+                    .font(.footnote).foregroundStyle(.secondary)
+                bars(s)
+                dayReadout(colors: colors)
+            }
+        }
+        .animation(.snappy(duration: 0.3), value: pickedDay)
+        .padding(.vertical, 10)
+        .card()
+    }
+
+    /// The top of the totals card for a day picked on the bars: that day's spending against the period's
+    /// daily average and the daily budget, and its income and savings.
+    @ViewBuilder private func daySummary(_ day: Date, _ s: ReportSummary) -> some View {
+        let list = entries.filter { calendar.isDate($0.date, inSameDayAs: day) }
+        let spent = list.filter { $0.kind == .expense }.reduce(0) { $0 + $1.amountMinor }
+        let income = list.filter { $0.kind == .income }.reduce(0) { $0 + $1.amountMinor }
+        let count = list.filter { $0.kind == .expense }.count
+        let avg = s.dailyAverageMinor
+        HStack {
+            Text(L.t("reports.spent") + " · " + L.dayTitle(day)).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            Spacer()
+            Button {
+                withAnimation(.snappy(duration: 0.3)) { pickedDay = nil }
+            } label: {
+                Label(L.t("reports.wholePeriod"), systemImage: "xmark").font(.footnote.weight(.semibold))
+            }
+        }
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(L.number(spent))
+                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(spent)))
+                .minimumScaleFactor(0.6).lineLimit(1)
+            Text("AZN").font(.headline).foregroundStyle(.secondary)
+            Spacer(minLength: 4)
+            if avg > 0 && spent > 0 {
+                let pct = Int((Double(spent - avg) / Double(avg) * 100).rounded())
+                Pill(text: "\(pct > 0 ? "+" : (pct < 0 ? "−" : ""))\(abs(pct))%",
+                     systemImage: pct > 0 ? "arrow.up" : (pct < 0 ? "arrow.down" : nil),
+                     color: pct > 0 ? .warning : .positive,
+                     background: pct > 0 ? .warningTint : .positiveTint)
+                    .accessibilityLabel(L.t("reports.vsDayAvg", "\(pct)%"))
+            }
+        }
+        .accessibilityElement(children: .combine)
+        Text(dayLine(spent: spent, count: count, day: day, avg: avg))
+            .font(.footnote).foregroundStyle(.secondary)
+        HStack(alignment: .top) {
+            figure(L.t("common.income"), "+" + L.number(income), color: .positive)
+            figure(L.t("reports.saved"), L.number(income - spent), color: income - spent < 0 ? .negative : .primary)
+        }
+        .padding(.top, 4)
+    }
+
+    private func dayLine(spent: Int, count: Int, day: Date, avg: Int) -> String {
+        var parts = [L.t("reports.payCount", "\(count)")]
+        if let daily = dailyBudgetMinor {
+            parts.append(spent > daily ? L.t("reports.overDayBudget", L.number(spent - daily)) : L.t("reports.underDayBudget", L.number(daily - spent)))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    @ViewBuilder private func periodSummary(_ s: ReportSummary) -> some View {
             Text(L.t("reports.spent")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(L.number(s.spentMinor, fraction: 0))
@@ -239,16 +369,6 @@ struct ReportsView: View {
                 figure(L.t("reports.saved"), L.number(s.savedMinor, fraction: 0), color: s.savedMinor < 0 ? .negative : .primary)
             }
             .padding(.top, 4)
-            if kind != .day {
-                Divider().padding(.vertical, 4)
-                Text(L.t("reports.dailyAvg", L.number(s.dailyAverageMinor)))
-                    .font(.footnote).foregroundStyle(.secondary)
-                bars(s)
-                dayReadout(colors: colors)
-            }
-        }
-        .padding(.vertical, 10)
-        .card()
     }
 
     /// Spending against the same stretch of the previous period: green when lower, amber when higher.
@@ -417,7 +537,10 @@ struct ReportsView: View {
     }
 
     private func toggle(_ id: String) {
-        withAnimation(.snappy(duration: 0.25)) { selectedCategory = selectedCategory == id ? nil : id }
+        withAnimation(.snappy(duration: 0.25)) {
+            selectedCategory = selectedCategory == id ? nil : id
+            pickedPlace = nil
+        }
     }
 
     /// A ring of where the money went, then one row per category. A slice and its row go together:
@@ -462,7 +585,7 @@ struct ReportsView: View {
             guard let new, let id = categoryAt(new, in: s) else { return }
             // A new touch on the picked slice lets it go; sliding the finger round picks as it goes.
             if old == nil { toggle(id) } else if id != selectedCategory {
-                withAnimation(.snappy(duration: 0.25)) { selectedCategory = id }
+                withAnimation(.snappy(duration: 0.25)) { selectedCategory = id; pickedPlace = nil }
             }
         }
         .sensoryFeedback(.selection, trigger: selectedCategory)

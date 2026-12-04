@@ -164,6 +164,12 @@
 "reports.seeAllN" = "Показать все (%@)";
 "reports.cmpFew" = "За %@ слишком мало данных для сравнения.";
 "reports.tapSlice" = "Нажмите на сегмент или строку, чтобы увидеть платежи.";
+"reports.wholePeriod" = "Весь период";
+"reports.vsDayAvg" = "%@ к среднему за день";
+"reports.payCount" = "платежей: %@";
+"reports.overDayBudget" = "на %@ AZN больше дневного бюджета";
+"reports.underDayBudget" = "на %@ AZN меньше дневного бюджета";
+"reports.noPlaces" = "Для «%@» мест нет.";
 "reports.byCategory" = "По категориям";
 "reports.vs" = "Сравнение с периодом %@";
 "reports.topPlaces" = "Где тратили больше всего";

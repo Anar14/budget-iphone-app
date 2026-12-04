@@ -164,6 +164,12 @@
 "reports.seeAllN" = "See all (%@)";
 "reports.cmpFew" = "Too little history for %@ to compare.";
 "reports.tapSlice" = "Tap a slice or a row to see its payments.";
+"reports.wholePeriod" = "Whole period";
+"reports.vsDayAvg" = "%@ vs daily average";
+"reports.payCount" = "%@ payments";
+"reports.overDayBudget" = "%@ AZN over the daily budget";
+"reports.underDayBudget" = "%@ AZN under the daily budget";
+"reports.noPlaces" = "No places recorded for %@.";
 "reports.byCategory" = "By category";
 "reports.vs" = "Change compared with %@";
 "reports.topPlaces" = "Top places";
