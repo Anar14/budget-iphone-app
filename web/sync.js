@@ -337,8 +337,8 @@ async function round(manual) {
   for (const [cid, r] of out) { const h = recHash(r); if (st.base[cid] !== h) ch.push({ cid, k: r.k, d: r.d, h }); }
   const gone = Object.keys(st.base).filter(cid => !out.has(cid));
   if (gone.length > 20 && gone.length > Object.keys(st.base).length / 2) {
-    // Most things vanished at once (a restored backup, say). Join the two sides again rather than delete them from the account.
-    st.linked = false; save(SYNC_KEY, st); return round(manual);
+    // Most things vanished at once (a restored backup, say). Don't delete them from the account and don't join the two: link again and ask.
+    save(OWNER_KEY, null); st.linked = false; save(SYNC_KEY, st); return round(manual);
   }
   for (const cid of gone) ch.push({ cid, k: st.base[cid].split(':')[0], x: true });
   if (added) host.save();
@@ -468,8 +468,8 @@ const api = {
   changed(json) { if (json === lastJson) return; lastJson = json; if (!ON || !auth) return; if (busy) again = true; else schedule(2500); },
   /** Erasing this device: stop syncing first so the account keeps its copy. */
   beforeErase() { if (auth) signOut(false); },
-  /** A restored backup is joined with the account instead of replacing it. */
-  relink() { const st = load(SYNC_KEY); if (st) { st.linked = false; save(SYNC_KEY, st); } },
+  /** A restored backup is new data on this device, signed in or not: the next link asks before touching it, never joins it with the account. */
+  relink() { save(OWNER_KEY, null); const st = load(SYNC_KEY); if (st) { st.linked = false; save(SYNC_KEY, st); } },
   // for tests
   _finishSignIn: finishSignIn, _sync: sync, _records: S => records(S).out, _host: host,
 };
