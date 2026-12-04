@@ -64,7 +64,10 @@ struct RootView: View {
             // qepikqurus://add from the Home Screen widget.
             if url.host == "add" { addKind = .expense }
         }
-        .task { showSummaryIfDue() }
+        .task {
+            EntryService.repairFakeCurrencies(context)
+            showSummaryIfDue()
+        }
         .fullScreenCover(isPresented: Binding(get: { !settings.onboardingDone }, set: { _ in })) {
             OnboardingView()
         }

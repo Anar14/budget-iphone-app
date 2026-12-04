@@ -46,6 +46,17 @@ final class AmountParserTests: XCTestCase {
         check("US$20.00", 2000, "USD")
         check("1 500", 150000, nil)
         check("12 man", 1200, "AZN")
+        check("12,50 man.", 1250, "AZN")
+    }
+
+    func testBankNamesAreNotCurrencies() {
+        // Kapital Bank / ABB cards in Wallet: the bank name is not a currency.
+        check("0.89 ABB", 89, nil)
+        check("ABB 0,89", 89, nil)
+        check("0.89 ABB AZN", 89, "AZN")
+        check("0.89 ABB USD", 89, "USD")
+        XCTAssertFalse(Currency.isKnown("ABB"))
+        XCTAssertTrue(Currency.isKnown("CHF"))
     }
 
     func testRejectsNonsense() {

@@ -171,6 +171,22 @@ enum EntryService {
         return .recorded(entry)
     }
 
+    /// Older versions read a bank name next to the amount ("0.89 ABB") as a currency.
+    /// Those payments were really in AZN: drop the fake currency and the "Check AZN" warning.
+    static func repairFakeCurrencies(_ context: ModelContext) {
+        let flagged = (try? context.fetch(FetchDescriptor<Entry>(predicate: #Predicate<Entry> { $0.originalCurrency != nil }))) ?? []
+        var changed = false
+        for e in flagged {
+            guard let cur = e.originalCurrency, !Currency.isKnown(cur) else { continue }
+            if let orig = e.originalAmountMinor, e.needsAZNCheck { e.amountMinor = orig }
+            e.originalAmountMinor = nil
+            e.originalCurrency = nil
+            e.needsAZNCheck = false
+            changed = true
+        }
+        if changed { try? context.save() }
+    }
+
     static func matchingSubscription(merchant: String, minor: Int, currency: String, _ context: ModelContext) -> Subscription? {
         let subs = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
         return subs.first { s in

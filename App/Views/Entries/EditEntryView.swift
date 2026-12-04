@@ -135,7 +135,8 @@ struct EditEntryView: View {
         let categories = EntryService.categories(context, includeArchived: true)
         let newCategory = categories.first { $0.id == categoryID }
 
-        if entry.amountMinor != amount { entry.needsAZNCheck = false }
+        // Saving is the check: the person has seen the AZN amount, even when it stays the same.
+        entry.needsAZNCheck = false
         entry.kind = kind
         entry.amountMinor = amount
         if entry.isForeign, let c = entry.originalCurrency, let o = MoneyField.minor(originalText, currency: c) {

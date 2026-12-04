@@ -27,7 +27,8 @@ public enum Currency {
         if s.isEmpty { return nil }
         let lower = s.lowercased()
         let symbols: [String: String] = [
-            "₼": "AZN", "man": "AZN", "manat": "AZN", "m": "AZN", "azn": "AZN",
+            "₼": "AZN", "man": "AZN", "man.": "AZN", "manat": "AZN", "m": "AZN", "m.": "AZN", "azn": "AZN",
+            "ман": "AZN", "ман.": "AZN", "манат": "AZN",
             "$": "USD", "us$": "USD", "usd": "USD",
             "€": "EUR", "eur": "EUR",
             "£": "GBP", "gbp": "GBP",
@@ -38,9 +39,19 @@ public enum Currency {
             "¥": "JPY", "jpy": "JPY"
         ]
         if let c = symbols[lower] { return c }
-        if s.count == 3, s.allSatisfy({ $0.isLetter && $0.isASCII }) { return s.uppercased() }
+        // Any other three letters count only when they are a real ISO currency code.
+        // Bank names such as "ABB" sit next to amounts in Wallet notifications and are not currencies.
+        if s.count == 3, s.allSatisfy({ $0.isLetter && $0.isASCII }), isKnown(s) { return s.uppercased() }
         return nil
     }
+
+    /// True for real ISO 4217 currency codes ("USD", "AZN"), false for words such as "ABB".
+    public static func isKnown(_ code: String) -> Bool {
+        let c = code.uppercased()
+        return common.contains(c) || isoCodes.contains(c)
+    }
+
+    private static let isoCodes: Set<String> = Set(Locale.commonISOCurrencyCodes)
 }
 
 /// Separators used when showing numbers. English: 1,240.50. Azerbaijani and Russian: 1 240,50.
