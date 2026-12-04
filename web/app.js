@@ -72,7 +72,7 @@ vsWhat:['Change compared with {p}','{p} ilə müqayisə','Сравнение с 
 type:['Type','Növ','Тип'],category:['Category','Kateqoriya','Категория'],wallet:['Wallet','Hesab','Кошелёк'],from:['From','Haradan','Откуда'],to:['To','Haraya','Куда'],
 note:['Note or place (optional)','Qeyd və ya yer (istəyə görə)','Заметка или место (необязательно)'],date:['Date','Tarix','Дата'],time:['Time','Saat','Время'],today:['Today','Bu gün','Сегодня'],yesterday:['Yesterday','Dünən','Вчера'],otherDate:['Other date','Başqa tarix','Другая дата'],more:['More','Daha çox','Ещё'],less:['Fewer','Az göstər','Меньше'],
 settle:['Settle up with a friend','Dostla hesablaşma','Расчёт с другом'],settleHint:['You are paying a friend back for your share. It counts as spending in this category, not a plain transfer.','Dostuna öz payını qaytarırsan. Bu, sadə köçürmə yox, bu kateqoriyada xərc sayılır.','Вы возвращаете другу свою долю. Это считается расходом в этой категории, а не простым переводом.'],friend:["Friend's name","Dostun adı",'Имя друга'],friendTo:['To {n}, settle up','{n}, hesablaşma','{n}, расчёт'],
-save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],paidDate:['Date paid','Ödəniş tarixi','Дата оплаты'],dueDate:['Due date','Son tarix','Срок оплаты'],changeDate:['Change date','Tarixi dəyiş','Изменить дату'],
+save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],selectB:['Select','Seç','Выбрать'],selAll:['Select all','Hamısını seç','Выбрать все'],deselAll:['Deselect all','Seçimi ləğv et','Снять выбор'],doneB:['Done','Hazır','Готово'],selItems:['Select items','Əməliyyatları seç','Выберите операции'],nSel:['{n} selected','{n} seçilib','Выбрано: {n}'],tapSel:['Tap transactions to select','Seçmək üçün əməliyyatlara toxun','Нажмите на операции, чтобы выбрать'],selSum:['{n} selected · spent {s}','{n} seçilib · xərc {s}','Выбрано: {n} · расход {s}'],delN:['Delete {n}','{n} sil','Удалить ({n})'],delAsk:['Delete {n} transactions? Wallet balances and reports will update.','{n} əməliyyat silinsin? Hesab qalıqları və hesabatlar yenilənəcək.','Удалить операции ({n})? Балансы и отчёты обновятся.'],deletedN:['{n} deleted','{n} silindi','Удалено: {n}'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],paidDate:['Date paid','Ödəniş tarixi','Дата оплаты'],dueDate:['Due date','Son tarix','Срок оплаты'],changeDate:['Change date','Tarixi dəyiş','Изменить дату'],
 currency:['Currency','Valyuta','Валюта'],aznCharged:['AZN taken by the bank','Bankın tutduğu məbləğ, AZN','Списано банком, AZN'],fee:['Bank fee (optional)','Bank komissiyası (istəyə görə)','Комиссия банка (необязательно)'],feeHint:['The fee counts as spending in Bank fees. The transfer itself does not.','Komissiya "Bank komissiyaları"nda xərc sayılır. Köçürmənin özü yox.','Комиссия считается расходом в «Комиссии банка». Сам перевод нет.'],
 search:['Search','Axtar','Поиск'],all:['All','Hamısı','Все'],transactions:['Transactions','Əməliyyatlar','Операции'],back:['Back','Geri','Назад'],del:['Delete','Sil','Удалить'],edit:['Edit entry','Düzəliş et','Изменить запись'],
 manual:['Manual','Əl ilə','Вручную'],src_ap:['Apple Pay','Apple Pay','Apple Pay'],src_sp:['Spendee','Spendee','Spendee'],amount:['Amount','Məbləğ','Сумма'],atm:['Cash from ATM','Bankomatdan nağd','Снятие в банкомате'],sameWallet:['Pick two different wallets.','İki fərqli hesab seç.','Выберите разные кошельки.'],
@@ -404,7 +404,9 @@ function txRow(x) {
   if (foreign) amt = (x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : '') + fmt(x.orig) + ' ' + x.cur;
   const badge = x.type === 'tr' ? t('notSpending') : src;
   const aria = `${title}, ${extra ? extra + ', ' : ''}${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}${x.est ? ', ' + t('checkAZN') : ''}${needsCat(x) ? ', ' + t('needsCat') : ''}`;
-  return `<button class="row" data-act="edit" data-id="${x.id}" aria-label="${esc(aria)}">${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}${nc}</div></button>`;
+  const sel = ui.sel ? ui.sel.includes(x.id) : null;
+  const tick = ui.sel ? `<span class="tick${sel ? ' on' : ''}" aria-hidden="true">${sel ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : ''}</span>` : '';
+  return `<button class="row" data-act="${ui.sel ? 'seltx' : 'edit'}" data-id="${x.id}"${ui.sel ? ` aria-pressed="${sel}"` : ''} aria-label="${esc(aria)}">${tick}${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}${nc}</div></button>`;
 }
 
 /* ---------- screens ---------- */
@@ -501,16 +503,25 @@ function heroAnimRun() {
   }
 }
 function txPage() {
-  return `<button class="link" data-act="back" style="margin-top:6px">‹ ${t('back')}</button><h1 class="lt">${t('transactions')}</h1>
+  const sel = ui.sel, vis = sel ? txFiltered().filter(x => sel.includes(x.id)) : [];
+  const allOn = sel && txFiltered().length > 0 && txFiltered().every(x => sel.includes(x.id));
+  const top = sel
+    ? `<div class="selhead"><button class="link" data-act="selall">${allOn ? t('deselAll') : t('selAll')}</button><button class="link" data-act="seldone"><b>${t('doneB')}</b></button></div><h1 class="lt">${vis.length ? t('nSel', { n: vis.length }) : t('selItems')}</h1>`
+    : `<div class="selhead"><button class="link" data-act="back">‹ ${t('back')}</button>${txFiltered().length ? `<button class="link" data-act="selstart"><b>${t('selectB')}</b></button>` : ''}</div><h1 class="lt">${t('transactions')}</h1>`;
+  const bar = sel ? `<div class="selbar"><span class="t2">${vis.length ? t('selSum', { n: vis.length, s: fmt(sumE(vis.filter(x => x.type === 'exp'))) + ' AZN' }) : t('tapSel')}</span><button class="btn danger" data-act="askdelsel"${vis.length ? '' : ' disabled'}>${vis.length ? t('delN', { n: vis.length }) : t('del')}</button></div>` : '';
+  return `${top}${bar}
   ${ui.f.cat ? `<div class="fpill"><span class="dot" style="background:${catCol(ui.f.cat)}"></span><b>${esc(cn(ui.f.cat))}</b><span class="t2 num">${esc(short(ui.f.d1))} – ${esc(short(ui.f.d2))}</span><button class="link" data-act="clrf">${t('clearFilter')}</button></div>` : ''}
   <input class="in search" type="search" id="q" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(ui.f.q)}">
   <div class="chips" role="group" aria-label="${t('wallet')}" style="margin-bottom:8px">${[['all', t('all')], ...S.wallets.filter(w => !w.hidden || w.id === ui.f.w).map(w => [w.id, wn(w.id)])].map(([v, l]) => `<button class="chip" data-act="fw" data-v="${v}" aria-pressed="${ui.f.w === v}">${esc(l)}</button>`).join('')}</div>
   <div class="segc" role="group" aria-label="${t('type')}">${[['all', t('all')], ['exp', t('expense')], ['inc', t('income')], ['tr', t('transfer')]].map(([v, l]) => `<button data-act="ft" data-v="${v}" aria-pressed="${ui.f.type === v}">${l}</button>`).join('')}</div>
   <div id="txl">${txList()}</div>`;
 }
-function txList() {
+function txFiltered() {
   const q = ui.f.q.trim().toLowerCase(), f = ui.f;
-  const L = sorted().filter(x => (f.w === 'all' || x.w === f.w || x.to === f.w) && (f.type === 'all' || x.type === f.type) && (!f.cat || x.cat === f.cat) && (!f.d1 || (x.d >= f.d1 && x.d <= f.d2)) && (!q || [x.note, x.friend, x.cat && cn(x.cat), wn(x.w), x.to && wn(x.to), fmt(x.amt)].join(' ').toLowerCase().includes(q)));
+  return sorted().filter(x => (f.w === 'all' || x.w === f.w || x.to === f.w) && (f.type === 'all' || x.type === f.type) && (!f.cat || x.cat === f.cat) && (!f.d1 || (x.d >= f.d1 && x.d <= f.d2)) && (!q || [x.note, x.friend, x.cat && cn(x.cat), wn(x.w), x.to && wn(x.to), fmt(x.amt)].join(' ').toLowerCase().includes(q)));
+}
+function txList() {
+  const L = txFiltered();
   if (!L.length) return `<p class="empty">—</p>`;
   const g = {}; L.slice(0, 600).forEach(x => (g[x.d] = g[x.d] || []).push(x));
   return Object.keys(g).map(d => { const sp = sumE(g[d].filter(x => x.type === 'exp')); return `<div class="dayh"><span>${esc(dayLabel(d))}</span><span class="num">${sp ? '−' + fmt(sp) : ''}</span></div><section class="card">${g[d].map(txRow).join('')}</section>`; }).join('');
@@ -1371,6 +1382,7 @@ function render() {
   <main class="scr${ui.tab === 'home' && !ui.page ? ' wide' : ''}" id="scr">${scr}</main>
   <button class="fab" data-act="add" data-lp="menu" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${t('add')}</span></button>
   ${ui.addMenu ? `<div class="mscrim" data-act="closemenu"></div><div class="addmenu" role="menu" aria-label="${t('add')}">${[['exp', t('expense'), 'arrup'], ['inc', t('income'), 'arrdn'], ['tr', t('transfer'), 'tr']].map(([v, l, ic]) => `<button role="menuitem" data-act="addtype" data-v="${v}">${svg(ic, 'ico')}${l}</button>`).join('')}</div>` : ''}`;
+  document.body.classList.toggle('selmode', !!(ui.sel && ui.page === 'tx'));
   renderSheet(); renderToast(); persist();
   repAnimRun(); heroAnimRun();
 }
@@ -1411,7 +1423,7 @@ document.addEventListener('click', e => {
   const fk = a + '|' + (v ?? '');
   let full = true;
   switch (a) {
-    case 'tab': ui.tab = v; ui.page = null; scrollTop(); break;
+    case 'tab': ui.tab = v; ui.page = null; ui.sel = null; scrollTop(); break;
     case 'add': ui.addMenu = false; openAdd(); break;
     case 'wallet': ui.page = 'tx'; ui.f = { w: v, type: 'all', q: '' }; scrollTop(); break;
     case 'all': ui.page = 'tx'; ui.f = { w: ui.tab === 'home' && ui.homeW && walletById(ui.homeW) ? ui.homeW : 'all', type: 'all', q: '' }; scrollTop(); break;
@@ -1420,11 +1432,21 @@ document.addEventListener('click', e => {
     case 'summary': ui.sheet = { kind: 'summary', ym: v }; break;
     case 'sumrep': ui.sheet = null; ui.tab = 'reports'; ui.page = null; ui.rep = { mode: 'month', a: v + '-01' }; scrollTop(); break;
     case 'hw': ui.homeW = v === 'all' || ui.homeW === v ? null : v; full = true; break;
-    case 'back': ui.page = ui.page === 'tx' && ui.from === 'stats' ? 'stats' : null; ui.from = null; break;
+    case 'back': ui.sel = null; ui.page = ui.page === 'tx' && ui.from === 'stats' ? 'stats' : null; ui.from = null; break;
     case 'stats': ui.page = 'stats'; ui.from = null; scrollTop(); break;
     case 'sttrend': ui.stTrend = v; break;
     case 'rcatm': ui.page = 'tx'; ui.from = 'stats'; ui.f = { w: 'all', type: 'exp', q: '', cat: v, d1: YM + '-01', d2: TD }; scrollTop(); break;
     case 'rcatb': ui.page = 'tx'; ui.from = 'stats'; ui.f = { w: 'all', type: 'exp', q: '', cat: v, d1: iso(addDays(TODAY, -29)), d2: TD }; scrollTop(); break;
+    case 'selstart': ui.sel = []; break;
+    case 'seldone': ui.sel = null; break;
+    case 'seltx': { const id = +el.dataset.id; ui.sel = ui.sel.includes(id) ? ui.sel.filter(y => y !== id) : [...ui.sel, id]; break; }
+    case 'selall': { const ids = txFiltered().map(x => x.id); ui.sel = ids.every(id => ui.sel.includes(id)) ? [] : ids; break; }
+    case 'askdelsel': { const n = txFiltered().filter(x => ui.sel.includes(x.id)).length; if (!n) return; ui.sheet = { kind: 'confirm', msg: t('delAsk', { n }), act: 'delsel', label: t('delN', { n }) }; break; }
+    case 'delsel': {
+      // Only rows the current filters still show are deleted.
+      const ids = txFiltered().filter(x => ui.sel && ui.sel.includes(x.id)).map(x => x.id);
+      const before = snap(); S.tx = S.tx.filter(y => !ids.includes(y.id)); ui.sel = null; commit(t('deletedN', { n: ids.length }), before); return;
+    }
     case 'fw': ui.f.w = v; break;
     case 'ft': ui.f.type = v; break;
     case 'edit': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x) return; ui.sheet = { kind: 'edit', id: x.id, amt: x.amt.toFixed(2), cat: x.cat, w: x.w, to: x.to, note: x.note || '', friend: x.friend || '', d: x.d, t: x.t }; break; }
