@@ -105,8 +105,10 @@ function records(S) {
     put(cc(c.id), 'category', Object.assign({}, x, { key: base ? keyOf(c.id) : null, name: c.name || '', inc: !!c.inc, icon: phIcon(c.ic), color: String(c.col || '#7A7274').replace('#', '').toUpperCase(), hidden: !!c.hidden, order: i, limit: lim ? M(lim.amt) : null }));
   });
   for (const x of S.tx) {
-    const e = x._x || {}, shown = e.merchant || e.note || '', note = x.note || '';
-    const mn = x._x && note === shown ? { merchant: e.merchant || '', note: e.note || '' } : { merchant: note, note: e.note && e.note !== note ? e.note : '' };
+    // The website shows the place (merchant) as the title, with the note and tags in their own fields.
+    const e = x._x || {}, note = x.note || '', memo = x.memo || '';
+    const mn = x._x && !e.merchant && note === (e.note || '') && !memo ? { merchant: '', note: e.note || '' } : { merchant: note, note: memo };
+    mn.tags = x.tags || ''; mn.check = !!x.est;
     const fx = x.cur && x.cur !== 'AZN' && x.orig != null;
     put(cid(x, 'e-'), 'entry', Object.assign({}, e, mn, { date: x.d, time: x.t || '12:00', type: TYPE_OUT[x.type] || 'expense', amount: M(x.amt), wallet: wc(x.w), to: x.type === 'tr' ? wc(x.to) : null, category: x.type === 'tr' ? null : cc(x.cat), cur: fx ? x.cur : 'AZN', orig: fx ? M(x.orig) : null, settle: !!x.settle, friend: x.settle ? (x.friend || '') : '', source: SRC_OUT[x.src] || x.src || 'manual' }));
   }
@@ -146,7 +148,7 @@ function apply(S, cid, k, d, del) {
       if (del) { if (c && !BASE_IDS.includes(c.id)) { if (S.tx.some(x => x.cat === c.id)) c.hidden = true; else { drop(S.cats, c); S.limits = S.limits.filter(l => l.cat !== c.id); } } return; }
       if (!c) { c = { id: (d.key && webIdOfKey(d.key)) || cid }; S.cats.push(c); }
       c.cid = cid;
-      Object.assign(c, { name: d.name || '', col: '#' + String(d.color || '7A7274').replace('#', ''), ic: phIcon(d.icon), inc: !!d.inc, hidden: !!d.hidden, _x: extra(d, KNOWN.category) });
+      Object.assign(c, { name: d.name || '', col: '#' + String(d.color || '7A7274').replace('#', ''), ic: phIcon(d.icon), inc: !!d.inc, hidden: !!d.hidden, _o: d.order != null ? +d.order : undefined, _x: extra(d, KNOWN.category) });
       S.limits = S.limits.filter(l => l.cat !== c.id);
       if (d.limit > 0) S.limits.push({ cat: c.id, amt: A(d.limit) });
       return;
@@ -157,7 +159,7 @@ function apply(S, cid, k, d, del) {
       if (!x) { x = { id: S.nextId++, cid }; S.tx.push(x); }
       const type = TYPE_IN[d.type] || 'exp', fx = d.cur && d.cur !== 'AZN' && d.orig != null;
       Object.assign(x, { d: d.date, t: d.time || '12:00', type, amt: A(d.amount), w: wl(d.wallet), cat: type === 'tr' ? undefined : cl(d.category), cur: fx ? d.cur : 'AZN', orig: fx ? A(d.orig) : undefined,
-        note: d.merchant || d.note || '', settle: !!d.settle, friend: d.friend || '', src: SRC_IN[d.source] || d.source || 'man', _x: extra(d, KNOWN.entry) || {} });
+        note: d.merchant || d.note || '', memo: d.merchant ? (d.note || '') : '', tags: d.tags || '', est: d.check ? true : undefined, settle: !!d.settle, friend: d.friend || '', src: SRC_IN[d.source] || d.source || 'man', _x: extra(d, KNOWN.entry) || {} });
       if (type === 'tr') x.to = wl(d.to); else delete x.to;
       return;
     }
@@ -185,8 +187,9 @@ function apply(S, cid, k, d, del) {
     } return;
   }
 }
-function tidy(S) { // after applying: wallets in the shared order
+function tidy(S) { // after applying: wallets and categories in the shared order
   if (S.wallets.some(w => w._o !== undefined)) { S.wallets.sort((a, b) => (a._o ?? 1e9) - (b._o ?? 1e9)); S.wallets.forEach(w => delete w._o); }
+  if (S.cats.some(c => c._o !== undefined)) { S.cats.sort((a, b) => (a._o ?? 1e9) - (b._o ?? 1e9)); S.cats.forEach(c => delete c._o); }
 }
 
 /* ---------- Firebase over REST ---------- */
