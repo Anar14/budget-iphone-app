@@ -149,7 +149,8 @@ struct HomeView: View {
                             paceRatio: Double(dayOfMonth) / Double(monthDays),
                             spentLine: L.t("home.spentOf", L.number(spent), L.number(budget, fraction: 0)),
                             pill: pill,
-                            isOver: spent > budget)
+                            isOver: spent > budget,
+                            spentMinor: spent)
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L.t("home.safe")).font(.subheadline.weight(.semibold)).foregroundStyle(Color.goldText)
@@ -336,6 +337,12 @@ struct SafeToSpendHero: View {
     let spentLine: String
     let pill: String
     let isOver: Bool
+    /// This month's spending; when it changes (a payment came in) the amount counts to its new value,
+    /// the bar fills and a small "−12.50 AZN" shows for a moment.
+    var spentMinor: Int = 0
+
+    @State private var delta: Int?
+    @State private var deltaToken = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -346,6 +353,7 @@ struct SafeToSpendHero: View {
                 Text(L.number(perDayMinor))
                     .font(.system(size: 44, weight: .bold, design: .rounded))
                     .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(perDayMinor)))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                 Text("AZN").font(.title3.weight(.semibold)).opacity(0.85)
@@ -365,6 +373,7 @@ struct SafeToSpendHero: View {
             .frame(height: 10)
             .padding(.top, 12)
             .accessibilityHidden(true)
+            .animation(.easeOut(duration: 0.9), value: spentRatio)
             ViewThatFits(in: .horizontal) {
                 HStack {
                     Text(spentLine).monospacedDigit()
@@ -393,8 +402,31 @@ struct SafeToSpendHero: View {
                 .offset(x: 26, y: -20)
                 .accessibilityHidden(true)
         }
+        .overlay(alignment: .topTrailing) {
+            if let d = delta {
+                Text((d > 0 ? "−" : "+") + L.money(abs(d)))
+                    .font(.footnote.weight(.bold)).monospacedDigit()
+                    .foregroundStyle(Color.onHero2)
+                    .padding(.horizontal, 10).padding(.vertical, 3)
+                    .background(Color.white.opacity(0.14), in: Capsule())
+                    .padding(16)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityHidden(true)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
+        .animation(.snappy(duration: 0.8), value: perDayMinor)
+        .onChange(of: spentMinor) { old, new in
+            guard old != new else { return }
+            deltaToken += 1
+            let token = deltaToken
+            withAnimation(.snappy) { delta = new - old }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2.2))
+                if token == deltaToken { withAnimation(.easeOut) { delta = nil } }
+            }
+        }
     }
 
     private var pillView: some View {

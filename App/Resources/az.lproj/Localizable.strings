@@ -156,6 +156,14 @@
 "reports.saved" = "Qənaət";
 "reports.dailyAvg" = "Gündəlik orta %@ AZN";
 "reports.tapBar" = "Günü görmək üçün sütuna toxun.";
+"reports.scrubHint" = "Hər günü görmək üçün barmağını sütunlar üzərində sürüşdür.";
+"reports.dayBudget" = "Gündəlik büdcə %@ AZN";
+"reports.openDay" = "Günü aç";
+"reports.morePays" = "+%@ daha";
+"reports.dayNone" = "Xərc yoxdur";
+"reports.seeAllN" = "Hamısına bax (%@)";
+"reports.cmpFew" = "%@ üçün müqayisəyə kifayət qədər məlumat yoxdur.";
+"reports.tapSlice" = "Ödənişləri görmək üçün dilimə və ya sətrə toxun.";
 "reports.byCategory" = "Kateqoriyalar üzrə";
 "reports.vs" = "%@ ilə müqayisə";
 "reports.topPlaces" = "Ən çox xərclənən yerlər";

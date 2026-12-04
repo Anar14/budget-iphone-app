@@ -156,6 +156,14 @@
 "reports.saved" = "Сбережено";
 "reports.dailyAvg" = "В среднем %@ AZN в день";
 "reports.tapBar" = "Нажмите на столбец, чтобы открыть день.";
+"reports.scrubHint" = "Проведите пальцем по столбцам, чтобы увидеть каждый день.";
+"reports.dayBudget" = "Дневной бюджет %@ AZN";
+"reports.openDay" = "Открыть день";
+"reports.morePays" = "ещё %@";
+"reports.dayNone" = "Расходов нет";
+"reports.seeAllN" = "Показать все (%@)";
+"reports.cmpFew" = "За %@ слишком мало данных для сравнения.";
+"reports.tapSlice" = "Нажмите на сегмент или строку, чтобы увидеть платежи.";
 "reports.byCategory" = "По категориям";
 "reports.vs" = "Сравнение с периодом %@";
 "reports.topPlaces" = "Где тратили больше всего";

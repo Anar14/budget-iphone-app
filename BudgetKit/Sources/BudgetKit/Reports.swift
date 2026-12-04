@@ -62,6 +62,10 @@ public struct ReportSummary: Sendable {
     public var dayCount: Int
     /// The stretch of the previous period used for comparison.
     public var comparedWith: Period
+    /// False when the history does not reach far enough back to cover most of `comparedWith`
+    /// (for example the first weeks of using the app): a "+4175%" against a month with two
+    /// entries says nothing, so percentages are left out.
+    public var comparisonIsFair: Bool
     public var dailyAverageMinor: Int { dayCount > 0 ? spentMinor / dayCount : 0 }
 }
 
@@ -85,6 +89,7 @@ public enum ReportBuilder {
         }
         let compared = Period(kind: period.kind, start: previous.start, end: compareEnd)
         let previousExpenses = entries.filter { $0.kind == .expense && compared.contains($0.date) }
+        let fair = ReportBuilder.historyCovers(compared, historyStart: entries.map(\.date).min(), calendar: calendar)
 
         var byCat: [String: Int] = [:]
         for e in expenses { byCat[e.categoryID ?? "", default: 0] += e.amountMinor }
@@ -99,7 +104,7 @@ public enum ReportBuilder {
                 categoryID: id,
                 amountMinor: amount,
                 share: spent > 0 ? Double(amount) / Double(spent) : 0,
-                change: prev > 0 ? Double(amount - prev) / Double(prev) : nil
+                change: fair && prev > 0 ? Double(amount - prev) / Double(prev) : nil
             )
         }
         .sorted { $0.amountMinor != $1.amountMinor ? $0.amountMinor > $1.amountMinor : $0.categoryID < $1.categoryID }
@@ -131,7 +136,19 @@ public enum ReportBuilder {
             topMerchants: Array(top),
             bars: bars,
             dayCount: max(1, elapsed),
-            comparedWith: compared
+            comparedWith: compared,
+            comparisonIsFair: fair
         )
+    }
+
+    /// True when the history starts early enough to cover at least three quarters of the window.
+    public static func historyCovers(_ window: Period, historyStart: Date?, calendar: Calendar = .budget()) -> Bool {
+        guard let first = historyStart else { return false }
+        let start = calendar.startOfDay(for: first)
+        if start <= window.start { return true }
+        guard start < window.end else { return false }
+        let total = window.end.timeIntervalSince(window.start)
+        guard total > 0 else { return false }
+        return window.end.timeIntervalSince(start) / total >= 0.75
     }
 }

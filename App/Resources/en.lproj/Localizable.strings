@@ -156,6 +156,14 @@
 "reports.saved" = "Saved";
 "reports.dailyAvg" = "Daily average %@ AZN";
 "reports.tapBar" = "Tap a bar to see that day.";
+"reports.scrubHint" = "Drag your finger across the bars to see each day.";
+"reports.dayBudget" = "Daily budget %@ AZN";
+"reports.openDay" = "Open day";
+"reports.morePays" = "+%@ more";
+"reports.dayNone" = "No spending";
+"reports.seeAllN" = "See all (%@)";
+"reports.cmpFew" = "Too little history for %@ to compare.";
+"reports.tapSlice" = "Tap a slice or a row to see its payments.";
 "reports.byCategory" = "By category";
 "reports.vs" = "Change compared with %@";
 "reports.topPlaces" = "Top places";
