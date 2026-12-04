@@ -72,6 +72,11 @@ struct EntryRow: View {
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
+                if foreignText != nil && !entry.needsAZNCheck {
+                    Text(L.t("entry.converted"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if entry.needsAZNCheck {
                     Text(L.t("entry.checkAZN"))
                         .font(.caption.weight(.semibold))

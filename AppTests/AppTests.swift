@@ -101,13 +101,21 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 1)
     }
 
-    func testForeignCaptureIsEstimatedAndFlagged() throws {
+    func testForeignCaptureIsConverted() throws {
         _ = makeWallets()
         let r = try EntryService.capturePayment(amountText: "$20.00", merchant: "CLAUDE.AI", card: "Kapital", context, settings: settings)
         guard case .recorded(let e) = r else { return XCTFail("should record") }
         XCTAssertEqual(e.originalAmountMinor, 2000)
         XCTAssertEqual(e.originalCurrency, "USD")
         XCTAssertEqual(e.amountMinor, 3400)
+        XCTAssertFalse(e.needsAZNCheck, "converted with the app's rate, no check needed")
+    }
+
+    func testForeignCaptureWithoutRateIsFlagged() throws {
+        _ = makeWallets()
+        let r = try EntryService.capturePayment(amountText: "10.00 CHF", merchant: "SBB", card: "Kapital", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.originalCurrency, "CHF")
         XCTAssertTrue(e.needsAZNCheck)
     }
 

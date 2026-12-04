@@ -87,6 +87,7 @@
 "entry.atm" = "Снятие в банкомате";
 "entry.settleTitle" = "%@, расчёт";
 "entry.checkAZN" = "Проверьте AZN";
+"entry.converted" = "Конвертировано";
 "entry.needsCategory" = "Выберите категорию";
 "home.pickCategory" = "Выберите категорию: %@";
 "home.pickCategoryHint" = "Apple Pay, %1$@ · %2$@. Приложение запомнит этот магазин.";

@@ -132,8 +132,12 @@ enum EntryService {
         var aznMinor = parsed.minor
         var needsCheck = false
         if currency != "AZN" {
-            aznMinor = settings.rates.toAZN(minor: parsed.minor, currency: currency) ?? parsed.minor
-            needsCheck = true
+            // Converted with the app's rate; only ask for a check when there is no rate.
+            if let converted = settings.rates.toAZN(minor: parsed.minor, currency: currency) {
+                aznMinor = converted
+            } else {
+                needsCheck = true
+            }
         }
 
         // Duplicate check: same AZN amount within ten minutes.
