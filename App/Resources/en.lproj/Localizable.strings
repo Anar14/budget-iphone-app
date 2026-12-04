@@ -87,6 +87,7 @@
 "entry.atm" = "Cash from ATM";
 "entry.settleTitle" = "To %@, settle up";
 "entry.checkAZN" = "Check AZN";
+"entry.converted" = "Converted";
 "entry.needsCategory" = "Needs a category";
 "home.pickCategory" = "Choose a category: %@";
 "home.pickCategoryHint" = "Apple Pay, %1$@ · %2$@. The app will remember this shop.";
@@ -129,6 +130,15 @@
 "list.search" = "Search";
 "list.empty" = "Nothing here";
 "list.allCategories" = "All categories";
+"list.select" = "Select";
+"list.selectItems" = "Select items";
+"list.selected" = "%@ selected";
+"list.selectAll" = "Select all";
+"list.deselectAll" = "Deselect all";
+"list.tapToSelect" = "Tap transactions to select";
+"list.selectedSum" = "%1$@ selected · spent %2$@";
+"list.deleteN" = "Delete %@";
+"list.deleteConfirm" = "Delete %@ transactions? Wallet balances and reports will update.";
 "subs.overdue" = "Overdue";
 "subs.upcoming" = "Upcoming";
 "subs.paidMonth" = "Paid this month";

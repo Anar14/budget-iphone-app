@@ -132,8 +132,12 @@ enum EntryService {
         var aznMinor = parsed.minor
         var needsCheck = false
         if currency != "AZN" {
-            aznMinor = settings.rates.toAZN(minor: parsed.minor, currency: currency) ?? parsed.minor
-            needsCheck = true
+            // Converted with the app's rate; only ask for a check when there is no rate.
+            if let converted = settings.rates.toAZN(minor: parsed.minor, currency: currency) {
+                aznMinor = converted
+            } else {
+                needsCheck = true
+            }
         }
 
         // Duplicate check: same AZN amount within ten minutes.
@@ -169,6 +173,22 @@ enum EntryService {
         settings.lastAutoCapture = Date()
         if kind == .expense { checkLimit(for: entry, context, settings: settings) }
         return .recorded(entry)
+    }
+
+    /// Older versions read a bank name next to the amount ("0.89 ABB") as a currency.
+    /// Those payments were really in AZN: drop the fake currency and the "Check AZN" warning.
+    static func repairFakeCurrencies(_ context: ModelContext) {
+        let flagged = (try? context.fetch(FetchDescriptor<Entry>(predicate: #Predicate<Entry> { $0.originalCurrency != nil }))) ?? []
+        var changed = false
+        for e in flagged {
+            guard let cur = e.originalCurrency, !Currency.isKnown(cur) else { continue }
+            if let orig = e.originalAmountMinor, e.needsAZNCheck { e.amountMinor = orig }
+            e.originalAmountMinor = nil
+            e.originalCurrency = nil
+            e.needsAZNCheck = false
+            changed = true
+        }
+        if changed { try? context.save() }
     }
 
     static func matchingSubscription(merchant: String, minor: Int, currency: String, _ context: ModelContext) -> Subscription? {

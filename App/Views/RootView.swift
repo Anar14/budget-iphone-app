@@ -36,9 +36,11 @@ struct RootView: View {
                 .tag(AppTab.settings)
         }
         .overlay(alignment: .bottomTrailing) {
-            AddButton { addKind = $0 }
-                .padding(.trailing, 16)
-                .padding(.bottom, 64)
+            if !undo.hidesAddButton {
+                AddButton { addKind = $0 }
+                    .padding(.trailing, 16)
+                    .padding(.bottom, 64)
+            }
         }
         .overlay(alignment: .bottom) {
             if let toast = undo.toast {
@@ -64,7 +66,10 @@ struct RootView: View {
             // qepikqurus://add from the Home Screen widget.
             if url.host == "add" { addKind = .expense }
         }
-        .task { showSummaryIfDue() }
+        .task {
+            EntryService.repairFakeCurrencies(context)
+            showSummaryIfDue()
+        }
         .fullScreenCover(isPresented: Binding(get: { !settings.onboardingDone }, set: { _ in })) {
             OnboardingView()
         }

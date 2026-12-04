@@ -12,6 +12,8 @@ final class UndoCenter {
     }
 
     var toast: Toast?
+    /// True while a list is in select mode, so the floating Add button gets out of the way.
+    var hidesAddButton = false
 
     func show(_ message: String, undo: (() -> Void)? = nil) {
         let t = Toast(message: message, undo: undo)

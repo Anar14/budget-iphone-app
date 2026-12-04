@@ -364,8 +364,11 @@ struct QuickAddView: View {
                 if let typed = MoneyField.minor(aznText) {
                     azn = typed
                 } else {
-                    azn = settings.rates.toAZN(minor: amount, currency: currency) ?? amount
-                    needsCheck = true
+                    if let converted = settings.rates.toAZN(minor: amount, currency: currency) {
+                        azn = converted
+                    } else {
+                        needsCheck = true
+                    }
                 }
             }
             let e = Entry(date: date, kind: kind, amountMinor: azn, wallet: wallet, category: category)

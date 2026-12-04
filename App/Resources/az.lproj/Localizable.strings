@@ -87,6 +87,7 @@
 "entry.atm" = "Bankomatdan nağd";
 "entry.settleTitle" = "%@, hesablaşma";
 "entry.checkAZN" = "AZN-i yoxla";
+"entry.converted" = "Çevrilib";
 "entry.needsCategory" = "Kateqoriya seç";
 "home.pickCategory" = "Kateqoriya seç: %@";
 "home.pickCategoryHint" = "Apple Pay, %1$@ · %2$@. Tətbiq bu mağazanı yadda saxlayacaq.";
@@ -129,6 +130,15 @@
 "list.search" = "Axtar";
 "list.empty" = "Burada heç nə yoxdur";
 "list.allCategories" = "Bütün kateqoriyalar";
+"list.select" = "Seç";
+"list.selectItems" = "Əməliyyatları seç";
+"list.selected" = "%@ seçilib";
+"list.selectAll" = "Hamısını seç";
+"list.deselectAll" = "Seçimi ləğv et";
+"list.tapToSelect" = "Seçmək üçün əməliyyatlara toxun";
+"list.selectedSum" = "%1$@ seçilib · xərc %2$@";
+"list.deleteN" = "%@ sil";
+"list.deleteConfirm" = "%@ əməliyyat silinsin? Hesab qalıqları və hesabatlar yenilənəcək.";
 "subs.overdue" = "Gecikib";
 "subs.upcoming" = "Qarşıdan gələn";
 "subs.paidMonth" = "Bu ay ödənilib";

@@ -101,14 +101,45 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 1)
     }
 
-    func testForeignCaptureIsEstimatedAndFlagged() throws {
+    func testForeignCaptureIsConverted() throws {
         _ = makeWallets()
         let r = try EntryService.capturePayment(amountText: "$20.00", merchant: "CLAUDE.AI", card: "Kapital", context, settings: settings)
         guard case .recorded(let e) = r else { return XCTFail("should record") }
         XCTAssertEqual(e.originalAmountMinor, 2000)
         XCTAssertEqual(e.originalCurrency, "USD")
         XCTAssertEqual(e.amountMinor, 3400)
+        XCTAssertFalse(e.needsAZNCheck, "converted with the app's rate, no check needed")
+    }
+
+    func testForeignCaptureWithoutRateIsFlagged() throws {
+        _ = makeWallets()
+        let r = try EntryService.capturePayment(amountText: "10.00 CHF", merchant: "SBB", card: "Kapital", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.originalCurrency, "CHF")
         XCTAssertTrue(e.needsAZNCheck)
+    }
+
+    func testBankNameNextToAmountIsAZN() throws {
+        _ = makeWallets()
+        let r = try EntryService.capturePayment(amountText: "0.89 ABB", merchant: "Al Market", card: "Kapital Bank", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.amountMinor, 89)
+        XCTAssertNil(e.originalCurrency)
+        XCTAssertFalse(e.needsAZNCheck)
+    }
+
+    func testRepairFakeCurrencies() throws {
+        let e = Entry(date: Date(), kind: .expense, amountMinor: 89, wallet: nil, category: nil, source: .applePay)
+        e.originalAmountMinor = 89; e.originalCurrency = "ABB"; e.needsAZNCheck = true
+        let usd = Entry(date: Date(), kind: .expense, amountMinor: 3400, wallet: nil, category: nil, source: .applePay)
+        usd.originalAmountMinor = 2000; usd.originalCurrency = "USD"; usd.needsAZNCheck = true
+        context.insert(e); context.insert(usd)
+        EntryService.repairFakeCurrencies(context)
+        XCTAssertNil(e.originalCurrency)
+        XCTAssertFalse(e.needsAZNCheck)
+        XCTAssertEqual(e.amountMinor, 89)
+        XCTAssertEqual(usd.originalCurrency, "USD")
+        XCTAssertTrue(usd.needsAZNCheck)
     }
 
     func testLearningMerchantCategory() throws {
