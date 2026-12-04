@@ -68,7 +68,7 @@ overdue:['Overdue','Gecikib','Просрочено'],upcoming:['Upcoming','Qarş
 dueOn:['due {d}','son tarix {d}','до {d}'],wasDue:['was due {d}','{d} ödənilməli idi','нужно было {d}'],paidOn:['paid {d}','{d} ödənilib','оплачено {d}'],tomorrow:['tomorrow','sabah','завтра'],
 addSub:['Add subscription','Abunəlik əlavə et','Добавить подписку'],editSub:['Edit subscription','Abunəliyə düzəliş','Изменить подписку'],subsNote:['Nothing is recorded until you tap Mark as paid.','"Ödənildi" basana qədər heç nə yazılmır.','Ничего не записывается, пока вы не отметите оплату.'],perMonth:['About {a} AZN a month','Ayda təxminən {a} AZN','Около {a} AZN в месяц'],noSubs:['No subscriptions yet.','Hələ abunəlik yoxdur.','Подписок пока нет.'],
 day:['Day','Gün','День'],week:['Week','Həftə','Неделя'],month:['Month','Ay','Месяц'],totalSpent:['Spent','Xərc','Потрачено'],byCat:['By category','Kateqoriyalar üzrə','По категориям'],topMerch:['Top places','Ən çox xərclənən yerlər','Где тратили больше всего'],
-vsWhat:['Change compared with {p}','{p} ilə müqayisə','Сравнение с периодом {p}'],dailyAvg:['Daily average {a} AZN','Gündəlik orta {a} AZN','В среднем {a} AZN в день'],noSpend:['No spending in this period','Bu dövrdə xərc yoxdur','В этот период расходов нет'],tapBar:['Tap a bar to see that day.','Günü görmək üçün sütuna toxun.','Нажмите на столбец, чтобы открыть день.'],
+vsWhat:['Change compared with {p}','{p} ilə müqayisə','Сравнение с периодом {p}'],dailyAvg:['Daily average {a} AZN','Gündəlik orta {a} AZN','В среднем {a} AZN в день'],noSpend:['No spending in this period','Bu dövrdə xərc yoxdur','В этот период расходов нет'],tapBar:['Tap a bar to see that day.','Günü görmək üçün sütuna toxun.','Нажмите на столбец, чтобы открыть день.'],wholePeriod:['Whole period','Bütün dövr','Весь период'],vsDayAvg:['vs daily average','gündəlik orta ilə müqayisədə','к среднему за день'],pays_one:['{n} payment','{n} ödəniş','{n} платёж'],pays_few:['{n} payments','{n} ödəniş','{n} платежа'],pays_many:['{n} payments','{n} ödəniş','{n} платежей'],pays_other:['{n} payments','{n} ödəniş','{n} платежа'],overDayBud:['{a} AZN over the daily budget','gündəlik büdcədən {a} AZN çox','на {a} AZN больше дневного бюджета'],underDayBud:['{a} AZN under the daily budget','gündəlik büdcədən {a} AZN az','на {a} AZN меньше дневного бюджета'],noPlaces:['No places recorded for {c}.','{c} üçün yer qeyd olunmayıb.','Для «{c}» мест нет.'],scrubHint:['Drag your finger across the bars to see each day.','Hər günü görmək üçün barmağını sütunlar üzərində sürüşdür.','Проведите пальцем по столбцам, чтобы увидеть каждый день.'],dayBudget:['Daily budget {a} AZN','Gündəlik büdcə {a} AZN','Дневной бюджет {a} AZN'],openDay:['Open day','Günü aç','Открыть день'],morePays:['+{n} more','+{n} daha','ещё {n}'],dayNone:['No spending','Xərc yoxdur','Расходов нет'],seeAllN:['See all ({n})','Hamısına bax ({n})','Показать все ({n})'],cmpFew:['Too little history for {p} to compare.','{p} üçün müqayisəyə kifayət qədər məlumat yoxdur.','За {p} слишком мало данных для сравнения.'],tapSlice:['Tap a slice or a row to see its payments.','Ödənişləri görmək üçün dilimə və ya sətrə toxun.','Нажмите на сегмент или строку, чтобы увидеть платежи.'],
 type:['Type','Növ','Тип'],category:['Category','Kateqoriya','Категория'],wallet:['Wallet','Hesab','Кошелёк'],from:['From','Haradan','Откуда'],to:['To','Haraya','Куда'],
 note:['Note or place (optional)','Qeyd və ya yer (istəyə görə)','Заметка или место (необязательно)'],date:['Date','Tarix','Дата'],time:['Time','Saat','Время'],today:['Today','Bu gün','Сегодня'],yesterday:['Yesterday','Dünən','Вчера'],otherDate:['Other date','Başqa tarix','Другая дата'],more:['More','Daha çox','Ещё'],less:['Fewer','Az göstər','Меньше'],
 settle:['Settle up with a friend','Dostla hesablaşma','Расчёт с другом'],settleHint:['You are paying a friend back for your share. It counts as spending in this category, not a plain transfer.','Dostuna öz payını qaytarırsan. Bu, sadə köçürmə yox, bu kateqoriyada xərc sayılır.','Вы возвращаете другу свою долю. Это считается расходом в этой категории, а не простым переводом.'],friend:["Friend's name","Dostun adı",'Имя друга'],friendTo:['To {n}, settle up','{n}, hesablaşma','{n}, расчёт'],
@@ -277,6 +277,26 @@ const catLocal = name => {
 };
 const cn = id => { const c = catById(id); if (c && c.name) return catLocal(c.name.trim()); return D['cat_' + id] ? t('cat_' + id) : '?'; };
 const catCol = id => (catById(id) || { col: '#7A7274' }).col;
+// Charts need a different colour for every category. A category keeps its own colour unless one
+// earlier in the category list already uses the same or a very similar one (a new category left on
+// the first colour is Restaurant's orange); then it borrows the first spare colour.
+const SPARE_COLS = ['#D2551E','#2F8A4E','#1F6FB2','#6A4BC4','#B8336A','#0E7C86','#C27A0E','#4F5BD5','#C4314B','#8E3A8A','#3F4A56','#C9A227','#5C7CFA','#9C4A1A','#2B9348','#D6336C','#3B7DD8','#F08C00','#8D6E63','#A61E4D','#7A7274'];
+const rgbOf = h => { const v = parseInt(String(h).replace('#', ''), 16) || 0; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+// "Redmean" distance: a cheap colour difference that follows the eye better than plain RGB.
+const colDist = (a, b) => { const x = rgbOf(a), y = rgbOf(b), r = (x[0] + y[0]) / 2, dr = x[0] - y[0], dg = x[1] - y[1], db = x[2] - y[2]; return Math.sqrt((2 + r / 256) * dr * dr + 4 * dg * dg + (2 + (255 - r) / 256) * db * db); };
+const farthest = used => SPARE_COLS.reduce((best, p) => { const d = Math.min(...used.map(u => colDist(u, p))); return d > best[1] ? [p, d] : best; }, ['', -1])[0];
+const COL_MIN = 60;
+function chartCols(ids) {
+  const order = id => { const i = S.cats.findIndex(c => c.id === id); return i < 0 ? 1e9 : i; };
+  const used = [], out = {};
+  for (const id of ids.slice().sort((a, b) => order(a) - order(b))) {
+    let c = catCol(id);
+    if (used.some(u => colDist(u, c) < COL_MIN)) c = SPARE_COLS.find(p => used.every(u => colDist(u, p) >= COL_MIN)) || farthest(used);
+    used.push(c); out[id] = c;
+  }
+  return out;
+}
+const freeCol = () => COLOR_CHOICES.find(p => S.cats.every(c => c.hidden || colDist(c.col, p) >= COL_MIN)) || COLOR_CHOICES[0];
 const catIc = id => { const c = catById(id) || { col: '#7A7274', ic: 'dots' }; return `<span class="ic" style="background:${c.col}">${svg(c.ic)}</span>`; };
 const visCats = inc => S.cats.filter(c => c.inc === inc && !c.hidden);
 const walletById = id => S.wallets.find(w => w.id === id);
@@ -443,8 +463,12 @@ function home() {
     const safe = Math.max(0, (S.budget - spent) / dl);
     const pace = (TODAY.getDate() / dim(TODAY)) * 100, used = spent / S.budget * 100, ahead = spent - S.budget * TODAY.getDate() / dim(TODAY);
     const pill = spent > S.budget ? t('overBudget') : ahead >= 1 ? t('aheadPace', { a: fmt0(ahead) }) : t('onPace');
-    hero = `<section class="hero">${BUTA}<div class="lab">${t('safe')}</div><div class="huge num">${fmt(safe)} <small>AZN</small></div><div class="t2">${t('safeHint', { b: fmt0(S.budget), d: dl })}</div>
-    <div class="pace" aria-hidden="true"><div class="ptrack"><div class="pfill${spent > S.budget ? ' over' : ''}" style="width:${Math.min(100, used)}%"></div><div class="pmark" style="left:${pace}%"></div></div></div>
+    // When a payment comes in (added here or synced from the phone), the amount counts to its new value and the bar fills.
+    const key = TD + '|' + S.budget, was = ui.heroShown && ui.heroShown.key === key ? ui.heroShown : null;
+    ui.heroAnim = was && (Math.abs(was.safe - safe) >= 0.005 || Math.abs(was.used - used) > 0.01) ? { safe: was.safe, used: was.used, delta: r2(spent - was.spent) } : null;
+    ui.heroShown = { key, safe, used, spent };
+    hero = `<section class="hero" id="hero">${BUTA}<div class="lab">${t('safe')}</div><div class="huge num"><span id="hsafe" data-v="${safe}">${fmt(safe)}</span> <small>AZN</small></div><div class="t2">${t('safeHint', { b: fmt0(S.budget), d: dl })}</div>
+    <div class="pace" aria-hidden="true"><div class="ptrack"><div class="pfill${spent > S.budget ? ' over' : ''}" id="hfill" data-w="${Math.min(100, used)}%" style="width:${Math.min(100, used)}%"></div><div class="pmark" style="left:${pace}%"></div></div></div>
     <div class="prow"><span class="num">${t('spentOfB', { a: fmt(spent), b: fmt0(S.budget) })}</span><span class="ppill">${pill}</span></div></section>`;
   } else {
     hero = `<section class="card pad"><div class="lab">${t('safe')}</div><p class="t2 para" style="margin:2px 0 10px">${t('setBudgetHero')}</p><button class="btn sm" data-act="sheet" data-v="budget">${t('setBudget')}</button></section>`;
@@ -463,6 +487,18 @@ function home() {
   const right = `<div class="sh"><h2>${t('latest')}</h2>${latest.length ? `<button class="link" data-act="all">${t('seeAll')}</button>` : ''}</div>${latest.length ? groups : `<section class="card"><p class="empty para">${hw ? '—' : t('noEntries')}</p></section>`}`;
   return `${S.sample ? `<div class="card pad wrap" style="margin-top:8px"><div class="t1">${t('sampleOn')}</div><button class="btn" style="margin-top:8px" data-act="startown">${t('startOwn')}</button></div>` : ''}
   ${!storageOK ? `<div class="bad">${t('noStorage')}</div>` : ''}<div class="homegrid"><div>${left}</div><div>${right}</div></div>`;
+}
+function heroAnimRun() {
+  const A = ui.heroAnim; ui.heroAnim = null;
+  const n = document.getElementById('hsafe'); if (!A || !n || ui.tab !== 'home' || ui.page) return;
+  countTo(n, A.safe, +n.dataset.v, fmt, 900);
+  const f = document.getElementById('hfill');
+  if (f && !RM()) { f.style.transition = 'none'; f.style.width = Math.min(100, A.used) + '%'; void f.offsetWidth; f.style.transition = ''; f.style.width = f.dataset.w; }
+  if (A.delta && Math.abs(A.delta) >= 0.01) {
+    const h = document.getElementById('hero');
+    h.insertAdjacentHTML('beforeend', `<span class="hdelta num" aria-hidden="true">${A.delta > 0 ? '−' : '+'}${fmt(Math.abs(A.delta))} AZN</span>`);
+    setTimeout(() => { const d = h.querySelector('.hdelta'); if (d) d.remove(); }, 2200);
+  }
 }
 function txPage() {
   return `<button class="link" data-act="back" style="margin-top:6px">‹ ${t('back')}</button><h1 class="lt">${t('transactions')}</h1>
@@ -494,6 +530,13 @@ function periodName(mode, s, e) {
   if (mode === 'month') return monthYear(s);
   return fmtRange(s, e);
 }
+// The history covers a comparison window when it starts no later than a quarter of the way in.
+// "+4175% vs October" after a few days of October says nothing, so such comparisons are left out.
+function histCovers(ws, we, first) {
+  if (!first) return false;
+  const f = parse(first); if (f <= ws) return true; if (f > we) return false;
+  return (daysBetween(first, iso(we)) + 1) / (daysBetween(iso(ws), iso(we)) + 1) >= 0.75;
+}
 function reports() {
   const { mode, a } = ui.rep, [s, e] = range(mode, a);
   const effE = e > TODAY ? TODAY : e;
@@ -503,41 +546,162 @@ function reports() {
   const span = Math.round((effE - s) / 864e5);
   let pe = addDays(ps, span); if (pe > pEnd) pe = pEnd;
   const pexp = S.tx.filter(x => x.type === 'exp' && within(ps, pe)(x));
+  const first = S.tx.reduce((m, x) => !m || x.d < m ? x.d : m, '');
+  const fair = histCovers(ps, pe, first);
   const canNext = range(mode, shift(mode, a, 1))[0] <= TODAY;
+  const bc = {}; exp.forEach(x => bc[x.cat] = (bc[x.cat] || 0) + x.amt);
+  const pc = {}; pexp.forEach(x => pc[x.cat] = (pc[x.cat] || 0) + x.amt);
+  const cats = Object.entries(bc).sort((x, y) => y[1] - x[1]);
+  const cols = chartCols(cats.map(c => c[0]));
+  if (ui.rep.sel && !bc[ui.rep.sel]) ui.rep.sel = null;
+  if (ui.rep.day && (ui.rep.day < iso(s) || ui.rep.day > iso(effE))) ui.rep.day = null;
+  ui.repData = { exp, inP, bc, cols, spent };
   let chart = '';
   if (mode !== 'day') {
     const days = []; for (let d = new Date(s); d <= e; d = addDays(d, 1)) days.push(iso(d));
-    const v = days.map(d => sumE(exp.filter(x => x.d === d))); const mx = Math.max(...v, 1);
+    const v = days.map(d => sumE(exp.filter(x => x.d === d)));
+    // A dashed line at the daily budget (the monthly budget spread over the month) when one is set.
+    const dBud = S.budget > 0 ? S.budget / dim(s) : 0;
+    const mx = Math.max(...v, dBud * 1.15, 1);
     const lab = (d, i) => mode === 'week' ? cap(dn().ws[parse(d).getDay()]).replace(/\.$/, '') : ((i % 7 === 0) ? String(parse(d).getDate()) : '');
-    chart = `<div class="bars" role="group" aria-label="${t('totalSpent')}">${days.map((d, i) => `<button class="bar${d === TD ? ' on' : ''}" data-act="rday" data-v="${d}" ${d > TD ? 'disabled' : ''} aria-label="${esc(dayLabel(d))}: ${fmt(v[i])} AZN"><i style="height:${v[i] / mx * 100}%"></i></button>`).join('')}</div><div class="blab" aria-hidden="true">${days.map((d, i) => `<span>${lab(d, i)}</span>`).join('')}</div><p class="hint" style="margin-top:-4px">${t('tapBar')}</p>`;
+    chart = `<div class="bchart"><div class="bars" id="bars" role="group" aria-label="${t('totalSpent')}">${days.map((d, i) => `<button class="bar${d === TD ? ' on' : ''}${dBud && v[i] > dBud ? ' over' : ''}${d === ui.rep.day ? ' sel' : ''}" data-act="rpick" data-v="${d}" ${d > TD ? 'disabled' : ''} aria-label="${esc(dayLabel(d))}: ${fmt(v[i])} AZN"><i data-h="${v[i] / mx * 100}%" style="height:${v[i] / mx * 100}%"></i></button>`).join('')}</div>
+    ${dBud ? `<div class="bline" style="bottom:${dBud / mx * 100}%" aria-hidden="true"></div>` : ''}</div>
+    <div class="blab" aria-hidden="true">${days.map((d, i) => `<span>${lab(d, i)}</span>`).join('')}</div>
+    ${dBud ? `<div class="blegend"><i aria-hidden="true"></i>${t('dayBudget', { a: fmt(dBud) })}</div>` : ''}
+    <div class="scrub${ui.rep.day ? ' on' : ''}" id="scrub" aria-live="polite">${scrubHTML()}</div>`;
   }
-  const bc = {}; exp.forEach(x => bc[x.cat] = (bc[x.cat] || 0) + x.amt);
-  const pc = {}; pexp.forEach(x => pc[x.cat] = (pc[x.cat] || 0) + x.amt);
-  const cats = Object.entries(bc).sort((x, y) => y[1] - x[1]); const cm = cats.length ? cats[0][1] : 1;
   const pname = mode === 'day' ? dayLabel(iso(ps)) : (iso(pe) === iso(pEnd) ? periodName(mode, ps, pe) : fmtRange(ps, pe));
-  const chg = c => { const p = pc[c]; if (!p) return ''; const r = Math.round((bc[c] - p) / p * 100); return `<span class="${r > 0 ? 'warnt' : 'pos'}" style="font-weight:600">${r > 0 ? '+' : ''}${r}%</span>`; };
-  const merch = {}, visits = {}; exp.filter(x => x.note && !x.settle).forEach(x => { merch[x.note] = (merch[x.note] || 0) + x.amt; visits[x.note] = (visits[x.note] || 0) + 1; });
-  const tops = Object.entries(merch).sort((x, y) => y[1] - x[1]).slice(0, 5);
+  const chg = c => { const p = pc[c]; if (!p || !fair) return ''; const r = Math.round((bc[c] - p) / p * 100); return `<span class="${r > 0 ? 'warnt' : 'pos'}" style="font-weight:600">${r > 0 ? '+' : ''}${r}%</span>`; };
   ui.repRange = [iso(s), iso(effE)];
   const ndays = span + 1;
   const pspent = sumE(pexp), pchg = pspent > 0 ? Math.round((spent - pspent) / pspent * 100) : 0;
+  const cmp = fair && pspent > 0;
+  const sel = ui.rep.sel;
+  ui.repData.M = { mode, spent, inc, cmp, fair, pchg, pname, pspent, ndays };
+  if (ui.rep.place && !exp.some(x => x.note === ui.rep.place && (!sel || x.cat === sel))) ui.rep.place = null;
   return `<h1 class="lt" style="margin-top:12px">${t('reports')}</h1>
   <button class="card pad sumcard" data-act="stats"><span class="sico">${svg('chart')}</span><span class="grow"><b style="display:block">${t('stats')}</b><span class="t2 para">${t('statsOpen')}</span></span>${svg('chev')}</button>
   <div class="segc" role="group" aria-label="${t('reports')}">${['day', 'week', 'month'].map(m => `<button data-act="rmode" data-v="${m}" aria-pressed="${mode === m}">${t(m)}</button>`).join('')}</div>
-  <div class="pnav"><button class="icb" data-act="rnav" data-v="-1" aria-label="${t('back')}">${svg('left', 'ico')}</button><b>${esc(periodName(mode, s, e))}</b><button class="icb" data-act="rnav" data-v="1" ${canNext ? '' : 'disabled'} aria-label="${t('more')}">${svg('chev', 'ico')}</button></div>
-  <section class="card pad"><div class="lab">${t('totalSpent')}</div><div class="sumrow"><div class="rhuge num">${fmt(spent)} <small>AZN</small></div>${pspent > 0 ? `<span class="pill ${pchg > 0 ? 'warn' : 'pos'}">${svg(pchg > 0 ? 'arrup' : 'arrdn')}${Math.abs(pchg)}% ${t('vsPrevPill', { p: esc(pname) })}</span>` : ''}</div>
-  ${pspent > 0 ? `<div class="t2 para">${t('sameDaysP', { p: esc(pname), a: fmt(pspent) })}</div>` : ''}
-  <div class="minifigs"><span>${t('income')} <b class="num pos">+${fmt(inc)}</b></span><span>${t('saved')} <b class="num">${inc - spent < 0 ? '−' : ''}${fmt(Math.abs(inc - spent))}</b></span></div>
-  ${mode !== 'day' ? `<div class="t2">${t('dailyAvg', { a: fmt(spent / ndays) })}</div>` : ''}${chart}</section>
+  <div class="pnav"><button class="icb" data-act="rnav" data-v="-1" aria-label="${t('back')}">${svg('left', 'ico')}</button><b id="rtitle">${esc(periodName(mode, s, e))}</b><button class="icb" data-act="rnav" data-v="1" ${canNext ? '' : 'disabled'} aria-label="${t('more')}">${svg('chev', 'ico')}</button></div>
+  <div id="repbody">
+  <section class="card pad" id="repcard"><div id="repsum">${sumHTML()}</div>${chart}</section>
   <div class="sh"><h2>${t('byCat')}</h2></div>
-  <section class="card${cats.length ? ' pad' : ''}">${cats.length ? donut(cats, spent) + `<p class="hint" style="margin:10px 0 0">${t('vsWhat', { p: esc(pname) })}</p>` + cats.map(([c, v]) => `<button class="row lrow" data-act="rcat" data-v="${esc(c)}"><span class="dot" style="background:${catCol(c)}"></span><span class="grow t1">${esc(cn(c))}</span><span class="t2 num">${Math.round(v / spent * 100)}%</span>${chg(c)}<span class="num amt">${fmt(v)}</span>${svg('chev', 'chev')}</button>`).join('') : `<p class="empty">${t('noSpend')}</p>`}</section>
-  ${mode === 'day' ? `<section class="card">${inP.length ? sorted().filter(within(s, e)).map(txRow).join('') : `<p class="empty">${t('noSpend')}</p>`}</section>` : tops.length ? `<div class="sh"><h2>${t('topMerch')}</h2></div><section class="card">${tops.map(([m, v], i) => `<div class="row place"><span class="rk${i === 0 ? ' r1' : ''}">${i + 1}</span><div class="grow"><div class="t1">${esc(m)}</div><div class="t2">${tn('visits', visits[m])}</div><div class="minibar"><i style="width:${v / tops[0][1] * 100}%"></i></div></div><div class="num amt">${fmt(v)}</div></div>`).join('')}</section>` : ''}`;
+  <section class="card${cats.length ? ' pad' : ''}" id="catcard">${cats.length ? donut(cats, spent, cols, sel) + `<p class="hint" style="margin:10px 0 0">${fair && pspent > 0 ? t('vsWhat', { p: esc(pname) }) + '<br>' : ''}${t('tapSlice')}</p>` + cats.map(([c, v]) => `<div class="lgrp" data-c="${esc(c)}"><button class="row lrow${sel === c ? ' on' : ''}" data-act="rsel" data-v="${esc(c)}" aria-expanded="${sel === c}"><span class="dot" style="background:${cols[c]}"></span><span class="grow t1">${esc(cn(c))}</span><span class="t2 num">${Math.round(v / spent * 100)}%</span>${chg(c)}<span class="num amt">${fmt(v)}</span>${svg('chev', 'chev')}</button>${sel === c ? catPanel(c) : ''}</div>`).join('') : `<p class="empty">${t('noSpend')}</p>`}</section>
+  ${mode === 'day' ? `<section class="card">${inP.length ? sorted().filter(within(s, e)).map(txRow).join('') : `<p class="empty">${t('noSpend')}</p>`}</section>` : `<div id="places">${placesHTML()}</div>`}
+  </div>`;
 }
-// Spending by category as a ring (inner radius 62%). Each slice opens that category's entries.
-function donut(cats, total) {
+// The top of the totals card: the whole period, or the day picked on the bars.
+function sumHTML() {
+  const M = ui.repData.M, d = ui.rep.day;
+  if (d && M.mode !== 'day') {
+    const dx = ui.repData.exp.filter(x => x.d === d), sp = sumE(dx), inc = sumE(ui.repData.inP.filter(x => x.type === 'inc' && x.d === d));
+    const avg = M.spent / M.ndays, r = avg > 0 ? Math.round((sp - avg) / avg * 100) : 0;
+    const dBud = S.budget > 0 ? S.budget / dim(parse(d)) : 0;
+    return `<div class="lab sumday"><span>${t('totalSpent')} · ${esc(dayLabel(d))}</span><button class="link mini" data-act="rdayclr">${t('wholePeriod')} ✕</button></div>
+    <div class="sumrow"><div class="rhuge num"><span id="repspent" data-v="${sp}">${fmt(sp)}</span> <small>AZN</small></div>${avg > 0 && sp > 0 ? `<span class="pill ${r > 0 ? 'warn' : 'pos'}">${svg(r > 0 ? 'arrup' : 'arrdn')}${Math.abs(r)}% ${t('vsDayAvg')}</span>` : ''}</div>
+    <div class="t2 para">${tn('pays', dx.length)}${dBud ? ' · ' + (sp > dBud ? t('overDayBud', { a: fmt(sp - dBud) }) : t('underDayBud', { a: fmt(dBud - sp) })) : ''}</div>
+    <div class="minifigs"><span>${t('income')} <b class="num pos">+<span data-cnt="${inc}">${fmt(inc)}</span></b></span><span>${t('saved')} <b class="num">${inc - sp < 0 ? '−' : ''}<span data-cnt="${Math.abs(inc - sp)}">${fmt(Math.abs(inc - sp))}</span></b></span></div>
+    <div class="t2">${t('dailyAvg', { a: fmt(avg) })}</div>`;
+  }
+  const { spent, inc, cmp, fair, pchg, pname, pspent, ndays, mode } = M;
+  return `<div class="lab">${t('totalSpent')}</div><div class="sumrow"><div class="rhuge num"><span id="repspent" data-v="${spent}">${fmt(spent)}</span> <small>AZN</small></div>${cmp ? `<span class="pill ${pchg > 0 ? 'warn' : 'pos'}">${svg(pchg > 0 ? 'arrup' : 'arrdn')}${Math.abs(pchg)}% ${t('vsPrevPill', { p: esc(pname) })}</span>` : ''}</div>
+  ${cmp ? `<div class="t2 para">${t('sameDaysP', { p: esc(pname), a: fmt(pspent) })}</div>` : !fair && spent > 0 && pspent > 0 ? `<div class="t2 para">${t('cmpFew', { p: esc(pname) })}</div>` : ''}
+  <div class="minifigs"><span>${t('income')} <b class="num pos">+<span data-cnt="${inc}">${fmt(inc)}</span></b></span><span>${t('saved')} <b class="num">${inc - spent < 0 ? '−' : ''}<span data-cnt="${Math.abs(inc - spent)}">${fmt(Math.abs(inc - spent))}</span></b></span></div>
+  ${mode !== 'day' ? `<div class="t2">${t('dailyAvg', { a: fmt(spent / ndays) })}</div>` : ''}`;
+}
+// Redraws the top of the totals card; the numbers count from what was there.
+function updateSum() {
+  const box = document.getElementById('repsum'); if (!box) return;
+  const old = document.getElementById('repspent'), from = old ? +old.dataset.v : 0, cnt = [...box.querySelectorAll('[data-cnt]')].map(el => +el.dataset.cnt);
+  box.innerHTML = sumHTML();
+  const sp = document.getElementById('repspent'); if (sp) countTo(sp, from, +sp.dataset.v, fmt, 400);
+  box.querySelectorAll('[data-cnt]').forEach((el, i) => countTo(el, cnt[i] || 0, +el.dataset.cnt, fmt, 400));
+}
+// Top places: for the picked category only, when one is picked. Tapping a place lists its payments.
+function placesHTML() {
+  const sel = ui.rep.sel, L = ui.repData.exp.filter(x => x.note && !x.settle && (!sel || x.cat === sel));
+  const merch = {}, visits = {}; L.forEach(x => { merch[x.note] = (merch[x.note] || 0) + x.amt; visits[x.note] = (visits[x.note] || 0) + 1; });
+  const tops = Object.entries(merch).sort((x, y) => y[1] - x[1]).slice(0, sel ? 8 : 5);
+  if (!tops.length) return sel ? `<div class="sh"><h2>${t('topMerch')}</h2></div><section class="card"><p class="empty">${t('noPlaces', { c: esc(cn(sel)) })}</p></section>` : '';
+  const pl = ui.rep.place, col = sel ? ui.repData.cols[sel] : '';
+  return `<div class="sh"><h2>${t('topMerch')}${sel ? ` <span class="shsub"><span class="dot" style="background:${col}"></span>${esc(cn(sel))}</span>` : ''}</h2></div><section class="card">${tops.map(([m, v], i) => `<div class="pgrp"><button class="row place lrow${pl === m ? ' on' : ''}" data-act="rplace" data-v="${esc(m)}" aria-expanded="${pl === m}"><span class="rk${i === 0 ? ' r1' : ''}">${i + 1}</span><div class="grow"><div class="t1">${esc(m)}</div><div class="t2">${tn('visits', visits[m])}</div><div class="minibar"><i style="width:${v / tops[0][1] * 100}%${col ? ';background:' + col : ''}"></i></div></div><div class="num amt">${fmt(v)}</div>${svg('chev', 'chev')}</button>${pl === m ? `<div class="catpay">${L.filter(x => x.note === m).sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t) || b.id - a.id).map(txRow).join('')}</div>` : ''}</div>`).join('')}</section>`;
+}
+function updatePlaces() { const b = document.getElementById('places'); if (b) b.innerHTML = placesHTML(); }
+// Spending by category as a ring (inner radius 62%). Tapping a slice picks that category, as its row does.
+function donut(cats, total, cols, sel) {
   const C = 2 * Math.PI * 40; let acc = 0;
-  const arcs = cats.map(([c, v]) => { const len = v / total * C; const a = `<circle r="40" cx="60" cy="60" fill="none" stroke="${catCol(c)}" stroke-width="18" stroke-dasharray="${Math.max(len - (cats.length > 1 ? 1.5 : 0), 0.5)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)" data-act="rcat" data-v="${esc(c)}"><title>${esc(cn(c))}: ${fmt(v)} AZN</title></circle>`; acc += len; return a; }).join('');
-  return `<div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="${t('byCat')}">${arcs}<text x="60" y="57" text-anchor="middle" class="dl">${t('totalSpent')}</text><text x="60" y="73" text-anchor="middle" class="dv">${fmt0(total)}</text></svg></div>`;
+  const arcs = cats.map(([c, v]) => { const len = v / total * C; const a = `<circle class="sl${sel ? (sel === c ? ' on' : ' dim') : ''}" r="40" cx="60" cy="60" fill="none" stroke="${cols[c]}" stroke-width="18" stroke-dasharray="${Math.max(len - (cats.length > 1 ? 1.5 : 0), 0.5)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)" data-act="rsel" data-v="${esc(c)}"><title>${esc(cn(c))}: ${fmt(v)} AZN</title></circle>`; acc += len; return a; }).join('');
+  return `<div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="${t('byCat')}">${arcs}${donutMid(sel)}</svg></div>`;
+}
+const clip = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+function donutMid(sel) {
+  const { bc, spent } = ui.repData;
+  return sel && bc[sel]
+    ? `<g class="mid"><text x="60" y="52" text-anchor="middle" class="dl">${esc(clip(cn(sel), 16))}</text><text x="60" y="67" text-anchor="middle" class="dv">${fmt0(bc[sel])}</text><text x="60" y="79" text-anchor="middle" class="dl">${Math.round(bc[sel] / spent * 100)}%</text></g>`
+    : `<g class="mid"><text x="60" y="57" text-anchor="middle" class="dl">${t('totalSpent')}</text><text x="60" y="73" text-anchor="middle" class="dv">${fmt0(spent)}</text></g>`;
+}
+// A picked category's payments in the period, biggest day last-first, under its row.
+function catPanel(c) {
+  const L = ui.repData.exp.filter(x => x.cat === c).sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t) || b.id - a.id);
+  return `<div class="catpay">${L.slice(0, 5).map(txRow).join('')}<button class="link" data-act="rcat" data-v="${esc(c)}">${t('seeAllN', { n: L.length })} ›</button></div>`;
+}
+function selectCat(c, fromRing) {
+  const sel = ui.rep.sel = ui.rep.sel === c ? null : c;
+  ui.rep.place = null; updatePlaces();
+  const card = document.getElementById('catcard'); if (!card) return;
+  card.querySelectorAll('circle.sl').forEach(el => { el.classList.toggle('on', el.dataset.v === sel); el.classList.toggle('dim', !!sel && el.dataset.v !== sel); });
+  const mid = card.querySelector('.mid'); if (mid) mid.outerHTML = donutMid(sel);
+  card.querySelectorAll('.catpay').forEach(el => el.remove());
+  card.querySelectorAll('.lgrp').forEach(g => {
+    const on = g.dataset.c === sel, b = g.querySelector('.lrow');
+    b.classList.toggle('on', on); b.setAttribute('aria-expanded', on);
+    if (on) { b.insertAdjacentHTML('afterend', catPanel(sel)); if (fromRing) b.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); }
+  });
+}
+// The bar chart's read-out: the picked day's total and its biggest payments.
+function scrubHTML() {
+  const d = ui.rep.day;
+  if (!d) return `<p class="hint">${t('scrubHint')}</p>`;
+  const L = ui.repData.exp.filter(x => x.d === d).sort((a, b) => b.amt - a.amt), tot = sumE(L);
+  return `<div class="scrubh"><b>${esc(dayLabel(d))}</b><span class="num">${tot ? '−' + fmt(tot) + ' AZN' : t('dayNone')}</span></div>
+  ${L.slice(0, 3).map(x => `<div class="scrubr"><span class="dot" style="background:${ui.repData.cols[x.cat] || catCol(x.cat)}"></span><span class="grow">${esc(x.settle ? t('friendTo', { n: x.friend }) : (x.note || cn(x.cat)))}</span><span class="num">${fmt(x.amt)}</span></div>`).join('')}
+  <div class="scrubf"><span class="t2">${L.length > 3 ? t('morePays', { n: L.length - 3 }) : ''}</span><button class="link mini" data-act="rday" data-v="${d}">${t('openDay')} ›</button></div>`;
+}
+function pickDay(d) {
+  if (!d || d > TD || d === ui.rep.day) return;
+  ui.rep.day = d;
+  document.querySelectorAll('#bars .bar').forEach(b => b.classList.toggle('sel', b.dataset.v === d));
+  const sc = document.getElementById('scrub'); if (sc) { sc.innerHTML = scrubHTML(); sc.classList.add('on'); }
+  updateSum();
+  if (navigator.vibrate) try { navigator.vibrate(4); } catch (e) {}
+}
+/* ---------- small animations: numbers that count, bars that grow, a card that slides in ---------- */
+const RM = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function countTo(el, from, to, f = fmt, ms = 650) {
+  if (!el) return;
+  if (RM() || from === to) { el.textContent = f(to); return; }
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / ms), q = 1 - Math.pow(1 - k, 3); el.textContent = f(from + (to - from) * q); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = f(from); requestAnimationFrame(step);
+}
+// Before Reports moves to another period: remember what is on screen, so the new numbers can move from it.
+function repAnimFrom(dir) {
+  const sp = document.getElementById('repspent');
+  ui.repAnim = { dir, spent: sp ? +sp.dataset.v : 0, cnt: [...document.querySelectorAll('#repcard [data-cnt]')].map(el => +el.dataset.cnt), h: [...document.querySelectorAll('#bars .bar i')].map(i => i.style.height) };
+}
+function repAnimRun() {
+  const A = ui.repAnim; ui.repAnim = null;
+  if (!A || ui.tab !== 'reports' || ui.page) return;
+  const sp = document.getElementById('repspent'); if (sp) countTo(sp, A.spent, +sp.dataset.v);
+  document.querySelectorAll('#repcard [data-cnt]').forEach((el, i) => countTo(el, A.cnt[i] || 0, +el.dataset.cnt));
+  if (RM()) return;
+  const body = document.getElementById('repbody');
+  if (body && A.dir) { body.classList.add(A.dir > 0 ? 'slin-r' : 'slin-l'); setTimeout(() => body.classList.remove('slin-r', 'slin-l'), 400); }
+  const bars = [...document.querySelectorAll('#bars .bar i')];
+  bars.forEach((el, i) => { el.style.transition = 'none'; el.style.height = A.h[i] || '0%'; });
+  if (bars.length) void bars[0].offsetHeight;
+  bars.forEach(el => { el.style.transition = ''; el.style.height = el.dataset.h; });
+  const ring = document.querySelector('#catcard .donut svg'); if (ring) ring.classList.add('spin');
 }
 /* ---------- statistics (opened from Reports; nothing here shows until someone taps it) ----------
    Works with a short history: every figure says what it is based on, comparisons use days
@@ -1208,6 +1372,7 @@ function render() {
   <button class="fab" data-act="add" data-lp="menu" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${t('add')}</span></button>
   ${ui.addMenu ? `<div class="mscrim" data-act="closemenu"></div><div class="addmenu" role="menu" aria-label="${t('add')}">${[['exp', t('expense'), 'arrup'], ['inc', t('income'), 'arrdn'], ['tr', t('transfer'), 'tr']].map(([v, l, ic]) => `<button role="menuitem" data-act="addtype" data-v="${v}">${svg(ic, 'ico')}${l}</button>`).join('')}</div>` : ''}`;
   renderSheet(); renderToast(); persist();
+  repAnimRun(); heroAnimRun();
 }
 function commit(msg, before) { toast(msg, before); ui.sheet = null; render(); }
 function openAdd() {
@@ -1380,7 +1545,7 @@ document.addEventListener('click', e => {
       ui.sheet = { kind: 'wallets' }; break;
     }
     case 'unhidewallet': { walletById(q.id).hidden = false; ui.sheet = { kind: 'wallets' }; break; }
-    case 'editcat': { const c = v && catById(v); ui.sheet = { kind: 'cat', id: v || null, inc: c ? c.inc : !!el.dataset.inc, name: c ? c.name : '', col: c ? c.col : COLOR_CHOICES[0], ic: c ? phOf(c.ic) : 'ph-tag', icq: '' }; break; }
+    case 'editcat': { const c = v && catById(v); ui.sheet = { kind: 'cat', id: v || null, inc: c ? c.inc : !!el.dataset.inc, name: c ? c.name : '', col: c ? c.col : freeCol(), ic: c ? phOf(c.ic) : 'ph-tag', icq: '' }; break; }
     case 'savecat': {
       const name = q.name.trim(); const c = q.id && catById(q.id);
       if (!name && !(c && D['cat_' + c.id])) { q.err = t('needName'); full = false; break; }
@@ -1448,8 +1613,12 @@ document.addEventListener('click', e => {
     case 'onbstart': finishOnboarding(); break;
     case 'sample': { const l = S.lang; S = sampleState(); S.lang = l; ui.tab = 'home'; ui.page = null; ui.rep = { mode: 'month', a: TD }; break; }
     case 'startown': { const l = S.lang; S = blank(l); ui.onb = null; ui.sheet = null; ui.page = null; scrollTop(); break; }
-    case 'rmode': ui.rep.mode = v; break;
-    case 'rnav': ui.rep.a = shift(ui.rep.mode, ui.rep.a, +v); if (ui.rep.a > TD) ui.rep.a = TD; break;
+    case 'rmode': if (ui.rep.mode === v) return; repAnimFrom(0); ui.rep.mode = v; ui.rep.day = null; ui.rep.sel = null; break;
+    case 'rnav': repAnimFrom(+v); ui.rep.a = shift(ui.rep.mode, ui.rep.a, +v); if (ui.rep.a > TD) ui.rep.a = TD; ui.rep.day = null; ui.rep.sel = null; ui.rep.place = null; break;
+    case 'rsel': selectCat(v, !!el.closest('svg')); return;
+    case 'rpick': pickDay(v); return;
+    case 'rdayclr': { ui.rep.day = null; document.querySelectorAll('#bars .bar.sel').forEach(b => b.classList.remove('sel')); const sc = document.getElementById('scrub'); if (sc) { sc.innerHTML = scrubHTML(); sc.classList.remove('on'); } updateSum(); return; }
+    case 'rplace': { ui.rep.place = ui.rep.place === v ? null : v; updatePlaces(); return; }
     case 'rday': ui.rep = { mode: 'day', a: v }; scrollTop(); break;
     case 'undo': if (ui.toast && ui.toast.undo) { S = JSON.parse(ui.toast.undo); ui.toast = null; if (ui.sheet && !['wallets', 'wallet', 'cat'].includes(ui.sheet.kind)) ui.sheet = null; else if (ui.sheet) ui.sheet = { kind: 'wallets' }; } break;
     default: if (Sync) Sync.act(a); return;
@@ -1506,13 +1675,40 @@ document.addEventListener('keydown', e => {
 const onScroll = () => document.body.classList.toggle('scrolled', window.scrollY > 44);
 window.addEventListener('scroll', onScroll, { passive: true });
 // Reports: swipe left or right to move between periods.
-let swX = null, swY = 0;
-document.addEventListener('touchstart', e => { swX = ui.tab === 'reports' && !ui.page && !ui.sheet && e.touches.length === 1 ? e.touches[0].clientX : null; swY = e.touches[0].clientY; }, { passive: true });
+// Dragging on the bar chart picks days instead (see below). The page follows the finger a little.
+let swX = null, swY = 0, swLock = 0;
+const repBody = () => document.getElementById('repbody');
+document.addEventListener('touchstart', e => { swX = ui.tab === 'reports' && !ui.page && !ui.sheet && e.touches.length === 1 && !e.target.closest('#bars') ? e.touches[0].clientX : null; swY = e.touches[0].clientY; swLock = 0; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (swX === null || e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - swX, dy = e.touches[0].clientY - swY;
+  if (!swLock && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) swLock = Math.abs(dx) > Math.abs(dy) * 1.5 ? 1 : -1;
+  const b = repBody(); if (swLock === 1 && b && !RM()) { b.style.transition = 'none'; b.style.transform = `translateX(${dx * 0.35}px)`; b.style.opacity = String(1 - Math.min(0.4, Math.abs(dx) / 600)); }
+}, { passive: true });
 document.addEventListener('touchend', e => {
   if (swX === null) return; const tc = e.changedTouches[0], dx = tc.clientX - swX, dy = tc.clientY - swY; swX = null;
-  if (Math.abs(dx) < 60 || Math.abs(dy) > 40) return;
-  const b = document.querySelector(`#app [data-act="rnav"][data-v="${dx < 0 ? 1 : -1}"]`); if (b && !b.disabled) b.click();
+  const b = repBody(); if (b) { b.style.transition = ''; b.style.transform = ''; b.style.opacity = ''; }
+  if (swLock !== 1 || Math.abs(dx) < 60 || Math.abs(dy) > 60) return;
+  const nb = document.querySelector(`#app [data-act="rnav"][data-v="${dx < 0 ? 1 : -1}"]`); if (nb && !nb.disabled) nb.click();
 }, { passive: true });
+// Reports bar chart: press and drag across the bars to read each day; the read-out stays after lifting.
+let scrubbing = false;
+function scrubAt(x) {
+  const b = document.getElementById('bars'); if (!b) return;
+  const r = b.getBoundingClientRect(), n = b.children.length; if (!n || !r.width) return;
+  const i = Math.max(0, Math.min(n - 1, Math.floor((x - r.left) / r.width * n)));
+  pickDay(b.children[i].dataset.v);
+}
+document.addEventListener('pointerdown', e => { const b = e.target.closest('#bars'); if (!b || e.button > 0) return; scrubbing = true; try { b.setPointerCapture(e.pointerId); } catch (err) {} scrubAt(e.clientX); });
+document.addEventListener('pointermove', e => { if (scrubbing) scrubAt(e.clientX); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => document.addEventListener(n, () => { scrubbing = false; }));
+// Arrow keys move along the bars once one has focus.
+document.addEventListener('keydown', e => {
+  const bar = e.target.closest && e.target.closest('#bars .bar'); if (!bar || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  let n = e.key === 'ArrowLeft' ? bar.previousElementSibling : bar.nextElementSibling;
+  while (n && n.disabled) n = null;
+  if (n) { e.preventDefault(); n.focus(); pickDay(n.dataset.v); }
+});
 // Phones: tapping outside a text field, or scrolling, closes the keyboard.
 const typing = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|range|file)$/.test(a.type))) ? a : null; };
 document.addEventListener('click', e => { const a = typing(); if (a && !e.target.closest('input,textarea,select,label')) a.blur(); });

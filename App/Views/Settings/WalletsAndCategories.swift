@@ -314,6 +314,10 @@ struct EditCategoryView: View {
                 name = c.displayName
                 icon = c.icon.hasPrefix("ph-") ? c.icon : (CategoryIcons.fromSymbol[c.icon] ?? "ph-tag")
                 color = c.colorHex
+            } else {
+                // A new category starts on a colour no other category uses, so charts can tell them apart.
+                let taken = ((try? context.fetch(FetchDescriptor<Category>())) ?? []).map(\.colorHex)
+                color = ChartColors.unused(Seed.colorChoices, taken: taken) ?? color
             }
         }
     }
