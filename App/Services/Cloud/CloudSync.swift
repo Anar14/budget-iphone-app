@@ -206,8 +206,10 @@ final class CloudSync {
         appBecameActive()
     }
 
-    /// After a backup is restored: join it with the account on the next sync instead of replacing the account.
+    /// After a backup is restored, signed in or not: it is new data on this device, so the next link asks
+    /// (use the account's data, or cancel) instead of joining it with the account.
     func relink() {
+        dataOwner = nil
         guard CloudConfig.isOn, account != nil else { return }
         state.linked = false
         state.save()
@@ -388,7 +390,8 @@ final class CloudSync {
         }
         let gone = state.base.keys.filter { mine[$0] == nil }
         if gone.count > 20 && gone.count > state.base.count / 2 {
-            // Most things vanished at once: join the two sides again instead of deleting them from the account.
+            // Most things vanished at once: don't delete them from the account and don't join the two; link again and ask.
+            dataOwner = nil
             state.linked = false; state.save()
             return try await link(manual: manual)
         }
