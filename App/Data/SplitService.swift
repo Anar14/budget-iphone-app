@@ -50,10 +50,12 @@ enum SplitService {
         entry.split = s
         var transfer: Entry?
         if let wallet, let from = entry.wallet, wallet.id != from.id {
-            let t = Entry(date: Date(), kind: .transfer, amountMinor: f.amountMinor, wallet: from, category: nil)
-            t.toWallet = wallet
+            // Inserted first, then linked, so both wallets see it straight away.
+            let t = Entry(date: Date(), kind: .transfer, amountMinor: f.amountMinor, wallet: nil, category: nil)
             t.merchant = L.t("split.paybackTransfer", friendName(f, index: i))
             context.insert(t)
+            t.wallet = from
+            t.toWallet = wallet
             transfer = t
         }
         try? context.save()

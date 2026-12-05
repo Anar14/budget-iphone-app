@@ -178,10 +178,11 @@ struct EditEntryView: View {
             // Paid back on this screen into another wallet: the money moved from the expense's wallet.
             for (i, r) in splitRows.enumerated() where r.changedHere && r.status == .paid {
                 guard let to = allWallets.first(where: { $0.id == r.paidInto }), let from = entry.wallet, to.id != from.id else { continue }
-                let t = Entry(date: Date(), kind: .transfer, amountMinor: bill.friends[i].amountMinor, wallet: from, category: nil)
-                t.toWallet = to
+                let t = Entry(date: Date(), kind: .transfer, amountMinor: bill.friends[i].amountMinor, wallet: nil, category: nil)
                 t.merchant = L.t("split.paybackTransfer", SplitService.friendName(bill.friends[i], index: i))
                 context.insert(t)
+                t.wallet = from
+                t.toWallet = to
                 paybacks.append(t)
             }
         } else {
