@@ -131,13 +131,8 @@ S = {
 "edit.note": ("Note", "Qeyd", "Заметка"),
 "edit.tags": ("Tags", "Etiketlər", "Метки"),
 "edit.tagsHint": ("Separated by commas", "Vergüllə ayır", "Через запятую"),
-"edit.split": ("Split into two", "İkiyə böl", "Разделить на две"),
 "edit.deleteQ": ("Delete this entry?", "Bu əməliyyat silinsin?", "Удалить эту запись?"),
 
-"split.intro": ("Take part of %@ into a second entry with its own category.", "%@ məbləğinin bir hissəsini ayrıca kateqoriyalı ikinci əməliyyata ayır.", "Вынесите часть из %@ в отдельную запись со своей категорией."),
-"split.part": ("Amount to move, AZN", "Ayrılacaq məbləğ, AZN", "Сумма для переноса, AZN"),
-"split.remaining": ("%1$@ stays in %2$@.", "%1$@ %2$@ kateqoriyasında qalır.", "%1$@ остаётся в «%2$@»."),
-"split.do": ("Split", "Böl", "Разделить"),
 
 "list.title": ("Transactions", "Əməliyyatlar", "Операции"),
 "list.search": ("Search", "Axtar", "Поиск"),
@@ -334,7 +329,6 @@ S = {
 "notif.limitBody": ("Spent %1$@ of %2$@ this month.", "Bu ay %2$@-dən %1$@ xərclənib.", "В этом месяце потрачено %1$@ из %2$@."),
 "toast.saved": ("Saved", "Yadda saxlandı", "Сохранено"),
 "toast.deleted": ("Deleted", "Silindi", "Удалено"),
-"toast.split": ("Split into two entries", "İki əməliyyata bölündü", "Разделено на две записи"),
 "toast.learned": ("Later %1$@ payments will go to %2$@ too.", "Sonrakı %1$@ ödənişləri də %2$@ olacaq.", "Следующие платежи %1$@ тоже пойдут в «%2$@»."),
 
 "onb.step": ("Step %1$@ of %2$@", "Addım %1$@ / %2$@", "Шаг %1$@ из %2$@"),

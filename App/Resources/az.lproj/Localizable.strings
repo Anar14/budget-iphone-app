@@ -120,12 +120,7 @@
 "edit.note" = "Qeyd";
 "edit.tags" = "Etiketlər";
 "edit.tagsHint" = "Vergüllə ayır";
-"edit.split" = "İkiyə böl";
 "edit.deleteQ" = "Bu əməliyyat silinsin?";
-"split.intro" = "%@ məbləğinin bir hissəsini ayrıca kateqoriyalı ikinci əməliyyata ayır.";
-"split.part" = "Ayrılacaq məbləğ, AZN";
-"split.remaining" = "%1$@ %2$@ kateqoriyasında qalır.";
-"split.do" = "Böl";
 "list.title" = "Əməliyyatlar";
 "list.search" = "Axtar";
 "list.empty" = "Burada heç nə yoxdur";
@@ -318,7 +313,6 @@
 "notif.limitBody" = "Bu ay %2$@-dən %1$@ xərclənib.";
 "toast.saved" = "Yadda saxlandı";
 "toast.deleted" = "Silindi";
-"toast.split" = "İki əməliyyata bölündü";
 "toast.learned" = "Sonrakı %1$@ ödənişləri də %2$@ olacaq.";
 "onb.step" = "Addım %1$@ / %2$@";
 "onb.welcome" = "Xoş gəldin";

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import BudgetKit
 
-/// Change an entry's amount, category, wallet or date; split it into two; or delete it.
+/// Change an entry's amount, category, wallet or date or delete it.
 struct EditEntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -23,7 +23,6 @@ struct EditEntryView: View {
     @State private var date = Date()
     @State private var friendName = ""
     @State private var loaded = false
-    @State private var splitting = false
     @State private var confirmDelete = false
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived || $0.id == entry.wallet?.id || $0.id == entry.toWallet?.id } }
@@ -74,13 +73,6 @@ struct EditEntryView: View {
                         .disabled(!canSave)
                         .padding(.top, 8)
 
-                    if entry.kind == .expense {
-                        Button { splitting = true } label: {
-                            Label(L.t("edit.split"), systemImage: "square.split.2x1")
-                        }
-                        .buttonStyle(SecondaryButtonStyle(wide: true))
-                    }
-
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Text(L.t("common.delete"))
                             .font(.body.weight(.semibold))
@@ -105,7 +97,6 @@ struct EditEntryView: View {
                     dismiss()
                 }
             }
-            .sheet(isPresented: $splitting) { SplitEntryView(entry: entry) { dismiss() } }
         }
         .onAppear(perform: load)
     }
@@ -171,77 +162,5 @@ struct EditEntryView: View {
             try? ctx.save()
         }
         dismiss()
-    }
-}
-
-/// Takes part of an expense out into a second entry with its own category.
-struct SplitEntryView: View {
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @Environment(UndoCenter.self) private var undo
-
-    let entry: Entry
-    let onDone: () -> Void
-
-    @State private var partText = ""
-    @State private var categoryID: UUID?
-
-    private var part: Int? {
-        guard let p = MoneyField.minor(partText), p < entry.amountMinor else { return nil }
-        return p
-    }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L.t("split.intro", L.money(entry.amountMinor))).foregroundStyle(.secondary)
-                    LabeledField(label: L.t("split.part")) { MoneyField(title: L.t("split.part"), text: $partText) }
-                    if let p = part {
-                        Text(L.t("split.remaining", L.money(entry.amountMinor - p), entry.category?.displayName ?? ""))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                    LabeledField(label: L.t("add.category")) { CategoryPicker(kind: .expense, selection: $categoryID) }
-                    Button(L.t("split.do"), action: split)
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(part == nil || categoryID == nil)
-                }
-                .padding(16)
-            }
-            .background(Color.screen)
-            .navigationTitle(L.t("edit.split"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L.t("common.close")) { dismiss() } } }
-        }
-    }
-
-    private func split() {
-        guard let p = part else { return }
-        let category = EntryService.categories(context).first { $0.id == categoryID }
-        let originalAmount = entry.amountMinor
-        let originalForeign = entry.originalAmountMinor
-        let newEntry = Entry(date: entry.date, kind: .expense, amountMinor: p, wallet: entry.wallet, category: category, source: entry.source)
-        newEntry.merchant = entry.merchant
-        newEntry.note = entry.note
-        entry.amountMinor = originalAmount - p
-        if let o = originalForeign, originalAmount > 0 {
-            // Share the foreign amount in the same proportion.
-            let share = Int((Double(o) * Double(p) / Double(originalAmount)).rounded())
-            newEntry.originalAmountMinor = share
-            newEntry.originalCurrency = entry.originalCurrency
-            entry.originalAmountMinor = o - share
-        }
-        context.insert(newEntry)
-        try? context.save()
-        let e = entry
-        let ctx = context
-        undo.show(L.t("toast.split")) {
-            e.amountMinor = originalAmount
-            e.originalAmountMinor = originalForeign
-            ctx.delete(newEntry)
-            try? ctx.save()
-        }
-        dismiss()
-        onDone()
     }
 }

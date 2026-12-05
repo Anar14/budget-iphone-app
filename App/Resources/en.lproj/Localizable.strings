@@ -120,12 +120,7 @@
 "edit.note" = "Note";
 "edit.tags" = "Tags";
 "edit.tagsHint" = "Separated by commas";
-"edit.split" = "Split into two";
 "edit.deleteQ" = "Delete this entry?";
-"split.intro" = "Take part of %@ into a second entry with its own category.";
-"split.part" = "Amount to move, AZN";
-"split.remaining" = "%1$@ stays in %2$@.";
-"split.do" = "Split";
 "list.title" = "Transactions";
 "list.search" = "Search";
 "list.empty" = "Nothing here";
@@ -318,7 +313,6 @@
 "notif.limitBody" = "Spent %1$@ of %2$@ this month.";
 "toast.saved" = "Saved";
 "toast.deleted" = "Deleted";
-"toast.split" = "Split into two entries";
 "toast.learned" = "Later %1$@ payments will go to %2$@ too.";
 "onb.step" = "Step %1$@ of %2$@";
 "onb.welcome" = "Welcome";
