@@ -68,6 +68,7 @@ struct RootView: View {
         }
         .task {
             EntryService.repairFakeCurrencies(context)
+            EntryService.repairDoubledMerchants(context)
             showSummaryIfDue()
         }
         .fullScreenCover(isPresented: Binding(get: { !settings.onboardingDone }, set: { _ in })) {

@@ -142,6 +142,51 @@ final class AppTests: XCTestCase {
         XCTAssertTrue(usd.needsAZNCheck)
     }
 
+    func testDoubledMerchantNameIsCategorized() throws {
+        _ = makeWallets()
+        let r = try EntryService.capturePayment(amountText: "4.50", merchant: "KafeKafe", card: "Kapital", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.merchant, "Kafe")
+        XCTAssertEqual(e.category?.systemKey, "restaurant")
+    }
+
+    func testRepairDoubledMerchants() throws {
+        let other = try XCTUnwrap(EntryService.category(key: "other", context))
+        let shopping = try XCTUnwrap(EntryService.category(key: "shopping", context))
+        let kafe = Entry(date: Date(), kind: .expense, amountMinor: 450, wallet: nil, category: other, source: .applePay)
+        kafe.merchant = "KafeKafe"
+        let kiosk = Entry(date: Date(), kind: .expense, amountMinor: 120, wallet: nil, category: shopping, source: .applePay)
+        kiosk.merchant = "Kosk 98Kosk98"
+        let typed = Entry(date: Date(), kind: .expense, amountMinor: 100, wallet: nil, category: other, source: .manual)
+        typed.merchant = "KafeKafe"
+        [kafe, kiosk, typed].forEach { context.insert($0) }
+        EntryService.repairDoubledMerchants(context)
+        XCTAssertEqual(kafe.merchant, "Kafe")
+        XCTAssertEqual(kafe.category?.systemKey, "restaurant")
+        XCTAssertEqual(kiosk.merchant, "Kosk 98")
+        XCTAssertEqual(kiosk.category?.systemKey, "shopping", "a category the person picked stays")
+        XCTAssertEqual(typed.merchant, "KafeKafe", "names typed by hand are left alone")
+    }
+
+    func testRepairDoubledMerchantRules() throws {
+        _ = makeWallets()
+        let groceries = try XCTUnwrap(EntryService.category(key: "groceries", context))
+        // Yesterday the person picked Groceries for "KafeKafe"; the rule was saved under the doubled name.
+        context.insert(MerchantRule(merchantKey: "kafekafe", category: groceries))
+        let old = Entry(date: Date(), kind: .expense, amountMinor: 300, wallet: nil,
+                        category: EntryService.category(key: "other", context), source: .applePay)
+        old.merchant = "KafeKafe"
+        context.insert(old)
+        try context.save()
+        EntryService.repairDoubledMerchants(context)
+        let keys = try context.fetch(FetchDescriptor<MerchantRule>()).map(\.merchantKey)
+        XCTAssertEqual(keys, ["kafe"])
+        XCTAssertEqual(old.category?.systemKey, "groceries")
+        let r = try EntryService.capturePayment(amountText: "2.00", merchant: "KafeKafe", card: "Kapital", context, settings: settings)
+        guard case .recorded(let e) = r else { return XCTFail("should record") }
+        XCTAssertEqual(e.category?.systemKey, "groceries")
+    }
+
     func testLearningMerchantCategory() throws {
         _ = makeWallets()
         let shopping = try XCTUnwrap(EntryService.category(key: "shopping", context))
