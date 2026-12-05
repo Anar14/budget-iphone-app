@@ -127,6 +127,9 @@ struct SettingsView: View {
                 NavigationLink { CategoriesSettingsView() } label: {
                     row("square.grid.2x2", L.t("settings.categories"), nil, color: "8A5A0B")
                 }
+                NavigationLink { ShopRulesView() } label: {
+                    row("storefront", L.t("settings.shopRules"), L.t("settings.shopRulesSub"), color: "2F6FD0")
+                }
                 NavigationLink { RatesView() } label: {
                     row("dollarsign.arrow.circlepath", L.t("settings.rates"), L.t("settings.ratesSub"), color: "1B7A45")
                 }

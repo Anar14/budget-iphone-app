@@ -7,8 +7,12 @@ when the person hasn't taught the app a rule for that shop yet. Rules the person
 How matching works (same on iPhone and website):
 - The shop name is simplified: lower case, no accents, ə→e, ı→i, digits dropped, words like
   "llc", "mmc", "baku", "market", "store" removed, first three words kept.
-- A word of 4 letters or fewer must match a whole word ("oba", "kfc"); longer ones may sit inside
-  the name ("azpetrol" in "azpetrolstation"). Longer words are tried first, so "bolt food" beats "bolt".
+- Words match whole words of the name: "metro" matches "Metro" but not "Metropol", "oba" matches "Oba"
+  but not "Obama". Two kinds of endings are still allowed: a common Azerbaijani/Russian ending on a word
+  of 4+ letters ("aptek" in "aptekler", "bazar" in "bazarliq"), and anything after a word of 7+ letters
+  ("azpetrol" in "azpetrolstation"). Longer words are tried first, so "bolt food" beats "bolt".
+- Plain "apple" is not in the list: an Apple Store purchase isn't a subscription. Only App Store bills
+  ("APPLE.COM/BILL") and named Apple services are.
 
 Run:  python3 tools/merchants.py
 Writes BudgetKit/Sources/BudgetKit/MerchantList.generated.swift and web/merchants.js.
@@ -44,7 +48,7 @@ shinservis, shin servis, teker, ehtiyat hisse, ehtiyat hisseleri, avtozapchast, 
 auto parts, yol polisi, dyp, texbaxis, texniki baxis, avto, auto
 """,
 "subscriptions": """
-netflix, spotify, apple, apple bill, itunes, icloud, claude, anthropic, openai, chatgpt,
+netflix, spotify, apple bill, apple services, apple music, apple tv, apple one, apple arcade, itunes, icloud, claude, anthropic, openai, chatgpt,
 youtube, youtube premium, google, google play, google one, disney, hbo, hbo max, prime video, amazon prime,
 megogo, ivi, okko, kinopoisk, yandex plus, microsoft, office, xbox game pass, adobe, canva, notion,
 github, dropbox, linkedin, patreon, telegram, telegram premium, zoom, figma, 1password, nordvpn,

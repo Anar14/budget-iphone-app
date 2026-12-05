@@ -27,6 +27,7 @@ enum BackupService {
         var needsAZNCheck: Bool, merchant: String, note: String, tagsText: String, source: String
         var isSettleUp: Bool, friendName: String, createdAt: Date
         var splitText: String?
+        var categoryGuessed: Bool?
         var wallet: UUID?, toWallet: UUID?, category: UUID?
     }
     struct SubscriptionDTO: Codable {
@@ -35,6 +36,7 @@ enum BackupService {
     }
     struct RuleDTO: Codable {
         var merchantKey: String, updatedAt: Date, category: UUID?
+        var alwaysAsk: Bool?
     }
     struct GoalDTO: Codable {
         var id: UUID, name: String, targetMinor: Int, savedMinor: Int, isArchived: Bool?, createdAt: Date
@@ -59,6 +61,7 @@ enum BackupService {
             EntryDTO(id: $0.id, date: $0.date, kind: $0.kindRaw, amountMinor: $0.amountMinor, originalAmountMinor: $0.originalAmountMinor,
                      originalCurrency: $0.originalCurrency, needsAZNCheck: $0.needsAZNCheck, merchant: $0.merchant, note: $0.note,
                      tagsText: $0.tagsText, source: $0.sourceRaw, isSettleUp: $0.isSettleUp, friendName: $0.friendName, createdAt: $0.createdAt, splitText: $0.splitText.isEmpty ? nil : $0.splitText,
+                     categoryGuessed: $0.categoryGuessed ? true : nil,
                      wallet: $0.wallet?.id, toWallet: $0.toWallet?.id, category: $0.category?.id)
         }
         f.subscriptions = all(Subscription.self, context).map {
@@ -66,7 +69,7 @@ enum BackupService {
                             nextDueDate: $0.nextDueDate, lastPaidDate: $0.lastPaidDate, isActive: $0.isActive, createdAt: $0.createdAt,
                             wallet: $0.wallet?.id, category: $0.category?.id)
         }
-        f.rules = all(MerchantRule.self, context).map { RuleDTO(merchantKey: $0.merchantKey, updatedAt: $0.updatedAt, category: $0.category?.id) }
+        f.rules = all(MerchantRule.self, context).map { RuleDTO(merchantKey: $0.merchantKey, updatedAt: $0.updatedAt, category: $0.category?.id, alwaysAsk: $0.alwaysAsk ? true : nil) }
         f.goals = all(SavingsGoal.self, context).map {
             GoalDTO(id: $0.id, name: $0.name, targetMinor: $0.targetMinor, savedMinor: $0.savedMinor, isArchived: $0.isArchived, createdAt: $0.createdAt)
         }
@@ -139,6 +142,7 @@ enum BackupService {
             e.isSettleUp = d.isSettleUp
             e.friendName = d.friendName
             e.splitText = d.splitText ?? ""
+            e.categoryGuessed = d.categoryGuessed ?? false
             e.createdAt = d.createdAt
             context.insert(e)
         }
@@ -152,8 +156,10 @@ enum BackupService {
             context.insert(s)
         }
         for d in f.rules {
-            guard let c = d.category.flatMap({ categories[$0] }) else { continue }
-            let r = MerchantRule(merchantKey: d.merchantKey, category: c)
+            let ask = d.alwaysAsk ?? false
+            let c = d.category.flatMap({ categories[$0] })
+            guard ask || c != nil else { continue }
+            let r = MerchantRule(merchantKey: d.merchantKey, category: ask ? nil : c, alwaysAsk: ask)
             r.updatedAt = d.updatedAt
             context.insert(r)
         }

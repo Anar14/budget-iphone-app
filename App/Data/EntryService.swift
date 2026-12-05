@@ -48,27 +48,39 @@ enum EntryService {
     static func categorizer(_ context: ModelContext) -> MerchantCategorizer {
         let rules = (try? context.fetch(FetchDescriptor<MerchantRule>())) ?? []
         var map: [String: String] = [:]
-        for r in rules { if let c = r.category, !c.isArchived { map[r.merchantKey] = c.id.uuidString } }
+        for r in rules {
+            if r.alwaysAsk { map[r.merchantKey] = MerchantCategorizer.askMarker }
+            else if let c = r.category, !c.isArchived { map[r.merchantKey] = c.id.uuidString }
+        }
         return MerchantCategorizer(learnedRules: map)
     }
 
-    static func suggestCategory(merchant: String, kind: CategoryKind, _ context: ModelContext) -> Category? {
+    /// The category for a shop name, and whether it came from the built-in shop list (a guess worth checking).
+    static func suggestion(merchant: String, kind: CategoryKind, _ context: ModelContext) -> (category: Category, builtIn: Bool)? {
         guard let s = categorizer(context).suggest(merchant: merchant) else { return nil }
         let found: Category?
         switch s {
         case .learned(let id): found = categories(context).first { $0.id.uuidString == id }
         case .system(let key): found = category(key: key, context)
+        case .ask: return nil
         }
         guard let c = found, c.kind == kind, !c.isArchived else { return nil }
-        return c
+        if case .system = s { return (c, true) }
+        return (c, false)
+    }
+
+    static func suggestCategory(merchant: String, kind: CategoryKind, _ context: ModelContext) -> Category? {
+        suggestion(merchant: merchant, kind: kind, context)?.category
     }
 
     /// "If you change Bravo from Other to Groceries once, every later Bravo payment goes to Groceries."
+    /// A shop set to "Always ask me" keeps that setting; change it under Settings › Shop rules.
     static func learn(merchant: String, category: Category, _ context: ModelContext) {
         let key = MerchantNormalizer.key(merchant)
         guard !key.isEmpty else { return }
         let existing = (try? context.fetch(FetchDescriptor<MerchantRule>(predicate: #Predicate<MerchantRule> { $0.merchantKey == key }))) ?? []
         if let rule = existing.first {
+            if rule.alwaysAsk { return }
             rule.category = category
             rule.updatedAt = Date()
             for extra in existing.dropFirst() { context.delete(extra) }
@@ -76,6 +88,33 @@ enum EntryService {
             context.insert(MerchantRule(merchantKey: key, category: category))
         }
     }
+
+    /// Whether this shop is set to "Always ask me".
+    static func isAlwaysAsk(merchant: String, _ context: ModelContext) -> Bool {
+        categorizer(context).suggest(merchant: merchant) == .ask
+    }
+
+    /// Sets a shop rule to a category, or to "Always ask me" (category nil).
+    static func setRule(_ rule: MerchantRule, category: Category?) {
+        rule.alwaysAsk = category == nil
+        rule.category = category
+        rule.updatedAt = Date()
+    }
+
+    /// Other expenses or incomes from exactly the same shop name that are in a different category:
+    /// offered as "Also move 6 earlier Bravo payments to Groceries?".
+    static func samePlaceEntries(as entry: Entry, otherThan category: Category, _ context: ModelContext) -> [Entry] {
+        let key = MerchantNormalizer.key(entry.merchant)
+        guard !key.isEmpty, entry.kind != .transfer else { return [] }
+        let kindRaw = entry.kindRaw
+        let id = entry.id
+        let all = (try? context.fetch(FetchDescriptor<Entry>(predicate: #Predicate<Entry> { $0.kindRaw == kindRaw && $0.id != id }))) ?? []
+        return all.filter { e in
+            e.category?.id != category.id && !e.isSettleUp && !e.merchant.isEmpty && MerchantNormalizer.key(e.merchant) == key
+        }
+    }
+
+    // MARK: Wallets
 
     // MARK: Wallets
 
@@ -157,11 +196,13 @@ enum EntryService {
         }
 
         let catKind: CategoryKind = kind == .income ? .income : .expense
-        let category = suggestCategory(merchant: merchant, kind: catKind, context)
+        let guess = suggestion(merchant: merchant, kind: catKind, context)
+        let category = guess?.category
             ?? (kind == .income ? self.category(key: "refunds", context) : nil)
             ?? otherCategory(for: catKind, context)
         let entry = Entry(date: date, kind: kind, amountMinor: aznMinor, wallet: targetWallet, category: category, source: .applePay)
         entry.merchant = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+        entry.categoryGuessed = kind == .expense && guess?.builtIn == true
         if currency != "AZN" {
             entry.originalAmountMinor = parsed.minor
             entry.originalCurrency = currency

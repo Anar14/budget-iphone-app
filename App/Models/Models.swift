@@ -144,6 +144,9 @@ final class Entry {
     var splitText: String = ""
     /// Set when an automatic payment looks like a subscription; the app asks the person to confirm.
     var suggestedSubscriptionID: UUID?
+    /// An Apple Pay payment the app placed by itself from its built-in shop list. Listed under
+    /// Settings › Shop rules › "Check guessed payments" until the person confirms or changes the category.
+    var categoryGuessed: Bool = false
     /// Id shared with the website and other devices (cloud sync). Nil until first synced.
     var cloudID: String?
     var createdAt: Date = Date()
@@ -269,16 +272,19 @@ final class Subscription {
     }
 }
 
-/// "Bravo always means Groceries": learned when the person changes a merchant's category.
+/// "Bravo always means Groceries": learned when the person changes a merchant's category,
+/// and shown under Settings › Shop rules. `alwaysAsk` means "don't guess this shop, ask me every time".
 @Model
 final class MerchantRule {
     var merchantKey: String = ""
     var updatedAt: Date = Date()
     var category: Category?
+    var alwaysAsk: Bool = false
 
-    init(merchantKey: String, category: Category) {
+    init(merchantKey: String, category: Category?, alwaysAsk: Bool = false) {
         self.merchantKey = merchantKey
         self.category = category
+        self.alwaysAsk = alwaysAsk
         self.updatedAt = Date()
     }
 }
