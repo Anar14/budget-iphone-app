@@ -31,6 +31,14 @@ struct EntryRow: View {
 
     var amountText: String { sign + L.number(entry.amountMinor) }
 
+    /// Split with friends: "paid 30.00 · 20.00 owed", then "paid 30.00 · 20.00 back" once friends pay.
+    var splitText: String? {
+        guard let s = entry.split else { return nil }
+        if s.owedMinor > 0 { return L.t("entry.splitOwed", L.number(s.paidMinor), L.number(s.owedMinor)) }
+        if s.paidBackMinor > 0 { return L.t("entry.splitBack", L.number(s.paidMinor), L.number(s.paidBackMinor)) }
+        return nil
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             if entry.kind == .transfer {
@@ -77,6 +85,12 @@ struct EntryRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let splitText {
+                    Text(splitText)
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle((entry.split?.owedMinor ?? 0) > 0 ? Color.goldText : Color.secondary)
+                }
                 if entry.needsAZNCheck {
                     Text(L.t("entry.checkAZN"))
                         .font(.caption.weight(.semibold))
@@ -107,6 +121,7 @@ struct EntryRow: View {
             parts.append(L.spokenMoney(orig, currency: cur))
         }
         parts.append(badgeLabel)
+        if let splitText { parts.append(splitText) }
         if entry.needsCategory { parts.append(L.t("entry.needsCategory")) }
         return parts.joined(separator: ", ")
     }

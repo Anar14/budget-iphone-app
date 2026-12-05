@@ -44,6 +44,17 @@ enum CloudRecords {
     static func optInt(_ v: Any?) -> Int? { (v as? NSNumber)?.intValue }
     static func bool(_ v: Any?) -> Bool { (v as? NSNumber)?.boolValue ?? false }
     static func null(_ v: Any?) -> Any { v ?? NSNull() }
+    /// "Split with friends" travels as an object: {"paid": 3000, "f": [{"n": "Rashad", "a": 1000, "s": "o"}]}.
+    static func splitObject(_ text: String) -> Any? {
+        guard let s = SplitBill(text: text), let data = s.text.data(using: .utf8) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data)
+    }
+    static func splitText(_ v: Any?) -> String {
+        guard let v, !(v is NSNull), JSONSerialization.isValidJSONObject(v),
+              let data = try? JSONSerialization.data(withJSONObject: v),
+              let s = SplitBill(text: String(decoding: data, as: UTF8.self)) else { return "" }
+        return s.text
+    }
     /// Rates read back from JSON can differ in the last binary digit; six decimals keep them comparable.
     static func roundRate(_ v: Double) -> Double { (v * 1_000_000).rounded() / 1_000_000 }
 
@@ -105,7 +116,7 @@ enum CloudRecords {
         for e in entries {
             let transfer = e.kind == .transfer
             let cur = e.isForeign ? (e.originalCurrency ?? "AZN") : "AZN"
-            out[ids.of(e)] = CloudRecord(kind: "entry", d: [
+            var d: [String: Any] = [
                 "date": dayF.string(from: e.date), "time": timeF.string(from: e.date), "type": e.kindRaw,
                 "amount": e.amountMinor,
                 "wallet": null(e.wallet.map { ids.of($0) }),
@@ -116,7 +127,10 @@ enum CloudRecords {
                 "merchant": e.merchant, "note": e.note, "check": e.needsAZNCheck,
                 "settle": e.isSettleUp, "friend": e.isSettleUp ? e.friendName : "",
                 "source": e.sourceRaw, "tags": e.tagsText
-            ])
+            ]
+            // Only split entries carry the key, so older records keep their fingerprint.
+            if e.kind == .expense, let split = splitObject(e.splitText) { d["split"] = split }
+            out[ids.of(e)] = CloudRecord(kind: "entry", d: d)
         }
         for s in subs {
             let next = dayF.string(from: s.nextDueDate)
@@ -246,6 +260,7 @@ enum CloudRecords {
             e.friendName = str(d["friend"])
             e.sourceRaw = EntrySource(rawValue: str(d["source"]))?.rawValue ?? EntrySource.manual.rawValue
             e.tagsText = str(d["tags"])
+            e.splitText = kind == .expense ? splitText(d["split"]) : ""
 
         case "subscription":
             lk.touchedSubscriptions = true

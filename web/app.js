@@ -72,7 +72,8 @@ vsWhat:['Change compared with {p}','{p} ilə müqayisə','Сравнение с 
 type:['Type','Növ','Тип'],category:['Category','Kateqoriya','Категория'],wallet:['Wallet','Hesab','Кошелёк'],from:['From','Haradan','Откуда'],to:['To','Haraya','Куда'],
 note:['Note or place (optional)','Qeyd və ya yer (istəyə görə)','Заметка или место (необязательно)'],date:['Date','Tarix','Дата'],time:['Time','Saat','Время'],today:['Today','Bu gün','Сегодня'],yesterday:['Yesterday','Dünən','Вчера'],otherDate:['Other date','Başqa tarix','Другая дата'],more:['More','Daha çox','Ещё'],less:['Fewer','Az göstər','Меньше'],
 settle:['Settle up with a friend','Dostla hesablaşma','Расчёт с другом'],settleHint:['You are paying a friend back for your share. It counts as spending in this category, not a plain transfer.','Dostuna öz payını qaytarırsan. Bu, sadə köçürmə yox, bu kateqoriyada xərc sayılır.','Вы возвращаете другу свою долю. Это считается расходом в этой категории, а не простым переводом.'],friend:["Friend's name","Dostun adı",'Имя друга'],friendTo:['To {n}, settle up','{n}, hesablaşma','{n}, расчёт'],
-save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],selectB:['Select','Seç','Выбрать'],place:['Place or merchant','Yer və ya satıcı','Место или продавец'],memo:['Note','Qeyd','Заметка'],tags:['Tags','Etiketlər','Метки'],tagsHint:['Separated by commas','Vergüllə ayır','Через запятую'],split:['Split into two','İkiyə böl','Разделить на две'],splitIntro:['Take part of {a} into a second entry with its own category.','{a} məbləğinin bir hissəsini ayrıca kateqoriyalı ikinci əməliyyata ayır.','Вынесите часть из {a} в отдельную запись со своей категорией.'],splitPart:['Amount to move, AZN','Ayrılacaq məbləğ, AZN','Сумма для переноса, AZN'],splitStays:['{a} stays in {c}.','{a} {c} kateqoriyasında qalır.','{a} остаётся в «{c}».'],splitDo:['Split','Böl','Разделить'],splitDone:['Split into two entries','İki əməliyyata bölündü','Разделено на две записи'],attention:['Needs a look','Baxmaq lazımdır','Нужно проверить'],isThisSub:['Is this your {n} subscription?','Bu, {n} abunəliyindir?','Это ваша подписка {n}?'],yesPaid:['Yes, mark as paid','Bəli, ödənildi','Да, отметить оплату'],no:['No','Xeyr','Нет'],checkAznT:['Check the AZN amount: {n}','AZN məbləğini yoxla: {n}','Проверьте сумму в AZN: {n}'],checkAznH:['{o} was estimated as {a}. Tap to enter what the bank took.','{o} təxminən {a} hesablanıb. Bankın tutduğunu yazmaq üçün toxun.','{o} примерно равно {a}. Нажмите, чтобы ввести списанную сумму.'],useExisting:['The payment {n} ({a}) will be marked as this subscription.','{n} ({a}) ödənişi bu abunəlik kimi qeyd olunacaq.','Платёж {n} ({a}) будет отмечен как эта подписка.'],allCats:['All categories','Bütün kateqoriyalar','Все категории'],dragHint:['Drag ⠿ to change the order.','Sıranı dəyişmək üçün ⠿ işarəsini sürüşdür.','Перетащите ⠿, чтобы изменить порядок.'],moveH:['Move {n}','{n} köçür','Переместить {n}'],selAll:['Select all','Hamısını seç','Выбрать все'],deselAll:['Deselect all','Seçimi ləğv et','Снять выбор'],doneB:['Done','Hazır','Готово'],selItems:['Select items','Əməliyyatları seç','Выберите операции'],nSel:['{n} selected','{n} seçilib','Выбрано: {n}'],tapSel:['Tap transactions to select','Seçmək üçün əməliyyatlara toxun','Нажмите на операции, чтобы выбрать'],selSum:['{n} selected · spent {s}','{n} seçilib · xərc {s}','Выбрано: {n} · расход {s}'],delN:['Delete {n}','{n} sil','Удалить ({n})'],delAsk:['Delete {n} transactions? Wallet balances and reports will update.','{n} əməliyyat silinsin? Hesab qalıqları və hesabatlar yenilənəcək.','Удалить операции ({n})? Балансы и отчёты обновятся.'],deletedN:['{n} deleted','{n} silindi','Удалено: {n}'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],paidDate:['Date paid','Ödəniş tarixi','Дата оплаты'],dueDate:['Due date','Son tarix','Срок оплаты'],changeDate:['Change date','Tarixi dəyiş','Изменить дату'],
+save:['Save','Yadda saxla','Сохранить'],cancel:['Close','Bağla','Закрыть'],undo:['Undo','Geri qaytar','Отменить'],savedT:['Saved','Yadda saxlandı','Сохранено'],deleted:['Deleted','Silindi','Удалено'],selectB:['Select','Seç','Выбрать'],place:['Place or merchant','Yer və ya satıcı','Место или продавец'],memo:['Note','Qeyd','Заметка'],tags:['Tags','Etiketlər','Метки'],tagsHint:['Separated by commas','Vergüllə ayır','Через запятую'],attention:['Needs a look','Baxmaq lazımdır','Нужно проверить'],isThisSub:['Is this your {n} subscription?','Bu, {n} abunəliyindir?','Это ваша подписка {n}?'],yesPaid:['Yes, mark as paid','Bəli, ödənildi','Да, отметить оплату'],no:['No','Xeyr','Нет'],checkAznT:['Check the AZN amount: {n}','AZN məbləğini yoxla: {n}','Проверьте сумму в AZN: {n}'],checkAznH:['{o} was estimated as {a}. Tap to enter what the bank took.','{o} təxminən {a} hesablanıb. Bankın tutduğunu yazmaq üçün toxun.','{o} примерно равно {a}. Нажмите, чтобы ввести списанную сумму.'],useExisting:['The payment {n} ({a}) will be marked as this subscription.','{n} ({a}) ödənişi bu abunəlik kimi qeyd olunacaq.','Платёж {n} ({a}) будет отмечен как эта подписка.'],allCats:['All categories','Bütün kateqoriyalar','Все категории'],dragHint:['Drag ⠿ to change the order.','Sıranı dəyişmək üçün ⠿ işarəsini sürüşdür.','Перетащите ⠿, чтобы изменить порядок.'],moveH:['Move {n}','{n} köçür','Переместить {n}'],selAll:['Select all','Hamısını seç','Выбрать все'],deselAll:['Deselect all','Seçimi ləğv et','Снять выбор'],doneB:['Done','Hazır','Готово'],selItems:['Select items','Əməliyyatları seç','Выберите операции'],nSel:['{n} selected','{n} seçilib','Выбрано: {n}'],tapSel:['Tap transactions to select','Seçmək üçün əməliyyatlara toxun','Нажмите на операции, чтобы выбрать'],selSum:['{n} selected · spent {s}','{n} seçilib · xərc {s}','Выбрано: {n} · расход {s}'],delN:['Delete {n}','{n} sil','Удалить ({n})'],delAsk:['Delete {n} transactions? Wallet balances and reports will update.','{n} əməliyyat silinsin? Hesab qalıqları və hesabatlar yenilənəcək.','Удалить операции ({n})? Балансы и отчёты обновятся.'],deletedN:['{n} deleted','{n} silindi','Удалено: {n}'],markedPaid:['{n} marked as paid','{n} ödənildi','{n}: оплачено'],paidDate:['Date paid','Ödəniş tarixi','Дата оплаты'],dueDate:['Due date','Son tarix','Срок оплаты'],changeDate:['Change date','Tarixi dəyiş','Изменить дату'],
+spToggle:['Split with friends','Dostlarla böl','Разделить с друзьями'],spToggleH:['Friends will pay you back part of this','Dostların bunun bir hissəsini sənə qaytaracaq','Друзья вернут вам часть суммы'],spWho:['Who owes you, and how much','Kim sənə borcludur və nə qədər','Кто вам должен и сколько'],spName:['Name (optional)','Ad (istəyə görə)','Имя (необязательно)'],friendN:['Friend {n}','Dost {n}','Друг {n}'],spOwes:['Owes, AZN','Borcu, AZN','Должен, AZN'],spAdd:['Add friend','Dost əlavə et','Добавить друга'],spRemove:['Remove friend','Dostu sil','Убрать друга'],spEven:['Split evenly ({n} people)','Bərabər böl ({n} nəfər)','Поровну ({n} чел.)'],spMine:['My share','Mənim payım','Моя доля'],spTooMuch:["Friends can't owe more than you paid.",'Dostların borcu ödədiyindən çox ola bilməz.','Друзья не могут быть должны больше, чем вы заплатили.'],spAddHint:['Spending counts the full {a} until friends pay back. {o} goes to "Owed to me". Paybacks are not income.','Dostlar qaytarana qədər xərcdə tam {a} sayılır. {o} «Mənə borclar» siyahısına düşür. Qaytarılan pul gəlir sayılmır.','Пока друзья не вернут, в расходах учитывается вся сумма {a}. {o} попадает в «Мне должны». Возвраты не считаются доходом.'],spTotal:['Amount I paid, AZN','Ödədiyim məbləğ, AZN','Я заплатил(а), AZN'],stOwed:['owes you','borcludur','должен'],stPaid:['paid back','qaytarıb','вернул(а)'],stForg:['forgiven','bağışlanıb','прощено'],spGot:['Got paid back','Pulu qaytardı','Вернул(а) деньги'],spInto:['Paid back into','Hara qaytardı','Куда вернул(а)'],spForgive:['Forgive','Bağışla','Простить'],spStill:['Still owes','Hələ borcludur','Ещё должен'],paybackTr:['{n} paid back','{n} borcu qaytardı','{n} вернул(а) долг'],owedT:['Owed to me','Mənə borclar','Мне должны'],owedTot:['Still owed','Hələ qaytarılmayıb','Ещё не вернули'],owedH:['Spending counts the full bill until a friend pays back. Paybacks go back into your wallet and are not income.','Dost qaytarana qədər xərcdə tam məbləğ sayılır. Qaytarılan pul hesabına düşür və gəlir sayılmır.','Пока друг не вернёт, в расходах учитывается вся сумма. Возвраты попадают в кошелёк и не считаются доходом.'],owedNone:['Nobody owes you anything.','Heç kim sənə borclu deyil.','Никто вам не должен.'],spLineOwed:['paid {p} · {o} owed','ödənilib {p} · borc {o}','оплачено {p} · долг {o}'],spLineBack:['paid {p} · {b} back','ödənilib {p} · qaytarılıb {b}','оплачено {p} · вернули {b}'],paidBackT:['{n} paid back. This expense is now {a}.','{n} pulu qaytardı. Bu xərc indi {a}.','{n} вернул(а) деньги. Теперь расход: {a}.'],forgivenT:['Forgiven. {a} stays your spending.','Bağışlandı. {a} sənin xərcin olaraq qalır.','Прощено. {a} остаётся вашим расходом.'],linkedT:['Counted as a payback, not income.','Gəlir yox, borcun qaytarılması kimi sayıldı.','Учтено как возврат долга, а не доход.'],isPayback:['Is this {n} paying you back for {p}?','Bu, {n} {p} üçün borcunu qaytarır?','Это {n} возвращает долг за {p}?'],isPaybackH:['+{a} came in on {w} · {f}','+{a} {w} hesabına daxil oldu · {f}','+{a} поступило на {w} · {f}'],yesPayback:['Yes, paid back','Bəli, qaytardı','Да, вернул(а)'],noIncome:["No, it's income",'Xeyr, bu gəlirdir','Нет, это доход'],
 currency:['Currency','Valyuta','Валюта'],aznCharged:['AZN taken by the bank','Bankın tutduğu məbləğ, AZN','Списано банком, AZN'],fee:['Bank fee (optional)','Bank komissiyası (istəyə görə)','Комиссия банка (необязательно)'],feeHint:['The fee counts as spending in Bank fees. The transfer itself does not.','Komissiya "Bank komissiyaları"nda xərc sayılır. Köçürmənin özü yox.','Комиссия считается расходом в «Комиссии банка». Сам перевод нет.'],
 search:['Search','Axtar','Поиск'],all:['All','Hamısı','Все'],transactions:['Transactions','Əməliyyatlar','Операции'],back:['Back','Geri','Назад'],del:['Delete','Sil','Удалить'],edit:['Edit entry','Düzəliş et','Изменить запись'],
 manual:['Manual','Əl ilə','Вручную'],src_ap:['Apple Pay','Apple Pay','Apple Pay'],src_sp:['Spendee','Spendee','Spendee'],amount:['Amount','Məbləğ','Сумма'],atm:['Cash from ATM','Bankomatdan nağd','Снятие в банкомате'],sameWallet:['Pick two different wallets.','İki fərqli hesab seç.','Выберите разные кошельки.'],
@@ -348,6 +349,52 @@ const bal = () => { const n = netOf(S.tx); for (const w of S.wallets) n[w.id] = 
 const sorted = () => S.tx.slice().sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t) || b.id - a.id);
 const sumE = a => a.reduce((s, x) => s + x.amt, 0);
 const snap = () => JSON.stringify(S);
+
+/* ---------- split with friends ----------
+   x.split = { paid: 30, f: [{ n: 'Rashad', a: 10, s: 'o' }] }: s is o (owes), p (paid back) or f (forgiven).
+   The expense counts the full amount until a friend pays back; x.amt is always paid minus what came back.
+   Paybacks are never income: into the same wallet they just shrink the expense, into another wallet they
+   are a transfer from the wallet that paid. */
+const spSum = (s, st) => r2(s.f.filter(f => f.s === st).reduce((a, f) => a + f.a, 0));
+const spCount = s => Math.max(0, r2(s.paid - spSum(s, 'p')));
+const frName = (f, i) => (f.n || '').trim() || t('friendN', { n: i + 1 });
+const owedList = () => sorted().filter(x => x.type === 'exp' && x.split).flatMap(x => x.split.f.map((f, i) => ({ x, i, f })).filter(o => o.f.s === 'o'));
+const spRowsOk = (rows, total) => total > 0 && rows.length > 0 && rows.every(r => num(r.a) > 0) && r2(rows.reduce((a, r) => a + num(r.a), 0)) <= r2(total);
+// An income from the last 30 days with exactly what a friend owes, after the expense: "Is this Elvin paying you back?"
+function paybackSug() {
+  const ow = owedList(); if (!ow.length) return null; const since = iso(addDays(TODAY, -30));
+  for (const x of sorted()) { if (x.type !== 'inc' || x.nopay || x.d < since) continue; const o = ow.find(o => Math.abs(o.f.a - x.amt) < 0.005 && o.x.d <= x.d); if (o) return { inc: x, o }; }
+  return null;
+}
+function paidBack(x, i, w) {
+  const f = x.split.f[i]; f.s = 'p'; x.amt = spCount(x.split);
+  if (w && w !== x.w) S.tx.push({ id: S.nextId++, d: TD, t: nowHM(), type: 'tr', amt: f.a, w: x.w, to: w, note: t('paybackTr', { n: frName(f, i) }), src: 'man', cur: 'AZN' });
+}
+function linkPayback(inc, x, i) {
+  const f = x.split.f[i]; f.s = 'p'; x.amt = spCount(x.split);
+  if (!inc.w || inc.w === x.w) S.tx = S.tx.filter(y => y.id !== inc.id);
+  else { inc.type = 'tr'; inc.to = inc.w; inc.w = x.w; delete inc.cat; if (!inc.note) inc.note = t('paybackTr', { n: frName(f, i) }); }
+}
+const stPill = st => `<span class="pill ${st === 'o' ? 'gold' : st === 'p' ? 'pos' : 'mute'}">${t(st === 'o' ? 'stOwed' : st === 'p' ? 'stPaid' : 'stForg')}</span>`;
+const spFr = rows => r2(rows.reduce((a, r) => a + (num(r.a) || 0), 0));
+const spHint = (total, fr) => fr > r2(total) ? `<span class="negt">${t('spTooMuch')}</span>` : fr > 0 && total > 0 ? esc(t('spAddHint', { a: fmt(total) + ' AZN', o: fmt(fr) + ' AZN' })) : '';
+const spTotal = q => q.kind === 'add' ? (q.type === 'exp' && q.cur !== 'AZN' ? (num(q.azn) || conv(num(q.amt), q.cur)) : num(q.amt)) : num(q.amt);
+// "Who owes you, and how much": on Add (new expense) and Edit (also Got paid back and Forgive).
+function spEditor(q, actions) {
+  const rows = q.sp, total = spTotal(q), fr = spFr(rows);
+  return `<div class="field" id="spbox"><span class="lab">${t('spWho')}</span>${rows.map((r, i) => r.s === 'o' && !r.ch
+    ? `<div class="sprow"><input class="in" data-sp="${i}" data-k="n" value="${esc(r.n)}" placeholder="${t('spName')}" aria-label="${esc(t('friendN', { n: i + 1 }))}" autocomplete="off"><input class="in num spa" data-sp="${i}" data-k="a" inputmode="decimal" value="${esc(r.a)}" placeholder="0.00" aria-label="${esc(t('spOwes') + ', ' + t('friendN', { n: i + 1 }))}">${rows.length > 1 ? `<button class="spx" data-act="sprm" data-i="${i}" aria-label="${t('spRemove')}">×</button>` : ''}${actions ? `<div class="spact"><button class="btn sm" data-act="sprow" data-v="p" data-i="${i}">${t('spGot')}</button><button class="btn sm sec" data-act="sprow" data-v="f" data-i="${i}">${t('spForgive')}</button></div>` : ''}</div>`
+    : `<div class="sprow done"><b>${esc(frName(r, i))}</b>${stPill(r.s)}<span class="grow"></span><span class="num">${fmt(num(r.a))}</span>${r.ch ? `<div class="spact">${r.s === 'p' ? `<label class="t2" for="spw${i}">${t('spInto')}</label><select class="in" id="spw${i}" data-spw="${i}">${visWallets().map(w => `<option value="${w.id}"${w.id === r.w ? ' selected' : ''}>${esc(wn(w.id))}</option>`).join('')}</select>` : ''}<button class="link" data-act="sprow" data-v="o" data-i="${i}">${t('spStill')}</button></div>` : ''}</div>`).join('')}
+  <div class="sptools"><button class="link" data-act="spadd">+ ${t('spAdd')}</button><button class="link" data-act="speven"${total > 0 ? '' : ' disabled'}>${t('spEven', { n: rows.length + 1 })}</button></div>
+  <div class="spshare"><span class="t2">${t('spMine')}</span><b class="num" id="sp-mine">${fmt(r2(total - fr))} AZN</b></div><p class="hint" id="sp-hint">${spHint(total, fr)}</p></div>`;
+}
+// Typing in the split rows or the amount: update My share and the save button without redrawing the inputs.
+function spLive(q) {
+  if (!q.split) return; const total = spTotal(q), fr = spFr(q.sp);
+  const m = document.getElementById('sp-mine'), h = document.getElementById('sp-hint'), b = document.querySelector('[data-act="saveadd"],[data-act="saveedit"]');
+  if (m) m.textContent = fmt(r2(total - fr)) + ' AZN'; if (h) h.innerHTML = spHint(total, fr);
+  if (b) b.disabled = !spRowsOk(q.sp, total) || (q.kind === 'add' && !(num(q.amt) > 0));
+}
 function usage(type) { const u = {}; S.tx.filter(x => x.type === type).forEach(x => u[x.cat] = (u[x.cat] || 0) + 1); return u; }
 function toast(msg, undo) { ui.toast = { msg, undo, id: Date.now() }; const id = ui.toast.id; renderToast(); setTimeout(() => { if (ui.toast && ui.toast.id === id) { ui.toast = null; renderToast(); } }, 4000); }
 
@@ -426,10 +473,13 @@ function txRow(x) {
   const nc = needsCat(x) ? `<div class="chk">${t('needsCat')}</div>` : '';
   if (foreign) amt = (x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : '') + fmt(x.orig) + ' ' + x.cur;
   const badge = x.type === 'tr' ? t('notSpending') : src;
-  const aria = `${title}, ${extra ? extra + ', ' : ''}${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}${x.est ? ', ' + t('checkAZN') : ''}${needsCat(x) ? ', ' + t('needsCat') : ''}`;
+  // Split with friends: "paid 30.00 · 20.00 owed", then "paid 30.00 · 20.00 back".
+  const so = x.type === 'exp' && x.split ? spSum(x.split, 'o') : 0, sb = x.type === 'exp' && x.split ? spSum(x.split, 'p') : 0;
+  const spl = so > 0 ? t('spLineOwed', { p: fmt(x.split.paid), o: fmt(so) }) : sb > 0 ? t('spLineBack', { p: fmt(x.split.paid), b: fmt(sb) }) : '';
+  const aria = `${title}, ${extra ? extra + ', ' : ''}${sub}, ${x.type === 'exp' ? '−' : x.type === 'inc' ? '+' : ''}${fmt(x.amt)} AZN, ${src}${x.est ? ', ' + t('checkAZN') : ''}${needsCat(x) ? ', ' + t('needsCat') : ''}${spl ? ', ' + spl : ''}`;
   const sel = ui.sel ? ui.sel.includes(x.id) : null;
   const tick = ui.sel ? `<span class="tick${sel ? ' on' : ''}" aria-hidden="true">${sel ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : ''}</span>` : '';
-  return `<button class="row" data-act="${ui.sel ? 'seltx' : 'edit'}" data-id="${x.id}"${ui.sel ? '' : ' data-lp="txmenu"'}${ui.sel ? ` aria-pressed="${sel}"` : ''} aria-label="${esc(aria)}">${tick}${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}${nc}</div></button>`;
+  return `<button class="row" data-act="${ui.sel ? 'seltx' : 'edit'}" data-id="${x.id}"${ui.sel ? '' : ' data-lp="txmenu"'}${ui.sel ? ` aria-pressed="${sel}"` : ''} aria-label="${esc(aria)}">${tick}${ic}<div class="grow"><div class="t1">${esc(title)}</div>${extra ? `<div class="t2">${esc(extra)}</div>` : ''}<div class="t2">${esc(sub)} · <span class="tag">${badge}</span></div></div><div class="amt"><div class="num${cls}">${amt}</div>${fx}${spl ? `<div class="spl num${so > 0 ? ' owe' : ''}">${esc(spl)}</div>` : ''}${nc}</div></button>`;
 }
 
 /* ---------- screens ---------- */
@@ -505,6 +555,9 @@ function home() {
   const lookCard = look.length ? `<div class="sh"><h2>${t('attention')}</h2></div><section class="card">${look.map(({ x, s }) => s
     ? `<div class="row sr" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t1">${esc(t('isThisSub', { n: s.name }))}</div><div class="t2">${esc(x.note || cn(x.cat))} · <span class="num">${fmt(x.amt)} AZN</span> · ${esc(dayLabel(x.d))}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="paylink" data-id="${s.id}" data-x="${x.id}">${t('yesPaid')}</button><button class="btn sm sec" data-act="notsub" data-id="${x.id}">${t('no')}</button></div></div>`
     : `<button class="row" data-act="edit" data-id="${x.id}"><span class="ic w">${svg('alert')}</span><div class="grow"><div class="t1">${esc(t('checkAznT', { n: x.note || cn(x.cat) }))}</div><div class="t2">${esc(t('checkAznH', { o: fmt(x.orig) + ' ' + x.cur, a: fmt(x.amt) + ' AZN' }))}</div></div>${svg('chev', 'chev')}</button>`).join('')}</section>` : '';
+  const sug = paybackSug(), ow = owedList(), owTot = r2(ow.reduce((a, o) => a + o.f.a, 0));
+  const pbCard = sug ? `<div class="sh"><h2>${t('attention')}</h2></div><section class="card"><div class="row sr" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="t1">${esc(t('isPayback', { n: frName(sug.o.f, sug.o.i), p: sug.o.x.note || cn(sug.o.x.cat) }))}</div><div class="t2">${esc(t('isPaybackH', { a: fmt(sug.inc.amt) + ' AZN', w: wn(sug.inc.w), f: sug.inc.note || cn(sug.inc.cat) }))}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="pblink" data-x="${sug.inc.id}" data-id="${sug.o.x.id}" data-i="${sug.o.i}">${t('yesPayback')}</button><button class="btn sm sec" data-act="pbno" data-x="${sug.inc.id}">${t('noIncome')}</button></div></div></section>` : '';
+  const owedCard = ow.length ? `<button class="card pad owedcard" data-act="owed"><span class="ic" style="background:var(--gold)">${svg('users')}</span><span class="grow"><b>${t('owedT')}</b><span class="t2">${esc([...new Set(ow.map(o => frName(o.f, o.i)))].join(', '))}</span></span><b class="num">${fmt(owTot)} AZN</b>${svg('chev', 'chev')}</button>` : '';
   const g = {}; latest.forEach(x => (g[x.d] = g[x.d] || []).push(x));
   const groups = Object.keys(g).map(d => { const sp = sumE(g[d].filter(x => x.type === 'exp')); return `<div class="dayh"><span>${esc(dayLabel(d))}</span><span class="num">${sp ? '−' + fmt(sp) + ' AZN' : ''}</span></div><section class="card">${g[d].map(txRow).join('')}</section>`; }).join('');
   const left = `<div class="date">${esc(cap(fullDate(TODAY)))}</div><h1 class="lt">${t('home')}</h1>
@@ -512,7 +565,7 @@ function home() {
   ${readyMonth() ? `<button class="card pad sumcard" data-act="summary" data-v="${readyMonth()}"><span class="sico">${svg('spark')}</span><b>${t('sumCard', { m: monthName(new Date(+readyMonth().slice(0, 4), +readyMonth().slice(5, 7) - 1, 1)) })}</b>${svg('chev')}</button>` : ''}
   ${hero}${month}
   ${due.length ? `<section class="card">${due.map(subRow).join('')}</section>` : ''}
-  ${lookCard}
+  ${lookCard}${pbCard}${owedCard}
   ${pick.length ? `<div class="sh"><h2>${t('needsCatTitle')}</h2></div><p class="hint">${t('needsCatHint')}</p><section class="card">${pick.map(txRow).join('')}</section>` : ''}`;
   const right = `<div class="sh"><h2>${t('latest')}</h2>${latest.length ? `<button class="link" data-act="all">${t('seeAll')}</button>` : ''}</div>${latest.length ? groups : `<section class="card"><p class="empty para">${hw ? '—' : t('noEntries')}</p></section>`}`;
   return `${S.sample ? `<div class="card pad wrap" style="margin-top:8px"><div class="t1">${t('sampleOn')}</div><button class="btn" style="margin-top:8px" data-act="startown">${t('startOwn')}</button></div>` : ''}
@@ -1055,9 +1108,10 @@ function sheetAdd(q) {
     const aznLine = fx ? `<div class="field"><label class="lab" for="f-azn">${t('aznCharged')}</label><div class="aznrow"><input class="in num" id="f-azn" inputmode="decimal" data-in="azn" value="${esc(q.azn)}" placeholder="≈ ${val ? fmt(conv(val, q.cur)) : '0' + decSep() + '00'}">${q.azn ? '' : `<span class="pill warn">${t('estimate')}</span>`}</div></div>` : '';
     body = `${aznLine}<div class="field"><label class="lab" for="f-note">${t('note')}</label><input class="in" id="f-note" data-in="note" value="${esc(q.note)}" autocomplete="off"></div>
     <div class="field"><span class="lab">${t('category')}</span><div id="catwrap">${catChips(q, q.type)}</div></div><div class="field"><span class="lab">${t('wallet')}</span>${wChips('sw1', q.w, t('wallet'))}</div>
-    ${q.type === 'exp' ? `<div class="togrow"><div class="grow"><div class="t1 para">${t('settle')}</div><div class="t2 para">${t('settleHint')}</div></div>${sw('settle', q.settle, t('settle'))}</div>${q.settle ? `<div class="field"><label class="lab" for="f-fr">${t('friend')}</label><input class="in" id="f-fr" data-in="friend" value="${esc(q.friend)}"></div>` : ''}` : ''}`;
+    ${q.type === 'exp' ? `<div class="togrow"><div class="grow"><div class="t1 para">${t('settle')}</div><div class="t2 para">${t('settleHint')}</div></div>${sw('settle', q.settle, t('settle'))}</div>${q.settle ? `<div class="field"><label class="lab" for="f-fr">${t('friend')}</label><input class="in" id="f-fr" data-in="friend" value="${esc(q.friend)}"></div>` : ''}
+    <div class="togrow"><div class="grow"><div class="t1 para">${t('spToggle')}</div><div class="t2 para">${t('spToggleH')}</div></div>${sw('split', q.split, t('spToggle'))}</div>${q.split ? spEditor(q, false) : ''}` : ''}`;
   }
-  const ok = val > 0 && !(q.type === 'tr' && q.w === q.to);
+  const ok = val > 0 && !(q.type === 'tr' && q.w === q.to) && !(q.type === 'exp' && q.split && !spRowsOk(q.sp, spTotal(q)));
   return head(t('add')) + ty + `<div class="amtwrap"><div class="amtbox num ${val ? '' : 'empty'}" aria-live="polite">${typedAmt(n)} <small>${cur}</small></div>${curs}</div>
   ${body}${dateField(q)}
   <div class="kpfoot"><button class="btn wide num" data-act="saveadd" ${ok ? '' : 'disabled'}>${val > 0 ? t('saveAmt', { a: fmt(val) + ' ' + cur }) : t('save')}</button>
@@ -1068,25 +1122,29 @@ function sheetEdit(q) {
   const fx = x.cur && x.cur !== 'AZN' && x.orig;
   const body = x.type === 'tr'
     ? `<div class="field"><span class="lab">${t('from')}</span>${wChips('sw1', q.w, t('from'))}</div><div class="field"><span class="lab">${t('to')}</span>${wChips('sto', q.to, t('to'))}</div>${q.w === q.to ? `<p class="negt hint">${t('sameWallet')}</p>` : ''}`
-    : `${x.settle ? '' : `<div class="field"><span class="lab">${t('type')}</span>${chips('etype', [['exp', t('expense')], ['inc', t('income')]], q.type, t('type'))}</div>`}
+    : `${x.settle || q.split ? '' : `<div class="field"><span class="lab">${t('type')}</span>${chips('etype', [['exp', t('expense')], ['inc', t('income')]], q.type, t('type'))}</div>`}
       <div class="field"><label class="lab" for="f-note">${t('place')}</label><input class="in" id="f-note" data-in="note" value="${esc(q.note)}" autocomplete="off"></div>
       <div class="field"><label class="lab" for="f-memo">${t('memo')}</label><input class="in" id="f-memo" data-in="memo" value="${esc(q.memo)}" autocomplete="off"></div>
       <div class="field"><label class="lab" for="f-tags">${t('tags')}</label><input class="in" id="f-tags" data-in="tags" value="${esc(q.tags)}" placeholder="${t('tagsHint')}" autocomplete="off"></div>
       <div class="field"><span class="lab">${t('category')}</span>${chips('scat', S.cats.filter(c => c.inc === (q.type === 'inc') && (!c.hidden || c.id === q.cat)).map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'))}</div>
       <div class="field"><span class="lab">${t('wallet')}</span>${wChips('sw1', q.w, t('wallet'))}</div>
-      ${x.settle ? `<div class="field"><label class="lab" for="f-fr">${t('friend')}</label><input class="in" id="f-fr" data-in="friend" value="${esc(q.friend)}"></div>` : ''}`;
+      ${x.settle ? `<div class="field"><label class="lab" for="f-fr">${t('friend')}</label><input class="in" id="f-fr" data-in="friend" value="${esc(q.friend)}"></div>` : ''}
+      ${!x.settle && q.type === 'exp' ? `<div class="togrow"><div class="grow"><div class="t1 para">${t('spToggle')}</div><div class="t2 para">${t('spToggleH')}</div></div>${x.split && x.split.f.some(f => f.s !== 'o') ? '' : sw('split', q.split, t('spToggle'))}</div>${q.split ? spEditor(q, true) : ''}` : ''}`;
+  const spBad = x.type === 'exp' && q.type === 'exp' && q.split && !spRowsOk(q.sp, num(q.amt));
   return head(t('edit')) + `<p class="t2 para">${x.type === 'exp' ? t('expense') : x.type === 'inc' ? t('income') : t('transfer')} · ${x.src === 'ap' ? t('src_ap') : x.src === 'sp' ? t('src_sp') : t('manual')}${fx ? ` · ${fmt(x.orig)} ${x.cur}` : ''}</p>
-  <div class="field"><label class="lab" for="f-amt">${t('amount')}, AZN</label><input class="in num" id="f-amt" inputmode="decimal" data-in="amt" value="${esc(q.amt)}">${x.est ? `<p class="hint"><span class="pill warn">${svg('alert')}${t('checkAZN')}</span> ${t('aznCharged')}</p>` : ''}</div>${body}${dateField(q)}
-  <button class="btn wide" data-act="saveedit" ${x.type === 'tr' && q.w === q.to ? 'disabled' : ''}>${t('save')}</button>${x.type === 'exp' && !x.settle ? `<div style="height:10px"></div><button class="btn sec wide" data-act="splitopen">${t('split')}</button>` : ''}<div style="height:10px"></div><button class="btn danger wide" data-act="deltx">${t('del')}</button>`;
+  <div class="field"><label class="lab" for="f-amt">${q.split && q.type === 'exp' ? t('spTotal') : t('amount') + ', AZN'}</label><input class="in num" id="f-amt" inputmode="decimal" data-in="amt" value="${esc(q.amt)}">${x.est ? `<p class="hint"><span class="pill warn">${svg('alert')}${t('checkAZN')}</span> ${t('aznCharged')}</p>` : ''}</div>${body}${dateField(q)}
+  <button class="btn wide" data-act="saveedit" ${(x.type === 'tr' && q.w === q.to) || spBad ? 'disabled' : ''}>${t('save')}</button><div style="height:10px"></div><button class="btn danger wide" data-act="deltx">${t('del')}</button>`;
 }
-function sheetSplit(q) {
-  const x = S.tx.find(y => y.id === q.id); if (!x) return '';
-  const p = num(q.part), ok = p > 0 && p < x.amt && q.cat;
-  return head(t('split')) + `<p class="t2 para">${esc(t('splitIntro', { a: fmt(x.amt) + ' AZN' }))}</p>
-  <div class="field"><label class="lab" for="f-part">${t('splitPart')}</label><input class="in num" id="f-part" inputmode="decimal" data-in="part" value="${esc(q.part)}"></div>
-  <p class="hint" id="f-stays">${p > 0 && p < x.amt ? esc(t('splitStays', { a: fmt(x.amt - p) + ' AZN', c: cn(x.cat) })) : ''}</p>
-  <div class="field"><span class="lab">${t('category')}</span>${chips('scat', visCats(false).map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'))}</div>
-  <button class="btn wide" data-act="dosplit" ${ok ? '' : 'disabled'}>${t('splitDo')}</button>`;
+function sheetOwed() {
+  const L = owedList(), tot = r2(L.reduce((a, o) => a + o.f.a, 0));
+  return head(t('owedT')) + `<div class="card pad" style="margin-bottom:12px"><div class="lab">${t('owedTot')}</div><div class="amtbox num" style="text-align:left">${fmt(tot)} <small>AZN</small></div><p class="hint">${t('owedH')}</p></div>
+  ${L.length ? `<section class="card">${L.map(o => `<div class="row sr" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;gap:12px;align-items:baseline"><div class="grow"><div class="t1">${esc(frName(o.f, o.i))}</div><div class="t2">${esc(o.x.note || cn(o.x.cat))} · ${esc(dayLabel(o.x.d))}</div></div><b class="num">${fmt(o.f.a)}</b></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="pbopen" data-id="${o.x.id}" data-i="${o.i}">${t('spGot')}</button><button class="btn sm sec" data-act="forgive" data-id="${o.x.id}" data-i="${o.i}">${t('spForgive')}</button></div></div>`).join('')}</section>` : `<section class="card"><p class="empty para">${t('owedNone')}</p></section>`}`;
+}
+function sheetPayback(q) {
+  const x = S.tx.find(y => y.id === q.id); if (!x || !x.split) return ''; const f = x.split.f[q.i];
+  return head(esc(t('paybackTr', { n: frName(f, q.i) }))) + `<p class="t2 para"><span class="num">${fmt(f.a)} AZN</span> · ${esc(x.note || cn(x.cat))}</p>
+  <div class="field"><span class="lab">${t('spInto')}</span>${wChips('sw1', q.w, t('spInto'))}</div><p class="hint">${t('owedH')}</p>
+  <div style="height:10px"></div><button class="btn wide" data-act="dopb">${t('spGot')}</button>`;
 }
 function sheetPay(q) {
   const s = S.subs.find(y => y.id === q.id);
@@ -1373,7 +1431,7 @@ function renderSheet() {
   const q = ui.sheet;
   document.body.classList.toggle('locked', !!q);
   if (!q) { ov.innerHTML = ''; return; }
-  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'split' ? sheetSplit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'paydate' ? sheetPayDate(q) : q.kind === 'sub' ? sheetSub(q) : q.kind === 'summary' ? sheetSummary(q) : sheetSimple(q);
+  const inner = q.kind === 'add' ? sheetAdd(q) : q.kind === 'edit' ? sheetEdit(q) : q.kind === 'pay' ? sheetPay(q) : q.kind === 'owed' ? sheetOwed() : q.kind === 'payback' ? sheetPayback(q) : q.kind === 'paydate' ? sheetPayDate(q) : q.kind === 'sub' ? sheetSub(q) : q.kind === 'summary' ? sheetSummary(q) : sheetSimple(q);
   const old = ov.querySelector('.sheet'), st = old ? old.scrollTop : 0, same = old && old.dataset.kind === q.kind;
   ov.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" data-kind="${q.kind}" style="${old ? 'animation:none' : ''}">${inner}</div>`;
   ov.querySelector('.sheet').scrollTop = same ? st : 0;
@@ -1434,7 +1492,7 @@ function openAdd() {
   const u = usage('exp'); const top = Object.keys(u).filter(c => catById(c) && !catById(c).hidden).sort((a, b) => u[b] - u[a])[0];
   const w = (S.lastW && walletById(S.lastW) && !walletById(S.lastW).hidden) ? S.lastW : (visWallets()[0] || {}).id;
   const other = visWallets().find(x => x.id !== w);
-  ui.sheet = { kind: 'add', type: 'exp', amt: '', cur: 'AZN', azn: '', cat: top || 'other', catPicked: false, autoCat: false, w, to: other ? other.id : w, note: '', d: TD, t: '', settle: false, friend: '', fee: '', more: false };
+  ui.sheet = { kind: 'add', type: 'exp', amt: '', cur: 'AZN', azn: '', cat: top || 'other', catPicked: false, autoCat: false, w, to: other ? other.id : w, note: '', d: TD, t: '', settle: false, friend: '', fee: '', more: false, split: false, sp: [{ n: '', a: '', s: 'o' }] };
 }
 function setType(q, v) {
   q.type = v; q.more = false; q.autoCat = false; q.catPicked = false;
@@ -1526,16 +1584,18 @@ document.addEventListener('click', e => {
     }
     case 'fw': ui.f.w = v; break;
     case 'ft': ui.f.type = v; break;
-    case 'edit': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x) return; ui.sheet = { kind: 'edit', id: x.id, type: x.type, amt: x.amt.toFixed(2), cat: x.cat, w: x.w, to: x.to, note: x.note || '', memo: x.memo || '', tags: x.tags || '', friend: x.friend || '', d: x.d, t: x.t }; break; }
+    case 'edit': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x) return; ui.sheet = { kind: 'edit', id: x.id, type: x.type, amt: x.amt.toFixed(2), cat: x.cat, w: x.w, to: x.to, note: x.note || '', memo: x.memo || '', tags: x.tags || '', friend: x.friend || '', d: x.d, t: x.t, split: x.type === 'exp' && !!x.split, sp: x.type === 'exp' && x.split ? x.split.f.map(f => ({ n: f.n || '', a: f.a.toFixed(2), s: f.s })) : [{ n: '', a: '', s: 'o' }] }; if (ui.sheet.split) ui.sheet.amt = x.split.paid.toFixed(2); break; }
     case 'etype': if (q.type !== v) { q.type = v; const c = visCats(v === 'inc'); q.cat = (c.find(y => y.id === (v === 'inc' ? 'otherIn' : 'other')) || c[0] || {}).id; } full = false; break;
-    case 'splitopen': ui.sheet = { kind: 'split', id: q.id, part: '', cat: null }; break;
-    case 'dosplit': {
-      const x = S.tx.find(y => y.id === q.id), p = r2(num(q.part)); if (!x || !(p > 0 && p < x.amt) || !q.cat) return;
-      const before = snap(), share = x.orig ? r2(x.orig * p / x.amt) : undefined;
-      S.tx.push({ id: S.nextId++, d: x.d, t: x.t, type: 'exp', cat: q.cat, amt: p, cur: x.cur, orig: share, w: x.w, note: x.note, memo: x.memo, src: x.src });
-      if (share !== undefined) x.orig = r2(x.orig - share);
-      x.amt = r2(x.amt - p); commit(t('splitDone'), before); return;
-    }
+    case 'sprow': { const r = q.sp[+el.dataset.i]; if (v === 'o') { r.s = 'o'; r.ch = false; delete r.w; } else { r.s = v; r.ch = true; if (v === 'p') r.w = q.w; } full = false; break; }
+    case 'spadd': q.sp.push({ n: '', a: '', s: 'o' }); full = false; break;
+    case 'sprm': q.sp.splice(+el.dataset.i, 1); full = false; break;
+    case 'speven': { const tot = spTotal(q), open = q.sp.filter(r => r.s === 'o' && !r.ch), each = Math.floor(tot * 100 / (q.sp.length + 1) + 1e-6) / 100; open.forEach(r => r.a = each.toFixed(2)); full = false; break; }
+    case 'owed': ui.sheet = { kind: 'owed' }; break;
+    case 'pbopen': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x) return; ui.sheet = { kind: 'payback', id: x.id, i: +el.dataset.i, w: x.w }; break; }
+    case 'dopb': { const x = S.tx.find(y => y.id === q.id); if (!x || !x.split) return; const before = snap(); paidBack(x, q.i, q.w); commit(t('paidBackT', { n: frName(x.split.f[q.i], q.i), a: fmt(x.amt) + ' AZN' }), before); return; }
+    case 'forgive': { const x = S.tx.find(y => y.id === +el.dataset.id); if (!x || !x.split) return; const before = snap(), f = x.split.f[+el.dataset.i]; f.s = 'f'; toast(t('forgivenT', { a: fmt(f.a) + ' AZN' }), before); if (!owedList().length) ui.sheet = null; render(); return; }
+    case 'pblink': { const inc = S.tx.find(y => y.id === +el.dataset.x), x = S.tx.find(y => y.id === +el.dataset.id); if (!inc || !x || !x.split) return; const before = snap(); linkPayback(inc, x, +el.dataset.i); commit(t('linkedT'), before); return; }
+    case 'pbno': { const inc = S.tx.find(y => y.id === +el.dataset.x); if (!inc) return; const before = snap(); inc.nopay = true; commit(t('savedT'), before); return; }
     case 'txmenu': ui.txMenu = null; { const id = +el.dataset.id;
       if (v === 'edit') { const b = document.createElement('button'); b.dataset.act = 'edit'; b.dataset.id = id; document.body.appendChild(b); b.click(); b.remove(); return; }
       if (v === 'sel') { if (ui.page !== 'tx') { ui.page = 'tx'; ui.f = { w: 'all', type: 'all', q: '' }; scrollTop(); } ui.sel = [id]; break; }
@@ -1587,7 +1647,8 @@ document.addEventListener('click', e => {
     case 'ccol': q.col = v; full = false; break;
     case 'cic': q.ic = v; full = false; break;
     case 'sw':
-      if (v === 'settle') { q.settle = !q.settle; full = false; }
+      if (v === 'settle') { q.settle = !q.settle; if (q.settle) q.split = false; full = false; }
+      else if (v === 'split') { q.split = !q.split; if (q.split) q.settle = false; full = false; }
       else S[v] = !S[v];
       break;
     case 'lang': S.lang = v; break;
@@ -1601,7 +1662,9 @@ document.addEventListener('click', e => {
       } else {
         const fx = q.type === 'exp' && q.cur !== 'AZN'; const amt = fx ? (num(q.azn) || conv(n, q.cur)) : n, est = fx && !num(q.azn);
         const note = q.note.trim();
-        S.tx.push({ id: id(), d, t: tm, type: q.type, cat: q.cat, amt: r2(amt), cur: fx ? q.cur : 'AZN', orig: fx ? n : undefined, est: est || undefined, w: q.w, note, settle: q.type === 'exp' && q.settle, friend: q.friend.trim() || t('friend'), src: 'man' });
+        const split = q.type === 'exp' && q.split;
+        if (split && !spRowsOk(q.sp, amt)) return;
+        S.tx.push({ id: id(), d, t: tm, type: q.type, cat: q.cat, amt: r2(amt), split: split ? { paid: r2(amt), f: q.sp.map(r => ({ n: r.n.trim(), a: r2(num(r.a)), s: 'o' })) } : undefined, cur: fx ? q.cur : 'AZN', orig: fx ? n : undefined, est: est || undefined, w: q.w, note, settle: q.type === 'exp' && q.settle, friend: q.friend.trim() || t('friend'), src: 'man' });
         if (note && q.catPicked && suggestCat(note, q.type === 'inc') !== q.cat) { const k = mkey(note); if (k) S.rules[k] = q.cat; }
       }
       S.lastW = q.w; commit(t('savedT'), before); return;
@@ -1619,6 +1682,12 @@ document.addEventListener('click', e => {
         if (q.cat !== x.cat && note) { const k = mkey(note); if (k) { S.rules[k] = q.cat; msg = t('learn', { m: note, c: cn(q.cat) }); } }
         x.cat = q.cat; x.w = q.w; x.note = note; if (x.settle) x.friend = q.friend.trim() || x.friend;
       }
+      if (x.type === 'exp' && q.split) {
+        const paid = r2(n); if (!spRowsOk(q.sp, paid)) return;
+        x.split = { paid, f: q.sp.map(r => ({ n: r.n.trim(), a: r2(num(r.a)), s: r.s })) }; x.amt = spCount(x.split);
+        // Paid back on this screen into another wallet: the money moved from the wallet that paid.
+        q.sp.forEach((r, i) => { if (r.ch && r.s === 'p' && r.w && r.w !== x.w) S.tx.push({ id: S.nextId++, d: TD, t: nowHM(), type: 'tr', amt: r2(num(r.a)), w: x.w, to: r.w, note: t('paybackTr', { n: frName(x.split.f[i], i) }), src: 'man', cur: 'AZN' }); });
+      } else delete x.split;
       commit(msg, before); return;
     }
     case 'deltx': { const before = snap(); S.tx = S.tx.filter(y => y.id !== q.id); commit(t('deleted'), before); return; }
@@ -1759,14 +1828,13 @@ document.addEventListener('input', e => {
   if (el.dataset.ob && ui.onb) { const i = +el.dataset.i; if (el.dataset.ob === 'cash') ui.onb.cash = el.value; else ui.onb.cards[i][el.dataset.ob] = el.value; return; }
   const q = ui.sheet; if (!q) return;
   if (el.dataset.rate) { q.r[el.dataset.rate] = el.value; return; }
+  if (el.dataset.sp) { q.sp[+el.dataset.sp][el.dataset.k] = el.value; if (el.dataset.k === 'a') spLive(q); return; }
   if (el.dataset.in) {
     q[el.dataset.in] = el.value;
-    if (q.kind === 'split') { const x = S.tx.find(y => y.id === q.id), p = num(q.part), st = document.getElementById('f-stays'), b = document.querySelector('[data-act="dosplit"]');
-      if (st) st.textContent = p > 0 && p < x.amt ? t('splitStays', { a: fmt(x.amt - p) + ' AZN', c: cn(x.cat) }) : '';
-      if (b) b.disabled = !(p > 0 && p < x.amt && q.cat); return; }
     // A new subscription takes its category from the name (Azercell → Bills) until one is picked.
     if (q.kind === 'sub' && el.dataset.in === 'name' && !q.catPicked) { const c = suggestCat(el.value, false); if (c && c !== q.cat) { q.cat = c; renderSheet(); const n = document.getElementById('f-n'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } }
     if (el.dataset.in === 'azn') { const pl = el.parentNode.querySelector('.pill'); if (pl) pl.hidden = !!el.value; }
+    if (el.dataset.in === 'azn' || el.dataset.in === 'amt') spLive(q);
     if (q.kind === 'add' && el.dataset.in === 'note' && !q.catPicked && q.type !== 'tr') {
       const s = suggestCat(el.value, q.type === 'inc');
       if (s && s !== q.cat) { q.cat = s; q.autoCat = true; const cw = document.getElementById('catwrap'); if (cw) cw.innerHTML = catChips(q, q.type); }
@@ -1778,6 +1846,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'fcat') { ui.f.cat = e.target.value || undefined; if (!ui.f.cat) { delete ui.f.d1; delete ui.f.d2; } render(); return; }
   const el = e.target, q = ui.sheet; if (!q) return;
+  if (el.dataset.spw) { q.sp[+el.dataset.spw].w = el.value; return; }
   if (el.dataset.impcat) { q.cmap[el.dataset.impcat] = el.value; return; }
   if (el.dataset.in) { q[el.dataset.in] = el.value; if (el.dataset.in === 'd' && el.value) { if (el.value > TD) q.d = TD; renderSheet(); } }
 });

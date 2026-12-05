@@ -76,6 +76,8 @@ struct QuickAddView: View {
     @State private var pickedInField = false
     @State private var settleUp = false
     @State private var friendName = ""
+    @State private var splitOn = false
+    @State private var splitRows = [SplitRow()]
     @State private var loaded = false
     @State private var savedCount = 0
     /// True while the system keyboard is up (note, friend, fee…). The number pad hides then,
@@ -91,6 +93,13 @@ struct QuickAddView: View {
     private var sameWallets: Bool { kind == .transfer && walletID != nil && walletID == toWalletID }
     private var canSave: Bool {
         amountMinor != nil && walletID != nil && !sameWallets && (kind != .transfer || toWalletID != nil)
+            && !(kind == .expense && splitOn && SplitRow.bill(splitRows, totalMinor: aznMinor) == nil)
+    }
+    /// The AZN amount of an expense: as typed, or the AZN the bank took (or its estimate) for another currency.
+    private var aznMinor: Int? {
+        guard let amount = amountMinor else { return nil }
+        guard isForeign else { return amount }
+        return MoneyField.minor(aznText) ?? settings.rates.toAZN(minor: amount, currency: currency)
     }
     private var isForeign: Bool { kind == .expense && currency != "AZN" }
     private static let quickCurrencies = ["AZN", "USD", "EUR"]
@@ -199,6 +208,7 @@ struct QuickAddView: View {
             userPickedCategory = false
             guessedFrom = nil
             settleUp = false
+            splitOn = false
             if newKind == .transfer {
                 if toWalletID == nil || toWalletID == walletID {
                     let current = wallets.first { $0.id == walletID }
@@ -291,6 +301,19 @@ struct QuickAddView: View {
             if settleUp {
                 LabeledField(label: L.t("add.friend")) { TextInput(title: L.t("add.friend"), text: $friendName) }
             }
+            Toggle(isOn: $splitOn) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L.t("split.toggle")).font(.body.weight(.semibold))
+                    Text(L.t("split.toggleHint")).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .frame(minHeight: 56)
+            .onChange(of: splitOn) { _, on in if on { settleUp = false } }
+            .onChange(of: settleUp) { _, on in if on { splitOn = false } }
+            if splitOn {
+                SplitEditor(totalMinor: aznMinor, rows: $splitRows)
+                    .padding(.vertical, 6)
+            }
         }
     }
 
@@ -381,6 +404,9 @@ struct QuickAddView: View {
             if kind == .expense && settleUp {
                 e.isSettleUp = true
                 e.friendName = friendName.trimmingCharacters(in: .whitespaces)
+            }
+            if kind == .expense && splitOn, let bill = SplitRow.bill(splitRows, totalMinor: azn) {
+                e.split = bill
             }
             context.insert(e)
             created.append(e)

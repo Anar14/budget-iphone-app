@@ -298,14 +298,14 @@ enum EntryService {
         let id: UUID, date: Date, kind: EntryKind, amountMinor: Int
         let originalAmountMinor: Int?, originalCurrency: String?, needsAZNCheck: Bool
         let merchant: String, note: String, tagsText: String, source: EntrySource
-        let isSettleUp: Bool, friendName: String, createdAt: Date
+        let isSettleUp: Bool, friendName: String, createdAt: Date, splitText: String
         let walletID: UUID?, toWalletID: UUID?, categoryID: UUID?
 
         init(_ e: Entry) {
             id = e.id; date = e.date; kind = e.kind; amountMinor = e.amountMinor
             originalAmountMinor = e.originalAmountMinor; originalCurrency = e.originalCurrency; needsAZNCheck = e.needsAZNCheck
             merchant = e.merchant; note = e.note; tagsText = e.tagsText; source = e.source
-            isSettleUp = e.isSettleUp; friendName = e.friendName; createdAt = e.createdAt
+            isSettleUp = e.isSettleUp; friendName = e.friendName; createdAt = e.createdAt; splitText = e.splitText
             walletID = e.wallet?.id; toWalletID = e.toWallet?.id; categoryID = e.category?.id
         }
 
@@ -316,7 +316,7 @@ enum EntryService {
             e.date = date; e.kind = kind; e.amountMinor = amountMinor
             e.originalAmountMinor = originalAmountMinor; e.originalCurrency = originalCurrency; e.needsAZNCheck = needsAZNCheck
             e.merchant = merchant; e.note = note; e.tagsText = tagsText; e.source = source
-            e.isSettleUp = isSettleUp; e.friendName = friendName
+            e.isSettleUp = isSettleUp; e.friendName = friendName; e.splitText = splitText
             e.wallet = ws.first { $0.id == walletID }
             e.toWallet = ws.first { $0.id == toWalletID }
             e.category = cs.first { $0.id == categoryID }
