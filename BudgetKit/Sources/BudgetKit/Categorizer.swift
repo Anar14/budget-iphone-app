@@ -53,23 +53,51 @@ public struct MerchantCategorizer: Sendable {
     public func suggest(merchant: String) -> Suggestion? {
         let key = MerchantNormalizer.key(merchant)
         guard !key.isEmpty else { return nil }
-        if let id = learnedRules[key] { return .learned(id) }
-        // A learned rule for "bravo" also covers "bravo supermarket".
-        let first = MerchantNormalizer.firstWord(key)
-        if first.count >= 3 {
-            let candidates = learnedRules.filter { MerchantNormalizer.firstWord($0.key) == first }
-            if let best = candidates.sorted(by: { $0.key.count < $1.key.count }).first {
-                return .learned(best.value)
-            }
-        }
-        let padded = " " + key + " "
-        for (keyword, category) in Self.builtIn {
-            if keyword.count <= 4 {
-                if padded.contains(" " + keyword + " ") { return .system(category) }
-            } else if key.contains(keyword) {
-                return .system(category)
-            }
+        if let id = learnedRule(for: key) { return .learned(id) }
+        let words = key.split(separator: " ").map(String.init)
+        for (keyword, category) in Self.builtIn where Self.matches(keyword: keyword, in: words) {
+            return .system(category)
         }
         return nil
+    }
+
+    /// The learned rule for a simplified shop name: the same name, or a rule that is the start of it in whole
+    /// words ("bravo" covers "bravo supermarket"), or a rule that starts with it ("bravo supermarket" covers "bravo").
+    /// "park bulvar" does not cover "park cinema": sharing only the first word is not enough.
+    public func learnedRule(for key: String) -> String? {
+        if let id = learnedRules[key] { return id }
+        let words = key.split(separator: " ")
+        var best: (words: Int, id: String)?
+        var longer: (length: Int, id: String)?
+        for (ruleKey, id) in learnedRules {
+            let rule = ruleKey.split(separator: " ")
+            guard !rule.isEmpty else { continue }
+            if rule.count < words.count, Array(words.prefix(rule.count)) == rule {
+                if best == nil || rule.count > best!.words { best = (rule.count, id) }
+            } else if rule.count > words.count, Array(rule.prefix(words.count)) == words {
+                if longer == nil || ruleKey.count < longer!.length { longer = (ruleKey.count, id) }
+            }
+        }
+        return best?.id ?? longer?.id
+    }
+
+    /// Common Azerbaijani and Russian word endings that may follow a shop word: "aptek" → "aptekler".
+    static let endings: Set<String> = ["i", "u", "a", "e", "y", "si", "su", "in", "un", "ya", "ye", "da", "de", "dan", "den",
+                                       "lar", "ler", "lari", "leri", "liq", "lik", "luq", "luk", "ligi", "ci", "cu", "chi", "xana"]
+
+    /// Whole words only, so "metro" doesn't match "metropol". The last word may carry a common ending
+    /// (4+ letters) or anything at all after a long word (7+ letters: "azpetrol" in "azpetrolstation").
+    static func matches(keyword: String, in words: [String]) -> Bool {
+        let kw = keyword.split(separator: " ").map(String.init)
+        guard let last = kw.last, kw.count <= words.count else { return false }
+        for i in 0...(words.count - kw.count) {
+            if kw.count > 1, Array(words[i..<(i + kw.count - 1)]) != Array(kw.dropLast()) { continue }
+            let word = words[i + kw.count - 1]
+            if word == last { return true }
+            if last.count >= 4, word.hasPrefix(last) {
+                if last.count >= 7 || endings.contains(String(word.dropFirst(last.count))) { return true }
+            }
+        }
+        return false
     }
 }

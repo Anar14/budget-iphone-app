@@ -328,18 +328,39 @@ function mkey(s) {
   return f.replace(/\d/g, '').replace(/[^\p{L} ]/gu, ' ').split(' ').filter(w => w && !STOP.has(w)).slice(0, 3).join(' ');
 }
 // BUILTIN (shop word → category) is in merchants.js, made by tools/merchants.py.
+// A learned rule covers the same shop, or longer/shorter names in whole words ("bravo" ↔ "bravo supermarket"),
+// but not another shop that only shares the first word ("park bulvar" ≠ "park cinema").
+function learnedRule(k) {
+  if (S.rules[k]) return S.rules[k];
+  const w = k.split(' '); let best = null, longer = null;
+  for (const rk in S.rules) {
+    const r = rk.split(' ');
+    if (r.length < w.length && r.every((x, i) => x === w[i])) { if (!best || r.length > best[0]) best = [r.length, S.rules[rk]]; }
+    else if (r.length > w.length && w.every((x, i) => x === r[i])) { if (!longer || rk.length < longer[0]) longer = [rk.length, S.rules[rk]]; }
+  }
+  return best ? best[1] : longer ? longer[1] : null;
+}
+// Built-in shop words match whole words ("metro" isn't "metropol"), plus common endings ("aptek" → "aptekler")
+// on 4+ letter words, or anything after a 7+ letter word ("azpetrol" → "azpetrolstation").
+const ENDINGS = new Set(['i','u','a','e','y','si','su','in','un','ya','ye','da','de','dan','den','lar','ler','lari','leri','liq','lik','luq','luk','ligi','ci','cu','chi','xana']);
+function kwMatch(kw, w) {
+  const kws = kw.split(' '), last = kws[kws.length - 1];
+  for (let i = 0; i + kws.length <= w.length; i++) {
+    if (!kws.slice(0, -1).every((x, j) => w[i + j] === x)) continue;
+    const x = w[i + kws.length - 1];
+    if (x === last) return true;
+    if (last.length >= 4 && x.startsWith(last) && (last.length >= 7 || ENDINGS.has(x.slice(last.length)))) return true;
+  }
+  return false;
+}
 function suggestCat(note, inc) {
   const k = mkey(note); if (!k) return null;
   const ok = id => { const c = catById(id) || standIn(id, S.cats); return c && !c.hidden && c.inc === inc ? c.id : null; };
-  if (S.rules[k]) return ok(S.rules[k]);
-  const first = k.split(' ')[0];
-  if (first.length >= 3) {
-    const cand = Object.keys(S.rules).filter(r => r.split(' ')[0] === first).sort((a, b) => a.length - b.length)[0];
-    if (cand) return ok(S.rules[cand]);
-  }
+  const learned = learnedRule(k);
+  if (learned) return ok(learned);
   if (inc) return null;
-  const padded = ' ' + k + ' ';
-  for (const [kw, c] of BUILTIN) if (kw.length <= 4 ? padded.includes(' ' + kw + ' ') : k.includes(kw)) return ok(c);
+  const w = k.split(' ');
+  for (const [kw, c] of BUILTIN) if (kwMatch(kw, w)) return ok(c);
   return null;
 }
 

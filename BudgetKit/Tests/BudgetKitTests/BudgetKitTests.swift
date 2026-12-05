@@ -245,6 +245,37 @@ final class CategorizerTests: XCTestCase {
         XCTAssertEqual(c.suggest(merchant: "Bravo"), .learned("my-id"))
         XCTAssertEqual(c.suggest(merchant: "BRAVO Supermarket"), .learned("my-id"))
     }
+
+    func testLearnedRuleIsTheWholeName() {
+        let c = MerchantCategorizer(learnedRules: ["park bulvar": "shopping-id", "bravo supermarket": "groceries-id"])
+        XCTAssertEqual(c.suggest(merchant: "Park Bulvar Mall"), .learned("shopping-id"))
+        // Sharing only the first word isn't the same shop.
+        XCTAssertEqual(c.suggest(merchant: "Park Cinema"), .system("entertainment"))
+        XCTAssertNil(c.suggest(merchant: "Park Inn"))
+        // A shorter name of the same shop still uses the rule.
+        XCTAssertEqual(c.suggest(merchant: "BRAVO"), .learned("groceries-id"))
+        XCTAssertEqual(c.suggest(merchant: "Bravo Supermarket Narimanov"), .learned("groceries-id"))
+        // The longest matching rule wins.
+        let d = MerchantCategorizer(learnedRules: ["bravo": "a", "bravo supermarket": "b"])
+        XCTAssertEqual(d.suggest(merchant: "Bravo Supermarket 28 May"), .learned("b"))
+        XCTAssertEqual(d.suggest(merchant: "Bravo Express"), .learned("a"))
+    }
+
+    func testBuiltInMatchesWholeWords() {
+        let c = MerchantCategorizer()
+        XCTAssertNil(c.suggest(merchant: "METROPOL"))
+        XCTAssertEqual(c.suggest(merchant: "Metro 28 May"), .system("publicTransport"))
+        // An Apple Store purchase isn't a subscription; App Store bills are.
+        XCTAssertNil(c.suggest(merchant: "Apple Store"))
+        XCTAssertNil(c.suggest(merchant: "Apple cinnamon tea"))
+        XCTAssertEqual(c.suggest(merchant: "APPLE.COM/BILL"), .system("subscriptions"))
+        XCTAssertEqual(c.suggest(merchant: "Gold Apple"), .system("beauty"))
+        // Common endings and long words glued to other text still match.
+        XCTAssertEqual(c.suggest(merchant: "Aptekler"), .system("health"))
+        XCTAssertEqual(c.suggest(merchant: "Supermarketi Narimanov"), .system("groceries"))
+        XCTAssertEqual(c.suggest(merchant: "AZPETROLSTATION 4"), .system("car"))
+        XCTAssertEqual(c.suggest(merchant: "OBAMA CAFE BAR"), .system("restaurant"))  // not Oba groceries
+    }
 }
 
 final class MatchingTests: XCTestCase {
