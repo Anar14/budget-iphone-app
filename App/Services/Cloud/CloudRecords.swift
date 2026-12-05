@@ -130,6 +130,8 @@ enum CloudRecords {
             ]
             // Only split entries carry the key, so older records keep their fingerprint.
             if e.kind == .expense, let split = splitObject(e.splitText) { d["split"] = split }
+            // Only guessed entries carry the key, for the same reason.
+            if e.categoryGuessed { d["guessed"] = true }
             out[ids.of(e)] = CloudRecord(kind: "entry", d: d)
         }
         for s in subs {
@@ -146,8 +148,14 @@ enum CloudRecords {
             out[ids.of(g)] = CloudRecord(kind: "goal", d: ["name": g.name, "target": g.targetMinor, "saved": g.savedMinor, "archived": g.isArchived])
         }
         var map: [String: Any] = [:]
-        for r in rules { if let c = r.category { map[r.merchantKey] = ids.of(c) } }
-        out["rules"] = CloudRecord(kind: "rules", d: ["map": map])
+        var ask: [String] = []
+        for r in rules {
+            if r.alwaysAsk { ask.append(r.merchantKey) } else if let c = r.category { map[r.merchantKey] = ids.of(c) }
+        }
+        // "Always ask me" shops; the key is left out when there are none, so older records keep their fingerprint.
+        var rd: [String: Any] = ["map": map]
+        if !ask.isEmpty { rd["ask"] = ask.sorted() }
+        out["rules"] = CloudRecord(kind: "rules", d: rd)
         var rates: [String: Any] = [:]
         for (k, v) in settings.rates.aznPerUnit where k != "AZN" { rates[k] = roundRate(v) }
         out["settings"] = CloudRecord(kind: "settings", d: ["budget": settings.monthlyBudgetMinor, "rates": rates])
@@ -261,6 +269,7 @@ enum CloudRecords {
             e.sourceRaw = EntrySource(rawValue: str(d["source"]))?.rawValue ?? EntrySource.manual.rawValue
             e.tagsText = str(d["tags"])
             e.splitText = kind == .expense ? splitText(d["split"]) : ""
+            e.categoryGuessed = bool(d["guessed"])
 
         case "subscription":
             lk.touchedSubscriptions = true
@@ -311,6 +320,9 @@ enum CloudRecords {
             guard let map = d?["map"] as? [String: Any] else { return }
             for r in (try? ctx.fetch(FetchDescriptor<MerchantRule>())) ?? [] { ctx.delete(r) }
             for (key, v) in map { if let c = lk.category(v) { ctx.insert(MerchantRule(merchantKey: key, category: c)) } }
+            for key in (d?["ask"] as? [String]) ?? [] where map[key] == nil {
+                ctx.insert(MerchantRule(merchantKey: key, category: nil, alwaysAsk: true))
+            }
 
         case "settings":
             guard let d else { return }

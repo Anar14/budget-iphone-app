@@ -38,7 +38,12 @@ public struct MerchantCategorizer: Sendable {
         case learned(String)
         /// A built-in category key such as "groceries".
         case system(String)
+        /// The person said "always ask me" for this shop (one that sells everything, like Bravo).
+        case ask
     }
+
+    /// The learned-rule value for "always ask me" instead of a category id.
+    public static let askMarker = "?"
 
     /// Normalized merchant key → category id.
     public var learnedRules: [String: String]
@@ -53,7 +58,7 @@ public struct MerchantCategorizer: Sendable {
     public func suggest(merchant: String) -> Suggestion? {
         let key = MerchantNormalizer.key(merchant)
         guard !key.isEmpty else { return nil }
-        if let id = learnedRule(for: key) { return .learned(id) }
+        if let id = learnedRule(for: key) { return id == Self.askMarker ? .ask : .learned(id) }
         let words = key.split(separator: " ").map(String.init)
         for (keyword, category) in Self.builtIn where Self.matches(keyword: keyword, in: words) {
             return .system(category)

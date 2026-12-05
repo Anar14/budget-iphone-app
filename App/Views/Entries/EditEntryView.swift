@@ -26,6 +26,13 @@ struct EditEntryView: View {
     @State private var splitRows = [SplitRow()]
     @State private var loaded = false
     @State private var confirmDelete = false
+    /// After changing the category: other payments from the same shop that could move too.
+    @State private var moveOffer: MoveOffer?
+
+    struct MoveOffer {
+        let entries: [Entry]
+        let category: Category
+    }
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived || $0.id == entry.wallet?.id || $0.id == entry.toWallet?.id } }
     private var canSave: Bool {
@@ -114,6 +121,15 @@ struct EditEntryView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(L.t("common.close")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button(L.t("common.save"), action: save).disabled(!canSave) }
             }
+            .confirmationDialog(moveOffer.map { L.t("move.title", "\($0.entries.count)", entry.merchant, $0.category.displayName) } ?? "",
+                                isPresented: Binding(get: { moveOffer != nil }, set: { shown in
+                                    // Closed without a choice: same as "Only this one". Runs after a button's own action.
+                                    if !shown { DispatchQueue.main.async { if moveOffer != nil { moveOffer = nil; dismiss() } } }
+                                }),
+                                titleVisibility: .visible) {
+                Button(L.t("move.all")) { moveOthers() }
+                Button(L.t("move.one"), role: .cancel) { moveOffer = nil; dismiss() }
+            }
             .confirmationDialog(L.t("edit.deleteQ"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(L.t("common.delete"), role: .destructive) {
                     EntryService.delete([entry], context, undo: undo)
@@ -154,8 +170,9 @@ struct EditEntryView: View {
         let categories = EntryService.categories(context, includeArchived: true)
         let newCategory = categories.first { $0.id == categoryID }
 
-        // Saving is the check: the person has seen the AZN amount, even when it stays the same.
+        // Saving is the check: the person has seen the AZN amount and the category, even when they stay the same.
         entry.needsAZNCheck = false
+        entry.categoryGuessed = false
         entry.kind = kind
         entry.amountMinor = amount
         if entry.isForeign, let c = entry.originalCurrency, let o = MoneyField.minor(originalText, currency: c) {
@@ -191,9 +208,13 @@ struct EditEntryView: View {
         let movedSubs = EntryService.paymentDateChanged(entry, from: oldDate, oldMerchant: oldMerchant, context)
 
         var message = L.t("toast.saved")
+        var others: [Entry] = []
         if kind != .transfer, let c = newCategory, c.id != oldCategoryID, !entry.merchant.isEmpty, !entry.isSettleUp {
-            EntryService.learn(merchant: entry.merchant, category: c, context)
-            message = L.t("toast.learned", entry.merchant, c.displayName)
+            if !EntryService.isAlwaysAsk(merchant: entry.merchant, context) {
+                EntryService.learn(merchant: entry.merchant, category: c, context)
+                message = L.t("toast.learned", entry.merchant, c.displayName)
+            }
+            others = EntryService.samePlaceEntries(as: entry, otherThan: c, context)
         }
         try? context.save()
         if entry.kind == .expense { EntryService.checkLimit(for: entry, context) }
@@ -206,6 +227,28 @@ struct EditEntryView: View {
             for s in movedSubs { s.lastPaidDate = oldDate }
             try? ctx.save()
         }
+        if let c = newCategory, !others.isEmpty {
+            moveOffer = MoveOffer(entries: others, category: c)
+        } else {
+            dismiss()
+        }
+    }
+
+    /// "Move all": the other payments from this shop go to the new category too, with Undo.
+    private func moveOthers() {
+        guard let offer = moveOffer else { return }
+        let before = offer.entries.map { ($0, $0.category, $0.categoryGuessed) }
+        for e in offer.entries {
+            e.category = offer.category
+            e.categoryGuessed = false
+        }
+        try? context.save()
+        let ctx = context
+        undo.show(L.t("move.done", "\(offer.entries.count)", offer.category.displayName)) {
+            for (e, c, g) in before { e.category = c; e.categoryGuessed = g }
+            try? ctx.save()
+        }
+        moveOffer = nil
         dismiss()
     }
 }

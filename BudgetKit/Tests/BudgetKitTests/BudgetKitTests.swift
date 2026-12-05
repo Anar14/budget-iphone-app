@@ -261,6 +261,12 @@ final class CategorizerTests: XCTestCase {
         XCTAssertEqual(d.suggest(merchant: "Bravo Express"), .learned("a"))
     }
 
+    func testAlwaysAsk() {
+        let c = MerchantCategorizer(learnedRules: ["bravo": MerchantCategorizer.askMarker])
+        XCTAssertEqual(c.suggest(merchant: "Bravo Supermarket"), .ask)
+        XCTAssertEqual(c.suggest(merchant: "Wolt"), .system("restaurant"))
+    }
+
     func testBuiltInMatchesWholeWords() {
         let c = MerchantCategorizer()
         XCTAssertNil(c.suggest(merchant: "METROPOL"))
