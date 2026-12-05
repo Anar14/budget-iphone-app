@@ -256,10 +256,10 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(e.amountMinor, 2_000)
         XCTAssertEqual(kapital.balanceMinor, 100_000 - 2_000)
 
-        // Elvin pays back in cash: the card shows the real 30 AZN out, cash gets 10 AZN.
+        // Elvin pays back in cash: the card stays at 30 out and 10 back, cash gets 10 AZN.
         let undo = SplitService.markPaidBack(e, friend: 1, into: cash, context)
         XCTAssertEqual(e.amountMinor, 1_000, "the record ends at my own 10 AZN")
-        XCTAssertEqual(kapital.balanceMinor, 100_000 - 3_000)
+        XCTAssertEqual(kapital.balanceMinor, 100_000 - 3_000 + 1_000)
         XCTAssertEqual(cash.balanceMinor, 2_000 + 1_000)
         XCTAssertEqual(EntryService.incomeMinor(in: Period.containing(Date(), kind: .month), context), 0, "paybacks are not income")
         XCTAssertEqual(SplitService.owedTotal([e]), 0)
