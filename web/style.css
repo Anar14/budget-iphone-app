@@ -478,6 +478,8 @@ svg.ph{fill:currentColor!important;stroke:none!important}
 .drow.dragging{z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:12px}
 .drow.dropb{box-shadow:inset 0 2px 0 var(--acc)}
 .drow.dropa{box-shadow:inset 0 -2px 0 var(--acc)}
+.okb{flex:none;width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;margin-right:4px}
+.okb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4}
 
 /* Split with friends */
 .sprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}

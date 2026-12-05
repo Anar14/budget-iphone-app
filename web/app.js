@@ -77,6 +77,7 @@ spToggle:['Split with friends','Dostlarla böl','Разделить с друз�
 currency:['Currency','Valyuta','Валюта'],aznCharged:['AZN taken by the bank','Bankın tutduğu məbləğ, AZN','Списано банком, AZN'],fee:['Bank fee (optional)','Bank komissiyası (istəyə görə)','Комиссия банка (необязательно)'],feeHint:['The fee counts as spending in Bank fees. The transfer itself does not.','Komissiya "Bank komissiyaları"nda xərc sayılır. Köçürmənin özü yox.','Комиссия считается расходом в «Комиссии банка». Сам перевод нет.'],
 search:['Search','Axtar','Поиск'],all:['All','Hamısı','Все'],transactions:['Transactions','Əməliyyatlar','Операции'],back:['Back','Geri','Назад'],del:['Delete','Sil','Удалить'],edit:['Edit entry','Düzəliş et','Изменить запись'],
 manual:['Manual','Əl ilə','Вручную'],src_ap:['Apple Pay','Apple Pay','Apple Pay'],src_sp:['Spendee','Spendee','Spendee'],amount:['Amount','Məbləğ','Сумма'],atm:['Cash from ATM','Bankomatdan nağd','Снятие в банкомате'],sameWallet:['Pick two different wallets.','İki fərqli hesab seç.','Выберите разные кошельки.'],
+shopRules:['Shop rules','Mağaza qaydaları','Правила магазинов'],shopRulesSub:['Which category each shop goes to','Hansı mağaza hansı kateqoriyaya düşür','Какой магазин в какую категорию'],rulesHint:['The app remembers the category you pick for a shop. Tap a rule to change or delete it.','Mağaza üçün seçdiyin kateqoriyanı tətbiq yadda saxlayır. Dəyişmək və ya silmək üçün qaydaya toxun.','Приложение запоминает категорию, выбранную для магазина. Нажмите на правило, чтобы изменить или удалить его.'],rulesEmpty:['No shop rules yet. When you pick a category for a shop, it shows up here.','Hələ qayda yoxdur. Mağaza üçün kateqoriya seçəndə burada görünəcək.','Правил пока нет. Когда вы выберете категорию для магазина, она появится здесь.'],rulesNoMatch:['No shops match.','Uyğun mağaza yoxdur.','Магазины не найдены.'],rulesSearch:['Search shops','Mağaza axtar','Поиск магазина'],alwaysAsk:['Always ask me','Hər dəfə soruş','Всегда спрашивать'],alwaysAskHint:['For shops that sell everything: payments go to Needs a category.','Hər şey satan mağazalar üçün: ödənişlər «Kateqoriya seç» siyahısına düşür.','Для магазинов, где продаётся всё: платежи попадут в «Выберите категорию».'],ruleDeleted:['Rule deleted','Qayda silindi','Правило удалено'],delRule:['Delete rule','Qaydanı sil','Удалить правило'],checkGuesses:['Check guessed payments','Təxmin edilən ödənişləri yoxla','Проверить угаданные платежи'],checkGuessesSub:['{n} Apple Pay payments sorted from the shop name','Mağaza adına görə çeşidlənmiş {n} Apple Pay ödənişi','Платежей Apple Pay, разобранных по названию магазина: {n}'],guessTitle:['Guessed payments','Təxmin edilən ödənişlər','Угаданные платежи'],guessHint:['The app picked these categories from the shop name. Tap ✓ if it\'s right, or tap the payment to change it.','Tətbiq bu kateqoriyaları mağaza adına görə seçib. Düzgündürsə ✓ toxun, yoxsa dəyişmək üçün ödənişə toxun.','Приложение выбрало эти категории по названию магазина. Нажмите ✓, если всё верно, или нажмите на платёж, чтобы изменить.'],guessOk:['Category is right','Kateqoriya düzgündür','Категория верна'],guessAllOk:['All right','Hamısı düzgündür','Всё верно'],guessNone:['Nothing to check.','Yoxlanacaq bir şey yoxdur.','Проверять нечего.'],guessDone:['Marked as checked','Yoxlanıldı','Отмечено как проверенное'],moveQ:['Move the other {m} payments ({n}) to {c} too?','Digər {m} ödənişləri ({n}) də {c} kateqoriyasına keçsin?','Перенести и другие платежи {m} ({n}) в «{c}»?'],moveAll:['Move all','Hamısını köçür','Перенести все'],moveOne:['Only this one','Yalnız bunu','Только этот'],moveDone:['Moved {n} more to {c}','Daha {n} ödəniş {c} kateqoriyasına keçdi','Ещё {n} перенесено в «{c}»'],
 learn:['Later {m} payments will go to {c} too.','Sonrakı {m} ödənişləri də {c} olacaq.','Следующие платежи {m} тоже пойдут в {c}.'],autoCat:['Category picked from the place name.','Kateqoriya yerin adına görə seçildi.','Категория выбрана по названию места.'],
 noEntries:['No entries yet. Tap Add to record your first payment.','Hələ əməliyyat yoxdur. İlk ödənişi yazmaq üçün "Əlavə et"-ə toxun.','Записей пока нет. Нажмите «Добавить», чтобы записать первый платёж.'],
 planIntro:['Everything here is optional. Add only what helps you.','Burada hər şey istəyə bağlıdır. Yalnız lazım olanı əlavə et.','Здесь всё необязательно. Добавьте только то, что помогает.'],
@@ -353,10 +354,19 @@ function kwMatch(kw, w) {
   }
   return false;
 }
+// "Always ask me" for a shop that sells everything: its payments are never guessed.
+const ASK = '?';
+const isAsk = note => { const k = mkey(note); return !!k && learnedRule(k) === ASK; };
+// Remembers the category picked for a shop, unless the shop is set to "Always ask me".
+function learnRule(note, cat) { const k = mkey(note); if (k && !isAsk(note)) S.rules[k] = cat; return !!k && !isAsk(note); }
+// Other payments of the same type from exactly the same shop that are in another category.
+const samePlace = (x, cat) => { const k = mkey(x.note); return k && x.type !== 'tr' ? S.tx.filter(y => y.id !== x.id && y.type === x.type && !y.settle && y.cat !== cat && y.note && mkey(y.note) === k) : []; };
+const guessedTx = () => sorted().filter(x => x.guess);
 function suggestCat(note, inc) {
   const k = mkey(note); if (!k) return null;
   const ok = id => { const c = catById(id) || standIn(id, S.cats); return c && !c.hidden && c.inc === inc ? c.id : null; };
   const learned = learnedRule(k);
+  if (learned === ASK) return null;
   if (learned) return ok(learned);
   if (inc) return null;
   const w = k.split(' ');
@@ -1023,7 +1033,7 @@ function setScr() {
   ${grp(t('display'))}<section class="card pad"><div class="hrow"><span class="t1">${t('language')}</span><div style="width:160px">${seg('lang', [['az', 'AZ', 'az', 'Azərbaycan'], ['en', 'EN', 'en', 'English'], ['ru', 'RU', 'ru', 'Русский']], S.lang, t('language'))}</div></div>
   <div class="t1" style="margin-top:8px">${t('appearance')}</div>${seg('theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]], S.theme, t('appearance'))}
   ${tr('large', S.large, t('large'), t('largeHint'))}</section>
-  ${grp(t('moreS'))}<section class="card">${gi('sheet', 'wallets', '#7E1E2B', 'wallets', t('walletsCats'), S.wallets.filter(w => !w.hidden).map(w => wn(w.id)).join(', '))}${gi('sheet', 'rates', '#4F5BD5', 'globe', t('rates'), Object.entries(S.rates).slice(0, 2).map(([c, r]) => `${c} ${nf(r, 2)}`).join(' · '))}</section>
+  ${grp(t('moreS'))}<section class="card">${gi('sheet', 'wallets', '#7E1E2B', 'wallets', t('walletsCats'), S.wallets.filter(w => !w.hidden).map(w => wn(w.id)).join(', '))}${gi('rules', '', '#2F6FD0', 'bag', t('shopRules'), t('shopRulesSub'))}${gi('sheet', 'rates', '#4F5BD5', 'globe', t('rates'), Object.entries(S.rates).slice(0, 2).map(([c, r]) => `${c} ${nf(r, 2)}`).join(' · '))}</section>
   ${standalone() ? '' : `<section class="card pad" style="margin-top:14px"><h2 class="h" style="margin-top:0">${t('install')}</h2><p class="t2 para" style="margin:0">${t('installHint')}</p>${installEvt ? `<button class="btn" style="margin-top:10px" data-act="install">${t('installBtn')}</button>` : ''}</section>`}
   <button class="btn danger wide" data-act="askerase" style="margin-top:6px">${t('erase')}</button>
   <p class="hint" style="text-align:center">Qəpik-quruş · web</p>`;
@@ -1185,6 +1195,17 @@ function sheetSub(q) {
   ${q.err ? `<p class="negt hint">${q.err}</p>` : ''}
   <button class="btn wide" data-act="savesub">${t('save')}</button>${q.id ? `<div style="height:10px"></div><button class="btn danger wide" data-act="delsub">${t('del')}</button>` : ''}`;
 }
+const shopName = k => k.replace(/(^| )(\S)/g, (m, a, b) => a + b.toUpperCase());
+function ruleRows(rq) {
+  const k = mkey(rq), keys = Object.keys(S.rules).filter(r => !k || r.includes(k)).sort();
+  if (!keys.length) return `<p class="empty">${t(rq ? 'rulesNoMatch' : 'rulesEmpty')}</p>`;
+  return `<section class="card">${keys.map(r => { const c = S.rules[r], ask = c === ASK; return `<button class="row" data-act="editrule" data-v="${esc(r)}">${ask ? `<span class="ic w">?</span>` : catIc(c)}<div class="grow"><div class="t1">${esc(shopName(r))}</div><div class="t2">${esc(ask ? t('alwaysAsk') : cn(c))}</div></div>${svg('chev', 'chev')}</button>`; }).join('')}</section>`;
+}
+function sheetRules(q) {
+  const G = guessedTx().length;
+  return head(t('shopRules')) + (G ? `<section class="card"><button class="row" data-act="guesses"><span class="ic w">${svg('check')}</span><div class="grow"><div class="t1">${t('checkGuesses')}</div><div class="t2">${esc(t('checkGuessesSub', { n: G }))}</div></div>${svg('chev', 'chev')}</button></section>` : '')
+    + `<input class="in search" type="search" id="rq" placeholder="${t('rulesSearch')}" aria-label="${t('rulesSearch')}" value="${esc(q.rq)}"><div id="rl">${ruleRows(q.rq)}</div><p class="hint para">${t('rulesHint')}</p>`;
+}
 function sheetWallets() {
   const b = bal();
   const grip = (kind, id, name) => `<span class="grip" data-drag="${kind}" data-v="${id}" role="button" tabindex="0" aria-label="${esc(t('moveH', { n: name }))}">⠿</span>`;
@@ -1228,6 +1249,10 @@ function sheetSimple(q) {
   if (q.kind === 'confirm') return head(esc(q.label)) + `<p class="para">${esc(q.msg)}</p><button class="btn danger wide" data-act="${q.act}">${esc(q.label)}</button><div style="height:10px"></div><button class="btn sec wide" data-act="close">${t('cancel')}</button>`;
   if (q.kind === 'goaldone') { const g = S.goals[q.i]; return head(esc(g.name)) + `<p class="t2 para">${t('archiveHint', { g: esc(g.name) })}</p><p class="num"><b>${fmt0(g.saved)} / ${fmt0(g.target)} AZN</b></p><button class="btn wide" data-act="archgoal">${t('archiveGoal')}</button><div style="height:10px"></div><button class="btn sec wide" data-act="sheet" data-v="goaladd" data-i="${q.i}">+ ${t('addMoney')}</button><div style="height:10px"></div><button class="btn danger wide" data-act="rmgoal" data-v="${q.i}">${t('remove')}</button>`; }
   if (q.kind === 'wallets') return sheetWallets();
+  if (q.kind === 'rules') return sheetRules(q);
+  if (q.kind === 'rule') return head(esc(shopName(q.key))) + `<div class="togrow"><div class="grow"><div class="t1 para">${t('alwaysAsk')}</div><div class="t2 para">${t('alwaysAskHint')}</div></div><button class="sw" role="switch" aria-checked="${!!q.ask}" aria-label="${esc(t('alwaysAsk'))}" data-act="rask"></button></div>${q.ask ? '' : `<div class="field"><span class="lab">${t('category')}</span>${chips('scat', visCats(q.inc).map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'))}</div>`}<div style="height:12px"></div><button class="btn wide" data-act="saverule">${t('save')}</button><div style="height:10px"></div><button class="btn danger wide" data-act="delrule">${t('delRule')}</button>`;
+  if (q.kind === 'guesses') { const G = guessedTx(); return head(t('guessTitle')) + `<p class="hint para">${t('guessHint')}</p>${G.length ? `<section class="card">${G.map(x => `<div class="drow">${txRow(x)}<button class="link okb" data-act="guessok" data-v="${x.id}" aria-label="${esc(t('guessOk') + ': ' + (x.note || cn(x.cat)))}">${svg('check')}</button></div>`).join('')}</section>${G.length > 1 ? `<button class="btn sec wide" data-act="guessok" data-v="all">${t('guessAllOk')}</button>` : ''}` : `<p class="empty">${t('guessNone')}</p>`}`; }
+  if (q.kind === 'moveq') return head(esc(q.m)) + `<p class="para">${esc(t('moveQ', { m: q.m, n: q.ids.length, c: cn(q.cat) }))}</p><button class="btn wide" data-act="moveall">${t('moveAll')}</button><div style="height:10px"></div><button class="btn sec wide" data-act="moveone">${t('moveOne')}</button>`;
   if (q.kind === 'wallet') return sheetWallet(q);
   if (q.kind === 'cat') return sheetCat(q);
   if (q.kind === 'rates') return head(t('rates')) + `<p class="t2 para">${t('ratesHint')}</p><section class="card pad">${Object.keys(S.rates).map(c => `<div class="two"><label class="t1" for="f-r${c}">1 ${c} =</label><input class="in num" id="f-r${c}" inputmode="decimal" data-rate="${c}" value="${esc(q.r[c])}" aria-label="1 ${c} in AZN"></div>`).join('')}</section><button class="btn wide" data-act="saverates">${t('save')}</button>`;
@@ -1686,21 +1711,21 @@ document.addEventListener('click', e => {
         const split = q.type === 'exp' && q.split;
         if (split && !spRowsOk(q.sp, amt)) return;
         S.tx.push({ id: id(), d, t: tm, type: q.type, cat: q.cat, amt: r2(amt), split: split ? { paid: r2(amt), f: q.sp.map(r => ({ n: r.n.trim(), a: r2(num(r.a)), s: 'o' })) } : undefined, cur: fx ? q.cur : 'AZN', orig: fx ? n : undefined, est: est || undefined, w: q.w, note, settle: q.type === 'exp' && q.settle, friend: q.friend.trim() || t('friend'), src: 'man' });
-        if (note && q.catPicked && suggestCat(note, q.type === 'inc') !== q.cat) { const k = mkey(note); if (k) S.rules[k] = q.cat; }
+        if (note && q.catPicked && suggestCat(note, q.type === 'inc') !== q.cat) learnRule(note, q.cat);
       }
       S.lastW = q.w; commit(t('savedT'), before); return;
     }
     case 'saveedit': {
       const x = S.tx.find(y => y.id === q.id), before = snap(); const n = num(q.amt); if (n > 0) x.amt = r2(n);
-      delete x.est; // saving the entry confirms the AZN amount
+      delete x.est; delete x.guess; // saving the entry confirms the AZN amount and the category
       if (x.type !== 'tr' && q.type && q.type !== x.type) x.type = q.type;
       if (x.type !== 'tr') { x.memo = (q.memo || '').trim(); x.tags = (q.tags || '').split(',').map(s => s.trim()).filter(Boolean).join(', '); }
-      let msg = t('savedT');
+      let msg = t('savedT'), moved = false;
       x.d = q.d || x.d; if (q.t) x.t = q.t;
       if (x.type === 'tr') { x.w = q.w; x.to = q.to; }
       else {
         const note = q.note.trim();
-        if (q.cat !== x.cat && note) { const k = mkey(note); if (k) { S.rules[k] = q.cat; msg = t('learn', { m: note, c: cn(q.cat) }); } }
+        if (q.cat !== x.cat && note) { if (learnRule(note, q.cat)) msg = t('learn', { m: note, c: cn(q.cat) }); moved = true; }
         x.cat = q.cat; x.w = q.w; x.note = note; if (x.settle) x.friend = q.friend.trim() || x.friend;
       }
       if (x.type === 'exp' && q.split) {
@@ -1709,8 +1734,20 @@ document.addEventListener('click', e => {
         // Paid back on this screen into another wallet: the money moved from the wallet that paid.
         q.sp.forEach((r, i) => { if (r.ch && r.s === 'p' && r.w && r.w !== x.w) S.tx.push({ id: S.nextId++, d: TD, t: nowHM(), type: 'tr', amt: r2(num(r.a)), w: x.w, to: r.w, note: t('paybackTr', { n: frName(x.split.f[i], i) }), src: 'man', cur: 'AZN' }); });
       } else delete x.split;
+      // Changed the category: offer to move the other payments from the same shop too.
+      const others = moved ? samePlace(x, x.cat) : [];
+      if (others.length) { ui.sheet = { kind: 'moveq', ids: others.map(y => y.id), cat: x.cat, m: x.note, msg, before }; render(); return; }
       commit(msg, before); return;
     }
+    case 'moveone': commit(q.msg, q.before); return;
+    case 'moveall': { const before = snap(); for (const y of S.tx) if (q.ids.includes(y.id)) { y.cat = q.cat; delete y.guess; } commit(t('moveDone', { n: q.ids.length, c: cn(q.cat) }), before); return; }
+    case 'rules': ui.sheet = { kind: 'rules', rq: '' }; break;
+    case 'editrule': { const r = S.rules[v]; if (r == null) return; const c = r === ASK ? null : catById(r) || standIn(r, S.cats); ui.sheet = { kind: 'rule', key: v, ask: r === ASK, cat: c ? c.id : 'other', inc: c ? !!c.inc : false }; break; }
+    case 'rask': q.ask = !q.ask; full = false; break;
+    case 'saverule': { const before = snap(); S.rules[q.key] = q.ask ? ASK : q.cat; toast(t('savedT'), before); ui.sheet = { kind: 'rules', rq: '' }; break; }
+    case 'delrule': { const before = snap(); delete S.rules[q.key]; toast(t('ruleDeleted'), before); ui.sheet = { kind: 'rules', rq: '' }; break; }
+    case 'guesses': ui.sheet = { kind: 'guesses' }; break;
+    case 'guessok': { const before = snap(); const ids = v === 'all' ? guessedTx().map(x => x.id) : [+v]; for (const y of S.tx) if (ids.includes(y.id)) delete y.guess; toast(t('guessDone'), before); if (!guessedTx().length) ui.sheet = { kind: 'rules', rq: '' }; break; }
     case 'deltx': { const before = snap(); S.tx = S.tx.filter(y => y.id !== q.id); commit(t('deleted'), before); return; }
     case 'savepay': {
       const s = S.subs.find(y => y.id === q.id), before = snap(); const fx = s.cur !== 'AZN';
@@ -1845,6 +1882,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'f-icq' && ui.sheet) { ui.sheet.icq = el.value; filterIcons(); return; }
+  if (el.id === 'rq' && ui.sheet) { ui.sheet.rq = el.value; document.getElementById('rl').innerHTML = ruleRows(el.value); return; }
   if (el.id === 'q') { ui.f.q = el.value; document.getElementById('txl').innerHTML = txList(); return; }
   if (el.dataset.ob && ui.onb) { const i = +el.dataset.i; if (el.dataset.ob === 'cash') ui.onb.cash = el.value; else ui.onb.cards[i][el.dataset.ob] = el.value; return; }
   const q = ui.sheet; if (!q) return;
