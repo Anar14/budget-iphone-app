@@ -34,7 +34,9 @@ final class CloudRecordsTests: XCTestCase {
         e2.originalCurrency = "USD"; e2.originalAmountMinor = 2_000; e2.needsAZNCheck = true
         let atm = Entry(date: Date(), kind: .transfer, amountMinor: 10_000, wallet: kapital, category: nil)
         atm.toWallet = cash
-        [e1, e2, atm].forEach { ctx.insert($0) }
+        let dinner = Entry(date: Date(), kind: .expense, amountMinor: 3_000, wallet: kapital, category: groceries)
+        dinner.split = SplitBill(paidMinor: 3_000, friends: [.init(name: "Rashad", amountMinor: 1_000, status: .paid), .init(name: "Elvin", amountMinor: 1_000)])
+        [e1, e2, atm, dinner].forEach { ctx.insert($0) }
         let sub = Subscription(name: "Netflix", amountMinor: 999, currency: "USD", billingDay: 14, nextDueDate: Date(), wallet: kapital, category: groceries)
         ctx.insert(sub)
         let goal = SavingsGoal(name: "MacBook", targetMinor: 250_000); goal.savedMinor = 60_000
@@ -44,7 +46,7 @@ final class CloudRecordsTests: XCTestCase {
         try ctx.save()
 
         let sent = CloudRecords.all(ctx, settings: sa).records
-        XCTAssertEqual(sent.values.filter { $0.kind == "entry" }.count, 3)
+        XCTAssertEqual(sent.values.filter { $0.kind == "entry" }.count, 4)
         XCTAssertEqual(sent["c-groceries"]?.kind, "category", "built-in categories share their id")
 
         // Through JSON text, as in the cloud.
@@ -65,6 +67,28 @@ final class CloudRecordsTests: XCTestCase {
         XCTAssertEqual(wallets.first { $0.name == "Kapital Bank" }?.balanceMinor, kapital.balanceMinor)
         XCTAssertEqual(sb.monthlyBudgetMinor, 120_000)
         XCTAssertEqual(try b.context.fetchCount(FetchDescriptor<Budget.Category>()), 30, "29 built-in plus Pets, no duplicates")
+        let split = try XCTUnwrap(try b.context.fetch(FetchDescriptor<Entry>()).compactMap(\.split).first)
+        XCTAssertEqual(split.owedMinor, 1_000)
+        XCTAssertEqual(split.countedMinor, 2_000)
+        XCTAssertEqual(dinner.amountMinor, 2_000, "Rashad paid back, so 20 AZN counts")
+        XCTAssertNil(sent.values.first { $0.kind == "entry" && ($0.d["amount"] as? Int) == 1_234 }?.d["split"], "a normal entry has no split key")
+    }
+
+    func testWebsiteSplitIsUnderstood() throws {
+        let (a, sa) = makeStore()
+        let ctx = a.context
+        let records: [String: CloudRecord] = [
+            "w-1": CloudRecord(kind: "wallet", d: ["name": "ABB", "kind": "card", "open": 42_050, "hidden": false, "order": 0]),
+            "e-1": CloudRecord(kind: "entry", d: ["date": "2026-12-05", "time": "20:10", "type": "expense", "amount": 1_000, "wallet": "w-1", "to": NSNull(),
+                                                 "category": "c-restaurant", "cur": "AZN", "orig": NSNull(), "merchant": "Firuzə", "note": "",
+                                                 "settle": false, "friend": "", "source": "manual",
+                                                 "split": ["paid": 3_000, "f": [["n": "Rashad", "a": 1_000, "s": "p"], ["n": "Elvin", "a": 1_000, "s": "p"]]]])
+        ]
+        copy(records, into: ctx, settings: sa)
+        let e = try XCTUnwrap(try ctx.fetch(FetchDescriptor<Entry>()).first)
+        XCTAssertEqual(e.amountMinor, 1_000)
+        XCTAssertEqual(e.split?.paidMinor, 3_000)
+        XCTAssertEqual(e.split?.owedMinor, 0)
     }
 
     func testWebsiteRecordIsUnderstood() throws {

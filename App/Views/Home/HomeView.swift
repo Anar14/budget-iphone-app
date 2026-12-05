@@ -17,6 +17,8 @@ struct HomeView: View {
     @State private var addingWallet = false
     /// Tapping a wallet card shows only that wallet's entries below; nil shows everything.
     @State private var walletFilter: UUID?
+    /// Bumped after "No, it's income" so the payback question disappears.
+    @State private var paybackAnswered = 0
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived } }
     private var cards: [Wallet] { wallets.filter { $0.kind == .card } }
@@ -59,6 +61,9 @@ struct HomeView: View {
                 monthFigures
 
                 if !needsAttention.isEmpty { attentionCard }
+
+                paybackCard
+                owedCard
 
                 if !dueSoon.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
@@ -237,6 +242,65 @@ struct HomeView: View {
             }
         }
         .card()
+    }
+
+    // MARK: Split with friends
+
+    @ViewBuilder private var paybackCard: some View {
+        let _ = paybackAnswered
+        if let sug = SplitService.suggestion(entries) {
+            let name = SplitService.friendName(sug.owed.friend, index: sug.owed.index)
+            VStack(alignment: .leading, spacing: 8) {
+                SectionTitle(text: L.t("home.attention"))
+                Text(L.t("home.isPayback", name, sug.owed.entry.title)).font(.body.weight(.semibold))
+                Text(L.t("home.isPaybackHint", L.money(sug.income.amountMinor), sug.income.wallet?.displayName ?? "", sug.income.title))
+                    .font(.footnote).foregroundStyle(.secondary)
+                HStack {
+                    Button(L.t("home.yesPayback")) {
+                        let action = SplitService.link(income: sug.income, to: sug.owed.entry, friend: sug.owed.index, context)
+                        undo.show(L.t("toast.linked"), undo: action)
+                    }
+                    .buttonStyle(PrimaryButtonStyle(wide: false))
+                    Button(L.t("home.noIncome")) {
+                        SplitService.dismiss(sug.income)
+                        paybackAnswered += 1
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                }
+            }
+            .padding(.vertical, 10)
+            .card()
+        }
+    }
+
+    @ViewBuilder private var owedCard: some View {
+        let owed = SplitService.owed(entries)
+        if !owed.isEmpty {
+            NavigationLink { OwedView() } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "person.2.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 38, height: 38)
+                        .background(Color.gold, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L.t("owed.title")).font(.body.weight(.semibold))
+                        Text(SplitService.names(owed))
+                            .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer()
+                    Text(L.money(owed.reduce(0) { $0 + $1.friend.amountMinor }))
+                        .font(.body.weight(.semibold)).monospacedDigit()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 12)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .background(Color.goldTint, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     // MARK: Latest, grouped by day

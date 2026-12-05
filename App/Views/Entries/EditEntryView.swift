@@ -22,11 +22,19 @@ struct EditEntryView: View {
     @State private var tags = ""
     @State private var date = Date()
     @State private var friendName = ""
+    @State private var splitOn = false
+    @State private var splitRows = [SplitRow()]
     @State private var loaded = false
     @State private var confirmDelete = false
 
     private var wallets: [Wallet] { allWallets.filter { !$0.isArchived || $0.id == entry.wallet?.id || $0.id == entry.toWallet?.id } }
-    private var canSave: Bool { MoneyField.minor(amountText) != nil && walletID != nil && !(kind == .transfer && walletID == toWalletID) }
+    private var canSave: Bool {
+        MoneyField.minor(amountText) != nil && walletID != nil && !(kind == .transfer && walletID == toWalletID)
+            && !(splitting && SplitRow.bill(splitRows, totalMinor: MoneyField.minor(amountText)) == nil)
+    }
+    private var splitting: Bool { kind == .expense && splitOn }
+    /// Once a friend has paid back or was forgiven, the split can't be switched off (only changed).
+    private var splitLocked: Bool { entry.split?.friends.contains { $0.status != .owed } ?? false }
 
     var body: some View {
         NavigationStack {
@@ -36,12 +44,13 @@ struct EditEntryView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    if entry.kind != .transfer {
+                    if entry.kind != .transfer && !splitting {
                         Segmented(options: [(EntryKind.expense, L.t("kind.expense")), (.income, L.t("kind.income"))],
                                   selection: $kind, label: L.t("add.type"))
                     }
 
-                    LabeledField(label: L.t("edit.amountAZN")) { MoneyField(title: L.t("edit.amountAZN"), text: $amountText) }
+                    let amountLabel = L.t(splitting ? "split.totalPaid" : "edit.amountAZN")
+                    LabeledField(label: amountLabel) { MoneyField(title: amountLabel, text: $amountText) }
                     if entry.isForeign, let cur = entry.originalCurrency {
                         LabeledField(label: L.t("edit.original", cur)) { MoneyField(title: L.t("edit.original", cur), text: $originalText) }
                         if entry.needsAZNCheck {
@@ -61,6 +70,20 @@ struct EditEntryView: View {
 
                     if entry.isSettleUp {
                         LabeledField(label: L.t("add.friend")) { TextInput(title: L.t("add.friend"), text: $friendName) }
+                    }
+                    if kind == .expense && !entry.isSettleUp {
+                        Toggle(isOn: $splitOn) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L.t("split.toggle")).font(.body.weight(.semibold))
+                                Text(L.t("split.toggleHint")).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                        .disabled(splitLocked)
+                        .frame(minHeight: 56)
+                        if splitOn {
+                            SplitEditor(totalMinor: MoneyField.minor(amountText), rows: $splitRows, wallets: wallets.filter { !$0.isArchived })
+                                .padding(.vertical, 6)
+                        }
                     }
                     LabeledField(label: L.t("edit.merchant")) { TextInput(title: L.t("edit.merchant"), text: $merchant) }
                     LabeledField(label: L.t("edit.note")) { TextInput(title: L.t("edit.note"), text: $note) }
@@ -115,6 +138,11 @@ struct EditEntryView: View {
         tags = entry.tagsText
         date = entry.date
         friendName = entry.friendName
+        if let s = entry.split {
+            splitOn = true
+            splitRows = SplitRow.rows(from: s)
+            amountText = MoneyFormat.plain(s.paidMinor)
+        }
     }
 
     private func save() {
@@ -144,6 +172,21 @@ struct EditEntryView: View {
         entry.tagsText = tags
         entry.date = date
         entry.friendName = friendName
+        var paybacks: [Entry] = []
+        if splitting, let bill = SplitRow.bill(splitRows, totalMinor: amount) {
+            entry.split = bill
+            // Paid back on this screen into another wallet: the money moved from the expense's wallet.
+            for (i, r) in splitRows.enumerated() where r.changedHere && r.status == .paid {
+                guard let to = allWallets.first(where: { $0.id == r.paidInto }), let from = entry.wallet, to.id != from.id else { continue }
+                let t = Entry(date: Date(), kind: .transfer, amountMinor: bill.friends[i].amountMinor, wallet: from, category: nil)
+                t.toWallet = to
+                t.merchant = L.t("split.paybackTransfer", SplitService.friendName(bill.friends[i], index: i))
+                context.insert(t)
+                paybacks.append(t)
+            }
+        } else {
+            entry.splitText = ""
+        }
         let movedSubs = EntryService.paymentDateChanged(entry, from: oldDate, oldMerchant: oldMerchant, context)
 
         var message = L.t("toast.saved")
@@ -158,6 +201,7 @@ struct EditEntryView: View {
         let ctx = context
         undo.show(message) {
             before.apply(to: e, ctx)
+            for t in paybacks { ctx.delete(t) }
             for s in movedSubs { s.lastPaidDate = oldDate }
             try? ctx.save()
         }

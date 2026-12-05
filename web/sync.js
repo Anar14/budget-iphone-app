@@ -82,7 +82,7 @@ const TYPE_OUT = { exp: 'expense', inc: 'income', tr: 'transfer' }, TYPE_IN = { 
 const KNOWN = {
   wallet: ['name', 'kind', 'open', 'hidden', 'order'],
   category: ['key', 'name', 'inc', 'color', 'hidden', 'order', 'limit'],
-  entry: ['date', 'time', 'type', 'amount', 'wallet', 'to', 'category', 'cur', 'orig', 'settle', 'friend', 'source'],
+  entry: ['date', 'time', 'type', 'amount', 'wallet', 'to', 'category', 'cur', 'orig', 'settle', 'friend', 'source', 'split'],
   subscription: ['name', 'amount', 'cur', 'day', 'wallet', 'category', 'paid'],
   goal: ['name', 'target', 'saved', 'archived'],
 };
@@ -110,7 +110,9 @@ function records(S) {
     const mn = x._x && !e.merchant && note === (e.note || '') && !memo ? { merchant: '', note: e.note || '' } : { merchant: note, note: memo };
     mn.tags = x.tags || ''; mn.check = !!x.est;
     const fx = x.cur && x.cur !== 'AZN' && x.orig != null;
-    put(cid(x, 'e-'), 'entry', Object.assign({}, e, mn, { date: x.d, time: x.t || '12:00', type: TYPE_OUT[x.type] || 'expense', amount: M(x.amt), wallet: wc(x.w), to: x.type === 'tr' ? wc(x.to) : null, category: x.type === 'tr' ? null : cc(x.cat), cur: fx ? x.cur : 'AZN', orig: fx ? M(x.orig) : null, settle: !!x.settle, friend: x.settle ? (x.friend || '') : '', source: SRC_OUT[x.src] || x.src || 'manual' }));
+    put(cid(x, 'e-'), 'entry', Object.assign({}, e, mn, { date: x.d, time: x.t || '12:00', type: TYPE_OUT[x.type] || 'expense', amount: M(x.amt), wallet: wc(x.w), to: x.type === 'tr' ? wc(x.to) : null, category: x.type === 'tr' ? null : cc(x.cat), cur: fx ? x.cur : 'AZN', orig: fx ? M(x.orig) : null, settle: !!x.settle, friend: x.settle ? (x.friend || '') : '', source: SRC_OUT[x.src] || x.src || 'manual',
+      // Split with friends, in qəpik like the iPhone: { paid: 3000, f: [{ n: 'Rashad', a: 1000, s: 'o' }] }. Only split entries carry it.
+      split: x.type === 'exp' && x.split ? { paid: M(x.split.paid), f: x.split.f.map(f => ({ n: f.n || '', a: M(f.a), s: f.s })) } : undefined }));
   }
   const YM = host.today().slice(0, 7);
   for (const s of S.subs) {
@@ -161,6 +163,8 @@ function apply(S, cid, k, d, del) {
       Object.assign(x, { d: d.date, t: d.time || '12:00', type, amt: A(d.amount), w: wl(d.wallet), cat: type === 'tr' ? undefined : cl(d.category), cur: fx ? d.cur : 'AZN', orig: fx ? A(d.orig) : undefined,
         note: d.merchant || d.note || '', memo: d.merchant ? (d.note || '') : '', tags: d.tags || '', est: d.check ? true : undefined, settle: !!d.settle, friend: d.friend || '', src: SRC_IN[d.source] || d.source || 'man', _x: extra(d, KNOWN.entry) || {} });
       if (type === 'tr') x.to = wl(d.to); else delete x.to;
+      const sp = d.split;
+      if (type === 'exp' && sp && Array.isArray(sp.f) && sp.f.length) x.split = { paid: A(sp.paid), f: sp.f.map(f => ({ n: f.n || '', a: A(f.a), s: ['o', 'p', 'f'].includes(f.s) ? f.s : 'o' })) }; else delete x.split;
       return;
     }
     case 'subscription': {

@@ -232,4 +232,69 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(L.shortDay(thu), "19 Nov")
         XCTAssertEqual(L.shortWeekday(thu), "Thu")
     }
+
+    // MARK: Split with friends (Anar's example: 30 AZN, Rashad and Elvin owe 10 AZN each)
+
+    private func dinner(_ wallet: Wallet) throws -> Entry {
+        let e = Entry(date: Date().addingTimeInterval(-3_600), kind: .expense, amountMinor: 3_000, wallet: wallet,
+                      category: EntryService.category(key: "restaurant", context))
+        e.merchant = "Firuzə"
+        e.split = SplitBill(paidMinor: 3_000, friends: [.init(name: "Rashad", amountMinor: 1_000), .init(name: "Elvin", amountMinor: 1_000)])
+        context.insert(e)
+        try context.save()
+        return e
+    }
+
+    func testSplitCountsFullAmountUntilPaidBack() throws {
+        let (kapital, _, cash) = makeWallets()
+        let e = try dinner(kapital)
+        XCTAssertEqual(e.amountMinor, 3_000)
+        XCTAssertEqual(SplitService.owedTotal([e]), 2_000)
+
+        // Rashad pays back on the same card: the expense gets smaller, no income, no extra entry.
+        _ = SplitService.markPaidBack(e, friend: 0, into: kapital, context)
+        XCTAssertEqual(e.amountMinor, 2_000)
+        XCTAssertEqual(kapital.balanceMinor, 100_000 - 2_000)
+
+        // Elvin pays back in cash: the card shows the real 30 AZN out, cash gets 10 AZN.
+        let undo = SplitService.markPaidBack(e, friend: 1, into: cash, context)
+        XCTAssertEqual(e.amountMinor, 1_000, "the record ends at my own 10 AZN")
+        XCTAssertEqual(kapital.balanceMinor, 100_000 - 3_000)
+        XCTAssertEqual(cash.balanceMinor, 2_000 + 1_000)
+        XCTAssertEqual(EntryService.incomeMinor(in: Period.containing(Date(), kind: .month), context), 0, "paybacks are not income")
+        XCTAssertEqual(SplitService.owedTotal([e]), 0)
+
+        undo()
+        XCTAssertEqual(e.amountMinor, 2_000)
+        XCTAssertEqual(cash.balanceMinor, 2_000)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Entry>()), 1)
+    }
+
+    func testForgivenStaysSpending() throws {
+        let (kapital, _, _) = makeWallets()
+        let e = try dinner(kapital)
+        _ = SplitService.forgive(e, friend: 1, context)
+        XCTAssertEqual(e.amountMinor, 3_000)
+        XCTAssertEqual(SplitService.owedTotal([e]), 1_000)
+    }
+
+    func testIncomingPaymentLinkedAsPayback() throws {
+        let (kapital, abb, _) = makeWallets()
+        let e = try dinner(kapital)
+        let inc = Entry(date: Date(), kind: .income, amountMinor: 1_000, wallet: abb, category: EntryService.otherCategory(for: .income, context))
+        inc.merchant = "E. Mammadov"
+        context.insert(inc)
+        try context.save()
+
+        let all = try context.fetch(FetchDescriptor<Entry>(sortBy: [SortDescriptor(\.date, order: .reverse)]))
+        let sug = try XCTUnwrap(SplitService.suggestion(all))
+        XCTAssertEqual(sug.income.id, inc.id)
+
+        _ = SplitService.link(income: inc, to: sug.owed.entry, friend: sug.owed.index, context)
+        XCTAssertEqual(e.amountMinor, 2_000)
+        XCTAssertEqual(inc.kind, .transfer, "money into another card becomes a transfer from the card that paid")
+        XCTAssertEqual(EntryService.incomeMinor(in: Period.containing(Date(), kind: .month), context), 0)
+        XCTAssertEqual(kapital.balanceMinor, 100_000 - 3_000)
+        XCTAssertEqual(abb.balanceMinor, 50_000 + 1_000)
+    }
 }

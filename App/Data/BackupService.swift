@@ -26,6 +26,7 @@ enum BackupService {
         var id: UUID, date: Date, kind: String, amountMinor: Int, originalAmountMinor: Int?, originalCurrency: String?
         var needsAZNCheck: Bool, merchant: String, note: String, tagsText: String, source: String
         var isSettleUp: Bool, friendName: String, createdAt: Date
+        var splitText: String?
         var wallet: UUID?, toWallet: UUID?, category: UUID?
     }
     struct SubscriptionDTO: Codable {
@@ -57,7 +58,7 @@ enum BackupService {
         f.entries = all(Entry.self, context).map {
             EntryDTO(id: $0.id, date: $0.date, kind: $0.kindRaw, amountMinor: $0.amountMinor, originalAmountMinor: $0.originalAmountMinor,
                      originalCurrency: $0.originalCurrency, needsAZNCheck: $0.needsAZNCheck, merchant: $0.merchant, note: $0.note,
-                     tagsText: $0.tagsText, source: $0.sourceRaw, isSettleUp: $0.isSettleUp, friendName: $0.friendName, createdAt: $0.createdAt,
+                     tagsText: $0.tagsText, source: $0.sourceRaw, isSettleUp: $0.isSettleUp, friendName: $0.friendName, createdAt: $0.createdAt, splitText: $0.splitText.isEmpty ? nil : $0.splitText,
                      wallet: $0.wallet?.id, toWallet: $0.toWallet?.id, category: $0.category?.id)
         }
         f.subscriptions = all(Subscription.self, context).map {
@@ -137,6 +138,7 @@ enum BackupService {
             e.tagsText = d.tagsText
             e.isSettleUp = d.isSettleUp
             e.friendName = d.friendName
+            e.splitText = d.splitText ?? ""
             e.createdAt = d.createdAt
             context.insert(e)
         }

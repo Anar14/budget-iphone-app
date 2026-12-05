@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import BudgetKit
 
 enum WalletKind: String, Codable, CaseIterable {
     case card, cash
@@ -138,6 +139,9 @@ final class Entry {
     /// "Settle up with a friend": a payment to a friend that counts as spending in the category.
     var isSettleUp: Bool = false
     var friendName: String = ""
+    /// "Split with friends": who owes what back, as text (see `SplitBill`). Empty for a normal entry.
+    /// When set, `amountMinor` is what counts now: everything paid minus what friends already paid back.
+    var splitText: String = ""
     /// Set when an automatic payment looks like a subscription; the app asks the person to confirm.
     var suggestedSubscriptionID: UUID?
     /// Id shared with the website and other devices (cloud sync). Nil until first synced.
@@ -173,6 +177,14 @@ final class Entry {
     /// until the person picks one (which also teaches the app that shop). Manual Other entries are fine as they are.
     var needsCategory: Bool {
         source == .applePay && kind == .expense && category?.systemKey == "other"
+    }
+
+    var split: SplitBill? {
+        get { kind == .expense ? SplitBill(text: splitText) : nil }
+        set {
+            splitText = newValue?.text ?? ""
+            if let newValue { amountMinor = newValue.countedMinor }
+        }
     }
 
     var isForeign: Bool {
