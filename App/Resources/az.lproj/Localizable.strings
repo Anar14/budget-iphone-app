@@ -282,7 +282,7 @@
 "capture.step3" = "Kartlarını seç və Run Immediately (Dərhal işə sal) seçimini qur.";
 "capture.step4" = "Next (Növbəti), sonra New Blank Automation (Boş avtomatlaşdırma) seç.";
 "capture.step5" = "Qəpik-quruş tətbiqindən \"Log Apple Pay payment\" əməliyyatını əlavə et.";
-"capture.step6" = "Amount, Merchant və Card üçün Shortcut Input seç. Hər Shortcut Input-a toxun, Type (Növ) sahəsini Text-dən Transaction-a dəyiş, sonra uyğun olaraq Amount, Merchant və Card or Pass seç.";
+"capture.step6" = "Amount, Merchant və Card üçün Shortcut Input seç. Hər Shortcut Input-a toxun, Type (Növ) sahəsini Text-dən Transaction-a dəyiş, sonra uyğun olaraq Amount, Merchant və Card or Pass seç. Hər sahədə yalnız bir göy element olmalıdır: məsələn, yalnız Merchant, yanında Transaction olmadan. Əks halda mağaza adı iki dəfə gəlir.";
 "capture.step7" = "Done (Hazır) düyməsinə toxun. Bir dəfə Apple Pay ilə ödə və Əsas ekrana bax.";
 "capture.openShortcuts" = "Shortcuts-u aç";
 "capture.last" = "Son avtomatik ödəniş: %@";

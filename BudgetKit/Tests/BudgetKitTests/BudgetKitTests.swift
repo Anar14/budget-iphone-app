@@ -205,6 +205,20 @@ final class CategorizerTests: XCTestCase {
         XCTAssertEqual(MerchantNormalizer.key("Araz Market"), "araz")
     }
 
+    func testDoubledMerchantNames() {
+        XCTAssertEqual(MerchantNormalizer.undoubled("KafeKafe"), "Kafe")
+        XCTAssertEqual(MerchantNormalizer.undoubled("Kosk 98Kosk98"), "Kosk 98")
+        XCTAssertEqual(MerchantNormalizer.undoubled("Bravo Bravo"), "Bravo")
+        XCTAssertEqual(MerchantNormalizer.undoubled(" Wolt\nWolt "), "Wolt")
+        XCTAssertEqual(MerchantNormalizer.undoubled("Bravo Supermarket"), "Bravo Supermarket")
+        XCTAssertEqual(MerchantNormalizer.undoubled("Bonbon"), "Bonbon")
+        XCTAssertEqual(MerchantNormalizer.undoubled("Coffee Moffie"), "Coffee Moffie")
+        XCTAssertEqual(MerchantNormalizer.undoubled("AAAA"), "AAAA")
+        XCTAssertEqual(MerchantNormalizer.undoubled(""), "")
+        let cat = MerchantCategorizer()
+        XCTAssertEqual(cat.suggest(merchant: MerchantNormalizer.undoubled("KafeKafe")), .system("restaurant"))
+    }
+
     func testBuiltIn() {
         let c = MerchantCategorizer()
         XCTAssertEqual(c.suggest(merchant: "Bravo"), .system("groceries"))

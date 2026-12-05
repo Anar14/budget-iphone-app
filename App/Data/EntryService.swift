@@ -119,8 +119,10 @@ enum EntryService {
 
     /// Called by the Shortcuts "Transaction" automation through the Log Payment action.
     @discardableResult
-    static func capturePayment(amountText: String, merchant: String, card: String, date: Date = Date(),
+    static func capturePayment(amountText: String, merchant rawMerchant: String, card: String, date: Date = Date(),
                                _ context: ModelContext, settings: AppSettings = .shared) throws -> CaptureResult {
+        // "KafeKafe" → "Kafe": the automation sometimes sends the name twice.
+        let merchant = MerchantNormalizer.undoubled(rawMerchant)
         guard let parsed = AmountParser.parse(amountText), parsed.minor > 0 else {
             throw CaptureError.badAmount(amountText)
         }
@@ -186,6 +188,40 @@ enum EntryService {
             e.originalAmountMinor = nil
             e.originalCurrency = nil
             e.needsAZNCheck = false
+            changed = true
+        }
+        if changed { try? context.save() }
+    }
+
+    /// Apple Pay payments saved with the shop name twice ("KafeKafe") get one name back,
+    /// and the ones still waiting for a category get one from the shop name.
+    static func repairDoubledMerchants(_ context: ModelContext) {
+        var changed = false
+        // First the shops the person already taught under a doubled name ("kafekafe" → "kafe"),
+        // so their choice also places the old payments below and the next ones.
+        let rules = (try? context.fetch(FetchDescriptor<MerchantRule>())) ?? []
+        for rule in rules {
+            let fixed = MerchantNormalizer.undoubled(rule.merchantKey)
+            guard fixed != rule.merchantKey, !fixed.isEmpty else { continue }
+            if let other = rules.first(where: { $0 !== rule && $0.merchantKey == fixed }) {
+                // Keep the newer choice.
+                if rule.updatedAt > other.updatedAt { other.category = rule.category; other.updatedAt = rule.updatedAt }
+                context.delete(rule)
+            } else {
+                rule.merchantKey = fixed
+            }
+            changed = true
+        }
+        if changed { try? context.save() }
+        let applePay = EntrySource.applePay.rawValue
+        let captured = (try? context.fetch(FetchDescriptor<Entry>(predicate: #Predicate<Entry> { $0.sourceRaw == applePay }))) ?? []
+        for e in captured {
+            let fixed = MerchantNormalizer.undoubled(e.merchant)
+            guard fixed != e.merchant.trimmingCharacters(in: .whitespacesAndNewlines) else { continue }
+            e.merchant = fixed
+            if e.needsCategory, let c = suggestCategory(merchant: fixed, kind: .expense, context) {
+                e.category = c
+            }
             changed = true
         }
         if changed { try? context.save() }

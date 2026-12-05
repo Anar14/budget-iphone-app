@@ -24,6 +24,28 @@ public enum MerchantNormalizer {
         return words.prefix(3).joined(separator: " ")
     }
 
+    /// Some Shortcuts automations send the shop name twice in a row ("KafeKafe", "Kosk 98Kosk98"),
+    /// when the Merchant field holds both Merchant and Transaction. Keeps one copy.
+    /// Spaces don't count when comparing the halves; letter case does, so "Bonbon" stays as it is.
+    public static func undoubled(_ merchant: String) -> String {
+        let s = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+        let chars = Array(s)
+        func compact<C: Sequence>(_ c: C) -> String where C.Element == Character {
+            String(c.filter { !$0.isWhitespace })
+        }
+        guard compact(chars).count >= 6 else { return s }
+        for i in 1..<chars.count {
+            let left = compact(chars[..<i])
+            guard left.count >= 3 else { continue }
+            let right = compact(chars[i...])
+            if right.count < left.count { break }
+            if left == right {
+                return String(chars[..<i]).trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        }
+        return s
+    }
+
     /// The first word, used for looser matching ("bravo").
     public static func firstWord(_ key: String) -> String {
         String(key.split(separator: " ").first ?? "")
