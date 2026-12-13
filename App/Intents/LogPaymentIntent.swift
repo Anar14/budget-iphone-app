@@ -1,6 +1,5 @@
 import AppIntents
 import Foundation
-import UniformTypeIdentifiers
 
 /// The action the Shortcuts "Transaction" automation runs after each Apple Pay tap.
 /// In the automation, pass Shortcut Input › Amount, Merchant and Card or Pass. Shortcuts first offers
@@ -46,7 +45,7 @@ struct ImportBankScreenshotIntent: AppIntent {
     static var description = IntentDescription("Reads Birbank payment notifications from a screenshot and shows them in Qəpik-quruş to add. Use it after Take Screenshot.")
     static var openAppWhenRun: Bool = true
 
-    @Parameter(title: "Screenshot", supportedContentTypes: [.image])
+    @Parameter(title: "Screenshot", supportedTypeIdentifiers: ["public.image"])
     var screenshot: IntentFile
 
     static var parameterSummary: some ParameterSummary {
