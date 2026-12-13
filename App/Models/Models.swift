@@ -147,6 +147,9 @@ final class Entry {
     /// An Apple Pay payment the app placed by itself from its built-in shop list. Listed under
     /// Settings › Shop rules › "Check guessed payments" until the person confirms or changes the category.
     var categoryGuessed: Bool = false
+    /// For a payment read from a bank notification (Birbank screenshot): card, amount, balance and time
+    /// (see `BankReference`), so the same notification is never added twice. Empty for everything else.
+    var bankRef: String = ""
     /// Id shared with the website and other devices (cloud sync). Nil until first synced.
     var cloudID: String?
     var createdAt: Date = Date()
@@ -176,10 +179,10 @@ final class Entry {
         set { sourceRaw = newValue.rawValue }
     }
 
-    /// An Apple Pay payment the app couldn't place, so it went to Other. Shown as "Needs a category"
+    /// An Apple Pay (or bank notification) payment the app couldn't place, so it went to Other. Shown as "Needs a category"
     /// until the person picks one (which also teaches the app that shop). Manual Other entries are fine as they are.
     var needsCategory: Bool {
-        source == .applePay && kind == .expense && category?.systemKey == "other"
+        (source == .applePay || source == .sms) && kind == .expense && category?.systemKey == "other"
     }
 
     var split: SplitBill? {

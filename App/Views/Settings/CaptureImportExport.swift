@@ -65,12 +65,7 @@ struct CaptureSetupView: View {
                 .padding(.vertical, 12)
                 .card()
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Label(L.t("capture.sms"), systemImage: "message").font(.headline)
-                    Text(L.t("capture.smsLater")).foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 12)
-                .card()
+                BirbankCaptureCard()
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 100)
@@ -391,5 +386,42 @@ struct ExportView: View {
         } catch {
             errorText = error.localizedDescription
         }
+    }
+}
+
+/// Birbank notifications: a screenshot of them, read on the phone. Set up once as a Back Tap shortcut.
+struct BirbankCaptureCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(L.t("bank.cardTitle"), systemImage: "text.viewfinder").font(.headline)
+            Text(L.t("bank.cardIntro")).foregroundStyle(.secondary)
+            Button { BankImportInbox.shared.pickingScreenshot = true } label: {
+                Label(L.t("bank.choose"), systemImage: "photo")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            Text(L.t("bank.shortcutTitle")).font(.subheadline.weight(.semibold)).padding(.top, 4)
+            ForEach(1...6, id: \.self) { i in
+                HStack(alignment: .top, spacing: 10) {
+                    Text("\(i)")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 28, height: 28)
+                        .background(Color.brandFill, in: Circle())
+                        .accessibilityHidden(true)
+                    Text(L.t("bank.step\(i)"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Button {
+                if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
+            } label: {
+                Label(L.t("capture.openShortcuts"), systemImage: "arrow.up.forward.app")
+            }
+            .buttonStyle(SecondaryButtonStyle(wide: true))
+            Text(L.t("bank.private")).font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 12)
+        .card()
     }
 }

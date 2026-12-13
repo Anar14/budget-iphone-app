@@ -93,6 +93,54 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(e2.category?.systemKey, "restaurant")
     }
 
+    func testBirbankScreenshotImport() throws {
+        let (_, abb, _) = makeWallets()
+        let birbank = Wallet(name: "Birbank", kind: .card, startingBalanceMinor: 0, sortOrder: 3)
+        context.insert(birbank)
+        abb.cardMatch = "ABB, 7603"
+        let cal = Calendar.budget()
+        let at = { (d: Int, h: Int, m: Int) in cal.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h, minute: m))! }
+        // Apple Pay already saved the fuel.
+        let fuel = Entry(date: at(12, 23, 41), kind: .expense, amountMinor: 5000, wallet: birbank, category: nil, source: .applePay)
+        context.insert(fuel)
+        try context.save()
+
+        let lines = [
+            "Purchase Yesterday, 23:40", "PAN: 416973******3865", "Amount: 50.0 AZN", "Azpetrol", "Balance: 87.24 AZN",
+            "Purchase Yesterday, 20:03", "PAN: 416973******3865", "Amount: 2.2 AZN", "TURAN MARKET", "Balance: 137.24 AZN",
+            "Card to Card Yesterday, 19:08", "PAN: 416973******3865", "Amount: 20.0 AZN", "Transfer from • 7603", "Balance: 148.44 AZN",
+            "Transport payment Yesterday, 13:19", "Bus No. 67", "Fare: 0.60 AZN", "Payment date: 12.12.2026 13:14", "Balance: 128.44 AZN",
+        ]
+        let payments = BankNotificationParser.parse(lines: lines, reference: at(13, 9, 50), calendar: cal).payments
+        XCTAssertEqual(BankImportService.defaultWallet(card: "3865", context)?.id, birbank.id)
+        let first = BankImportService.matches(payments, context)
+        XCTAssertEqual(first, [.recorded(fuel.id), .new, .new, .new])
+
+        for (p, m) in zip(payments, first) {
+            if m == .new { BankImportService.save(p, merchant: p.merchant, amountMinor: p.amountMinor, wallet: birbank, context, settings: settings) }
+            else { BankImportService.link(p, to: fuel.id, merchant: p.merchant, context) }
+        }
+        BankImportService.remember(card: "3865", on: birbank)
+        try context.save()
+        XCTAssertEqual(fuel.merchant, "Azpetrol")
+        XCTAssertTrue(birbank.cardMatch.contains("3865"))
+
+        let all = try context.fetch(FetchDescriptor<Entry>())
+        XCTAssertEqual(all.count, 4)
+        let bus = all.first { $0.merchant == "Bus 67" }
+        XCTAssertEqual(bus?.category?.systemKey, "publicTransport")
+        XCTAssertEqual(bus?.source, .sms)
+        // Money from the ABB card (•7603) is a transfer between own wallets, not income.
+        let transfer = all.first { $0.kind == .transfer }
+        XCTAssertEqual(transfer?.wallet?.id, abb.id)
+        XCTAssertEqual(transfer?.toWallet?.id, birbank.id)
+        XCTAssertEqual(transfer?.amountMinor, 2000)
+
+        // The same screenshot again adds nothing.
+        let again = BankImportService.matches(payments, context)
+        XCTAssertFalse(again.contains(.new))
+    }
+
     func testDuplicateCaptureIsIgnored() throws {
         _ = makeWallets()
         _ = try EntryService.capturePayment(amountText: "20", merchant: "Wolt", card: "Kapital", context, settings: settings)

@@ -132,6 +132,8 @@ enum CloudRecords {
             if e.kind == .expense, let split = splitObject(e.splitText) { d["split"] = split }
             // Only guessed entries carry the key, for the same reason.
             if e.categoryGuessed { d["guessed"] = true }
+            // Payments read from a bank notification, so another device doesn't add them again.
+            if !e.bankRef.isEmpty { d["bank"] = e.bankRef }
             out[ids.of(e)] = CloudRecord(kind: "entry", d: d)
         }
         for s in subs {
@@ -270,6 +272,7 @@ enum CloudRecords {
             e.tagsText = str(d["tags"])
             e.splitText = kind == .expense ? splitText(d["split"]) : ""
             e.categoryGuessed = bool(d["guessed"])
+            e.bankRef = str(d["bank"])
 
         case "subscription":
             lk.touchedSubscriptions = true

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 
 enum AppTab: Hashable {
     case home, subscriptions, reports, plan, settings
@@ -16,6 +17,8 @@ struct RootView: View {
     @State private var reportsMonth: Date?
     @State private var addKind: EntryKind?
     @State private var summaryMonth: Date?
+    @State private var pickedPhoto: PhotosPickerItem?
+    private var inbox: BankImportInbox { .shared }
 
     var body: some View {
         TabView(selection: $tab) {
@@ -37,7 +40,7 @@ struct RootView: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if !undo.hidesAddButton {
-                AddButton { addKind = $0 }
+                AddButton(onScreenshot: { inbox.pickingScreenshot = true }) { addKind = $0 }
                     .padding(.trailing, 16)
                     .padding(.bottom, 64)
             }
@@ -59,6 +62,22 @@ struct RootView: View {
                 summaryMonth = nil
                 reportsMonth = start
                 tab = .reports
+            }
+        }
+        // A Birbank screenshot from the photo picker or the Shortcuts action. Not over the Face ID lock.
+        .sheet(item: Binding(get: { lock.isLocked ? nil : inbox.pending }, set: { inbox.pending = $0 })) { request in
+            BankImportView(request: request)
+                .presentationDragIndicator(.visible)
+        }
+        .photosPicker(isPresented: Binding(get: { inbox.pickingScreenshot }, set: { inbox.pickingScreenshot = $0 }),
+                      selection: $pickedPhoto, matching: .images)
+        .onChange(of: pickedPhoto) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    inbox.pending = BankImportInbox.Request(imageData: data)
+                }
+                pickedPhoto = nil
             }
         }
         .environment(\.openMonthlySummary, OpenMonthlySummary { summaryMonth = $0 })
@@ -138,6 +157,7 @@ extension EnvironmentValues {
 
 /// The big "+ Add" button that is always one tap away. Touch and hold to pick income or a transfer.
 struct AddButton: View {
+    var onScreenshot: () -> Void = {}
     let action: (EntryKind) -> Void
 
     var body: some View {
@@ -158,6 +178,7 @@ struct AddButton: View {
             Button { action(.expense) } label: { Label(L.t("kind.expense"), systemImage: "minus.circle") }
             Button { action(.income) } label: { Label(L.t("kind.income"), systemImage: "plus.circle") }
             Button { action(.transfer) } label: { Label(L.t("kind.transfer"), systemImage: "arrow.left.arrow.right") }
+            Button(action: onScreenshot) { Label(L.t("bank.fromScreenshot"), systemImage: "text.viewfinder") }
         }
         .accessibilityLabel(L.t("a11y.addEntry"))
     }

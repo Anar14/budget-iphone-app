@@ -17,7 +17,8 @@ Built from the product plan and the clickable design mock-up in the "Budget plan
 - Optional Face ID lock, Spendee CSV import, Excel (.xlsx) and CSV export.
 - Optional Google sign-in that keeps the history in Firebase (free plan) and syncs it with the website: see `docs/CLOUD-SYNC.md` and, for the one-time setup, `docs/CLOUD-SYNC-SETUP.md`.
 - Azerbaijani, English and Russian, switchable inside the app. Dynamic Type and VoiceOver labels throughout.
-- Not yet: bank SMS capture (next update), home screen widget, monthly summary notification.
+- Birbank notifications from a screenshot: the phone reads the text (Vision, on the device), finds purchases, bus fares, card-to-card transfers and refunds, skips bonus notes, and leaves out payments Apple Pay already saved or that were imported before. Open it from Settings › Automatic capture, by holding + Add, or with a Back Tap shortcut ("Take Screenshot" then "Import Birbank screenshot").
+- Not yet: home screen widget, monthly summary notification.
 
 ## Layout
 

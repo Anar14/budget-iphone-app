@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import UniformTypeIdentifiers
 
 /// The action the Shortcuts "Transaction" automation runs after each Apple Pay tap.
 /// In the automation, pass Shortcut Input › Amount, Merchant and Card or Pass. Shortcuts first offers
@@ -35,6 +36,27 @@ struct LogPaymentIntent: AppIntent {
         case .duplicate:
             return .result(dialog: IntentDialog(stringLiteral: L.t("capture.duplicate")))
         }
+    }
+}
+
+/// The Back Tap shortcut: "Take Screenshot", then this action. The app opens with the Birbank payments
+/// read from the picture, ready to check and add. The screenshot is not saved to Photos.
+struct ImportBankScreenshotIntent: AppIntent {
+    static var title: LocalizedStringResource = "Import Birbank screenshot"
+    static var description = IntentDescription("Reads Birbank payment notifications from a screenshot and shows them in Qəpik-quruş to add. Use it after Take Screenshot.")
+    static var openAppWhenRun: Bool = true
+
+    @Parameter(title: "Screenshot", supportedContentTypes: [.image])
+    var screenshot: IntentFile
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Import Birbank payments from \(\.$screenshot)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        BankImportInbox.shared.pending = BankImportInbox.Request(imageData: screenshot.data)
+        return .result()
     }
 }
 
