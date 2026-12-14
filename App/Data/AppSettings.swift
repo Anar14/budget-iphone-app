@@ -33,6 +33,8 @@ final class AppSettings {
     }
     /// When the last Apple Pay payment came in, shown in the capture setup screen.
     var lastAutoCapture: Date? { didSet { defaults.set(lastAutoCapture, forKey: "lastAutoCapture") } }
+    /// Let Apple Intelligence on the phone guess the category of shops the shop list doesn't know.
+    var aiCategories: Bool { didSet { defaults.set(aiCategories, forKey: "aiCategories") } }
     /// The start of the last month whose summary was shown, so it opens by itself only once.
     var lastSummaryShown: Date? { didSet { defaults.set(lastSummaryShown, forKey: "lastSummaryShown") } }
 
@@ -55,6 +57,7 @@ final class AppSettings {
         }
         self.lastAutoCapture = defaults.object(forKey: "lastAutoCapture") as? Date
         self.lastSummaryShown = defaults.object(forKey: "lastSummaryShown") as? Date
+        self.aiCategories = defaults.object(forKey: "aiCategories") as? Bool ?? true
         L.setLanguage(lang)
     }
 }

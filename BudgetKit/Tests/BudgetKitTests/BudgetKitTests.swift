@@ -415,3 +415,81 @@ final class ExportTests: XCTestCase {
         XCTAssertTrue(text.contains("1970-01-01,00:00,Expense,Restaurant,ABB,,-34.00,20.00,USD,Claude,\"a, b\",,Apple Pay"))
     }
 }
+
+final class AICategoryPromptTests: XCTestCase {
+    let choices: [AICategoryPrompt.Choice] = [
+        .init(id: "1", name: "Ərzaq", systemKey: "groceries"),
+        .init(id: "2", name: "Restoran və kafe", systemKey: "restaurant"),
+        .init(id: "3", name: "Digər", systemKey: "other"),
+        .init(id: "4", name: "Balaca", systemKey: nil),
+    ]
+
+    func testPromptListsCategoriesExamplesAndShop() {
+        let p = AICategoryPrompt.prompt(merchant: "  CHAYKHANA NAVRUZ ", choices: choices,
+                                        examples: [.init(shop: "bravo", category: "Ərzaq")])
+        XCTAssertTrue(p.contains("- Ərzaq\n- Restoran və kafe\n- Digər\n- Balaca"))
+        XCTAssertTrue(p.contains("- bravo → Ərzaq"))
+        XCTAssertTrue(p.hasSuffix("Shop: CHAYKHANA NAVRUZ"))
+    }
+
+    func testPromptWithoutExamplesHasNoExampleBlock() {
+        let p = AICategoryPrompt.prompt(merchant: "X", choices: choices, examples: [])
+        XCTAssertFalse(p.contains("How this person"))
+    }
+
+    func testExamplesAreCapped() {
+        let many = (0..<50).map { AICategoryPrompt.Example(shop: "shop\($0)", category: "Ərzaq") }
+        let p = AICategoryPrompt.prompt(merchant: "X", choices: choices, examples: many)
+        XCTAssertEqual(p.components(separatedBy: "→").count - 1, AICategoryPrompt.maxExamples)
+    }
+
+    func testAnswerMatching() {
+        XCTAssertEqual(AICategoryPrompt.choice(forAnswer: "Ərzaq", sure: true, in: choices)?.id, "1")
+        XCTAssertEqual(AICategoryPrompt.choice(forAnswer: " erzaq.", sure: true, in: choices)?.id, "1")
+        XCTAssertEqual(AICategoryPrompt.choice(forAnswer: "\"Restoran və kafe\"", sure: true, in: choices)?.id, "2")
+        XCTAssertEqual(AICategoryPrompt.choice(forAnswer: "restaurant", sure: true, in: choices)?.id, "2")
+        XCTAssertEqual(AICategoryPrompt.choice(forAnswer: "Balaca", sure: true, in: choices)?.id, "4")
+    }
+
+    func testUnsureOtherOrUnknownAnswersGiveNothing() {
+        XCTAssertNil(AICategoryPrompt.choice(forAnswer: "Ərzaq", sure: false, in: choices))
+        XCTAssertNil(AICategoryPrompt.choice(forAnswer: "Digər", sure: true, in: choices))
+        XCTAssertNil(AICategoryPrompt.choice(forAnswer: "Travel", sure: true, in: choices))
+        XCTAssertNil(AICategoryPrompt.choice(forAnswer: "", sure: true, in: choices))
+    }
+
+    func testUniqueKeepsFirstOfSameName() {
+        let list = choices + [.init(id: "5", name: "erzaq ", systemKey: nil)]
+        XCTAssertEqual(AICategoryPrompt.unique(list).map(\.id), ["1", "2", "3", "4"])
+    }
+
+    func testGeminiBodyLimitsTheAnswerToTheCategories() throws {
+        let body = AICategoryPrompt.geminiBody(prompt: "Shop: X", labels: ["Ərzaq", "Digər"])
+        XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: body))
+        let config = body["generationConfig"] as? [String: Any]
+        let schema = config?["responseSchema"] as? [String: Any]
+        let props = schema?["properties"] as? [String: Any]
+        let category = props?["category"] as? [String: Any]
+        XCTAssertEqual(category?["enum"] as? [String], ["Ərzaq", "Digər"])
+    }
+
+    func testGeminiURL() {
+        let url = AICategoryPrompt.geminiURL(key: "abc")
+        XCTAssertEqual(url?.absoluteString, "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=abc")
+    }
+
+    func testGeminiAnswerParsing() throws {
+        let json = #"{"candidates":[{"content":{"role":"model","parts":[{"text":"{\"category\": \"Ərzaq\", \"sure\": true}"}]}}]}"#
+        let obj = try JSONSerialization.jsonObject(with: Data(json.utf8))
+        let a = AICategoryPrompt.geminiAnswer(obj)
+        XCTAssertEqual(a?.category, "Ərzaq")
+        XCTAssertEqual(a?.sure, true)
+
+        let fenced = #"{"candidates":[{"content":{"parts":[{"text":"```json\n{\"category\":\"Digər\",\"sure\":false}\n```"}]}}]}"#
+        let b = AICategoryPrompt.geminiAnswer(try JSONSerialization.jsonObject(with: Data(fenced.utf8)))
+        XCTAssertEqual(b?.category, "Digər")
+        XCTAssertEqual(b?.sure, false)
+
+        XCTAssertNil(AICategoryPrompt.geminiAnswer(["error": ["message": "bad key"]]))
+    }
+}

@@ -66,6 +66,10 @@ struct QuickAddView: View {
     @State private var userPickedCategory = false
     /// The place name the category was guessed from, shown as "Guessed from Bravo".
     @State private var guessedFrom: String?
+    /// True when `guessedFrom` came from Gemini rather than the shop rules or the shop list.
+    @State private var guessedByAI = false
+    /// The Gemini question for the place being typed, started after a short pause.
+    @State private var aiGuess: Task<Void, Never>?
     @State private var walletID: UUID?
     @State private var toWalletID: UUID?
     @State private var feeText = ""
@@ -205,8 +209,10 @@ struct QuickAddView: View {
         .sensoryFeedback(.success, trigger: savedCount)
         .onAppear(perform: load)
         .onChange(of: kind) { _, newKind in
+            aiGuess?.cancel()
             userPickedCategory = false
             guessedFrom = nil
+            guessedByAI = false
             settleUp = false
             splitOn = false
             if newKind == .transfer {
@@ -219,13 +225,29 @@ struct QuickAddView: View {
             }
         }
         .onChange(of: merchant) { _, text in
+            aiGuess?.cancel()
             guard !userPickedCategory, kind != .transfer else { return }
             let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if let c = EntryService.suggestCategory(merchant: name, kind: kind == .income ? .income : .expense, context) {
+            let catKind: CategoryKind = kind == .income ? .income : .expense
+            if let c = EntryService.suggestCategory(merchant: name, kind: catKind, context) {
                 categoryID = c.id
                 guessedFrom = name.isEmpty ? nil : name
+                guessedByAI = false
             } else {
                 guessedFrom = nil
+                guessedByAI = false
+                // A place the app doesn't know: ask Gemini once typing stops for a moment.
+                guard name.count >= 3, AICategoryGuesser.isOn(settings) else { return }
+                aiGuess = Task {
+                    try? await Task.sleep(nanoseconds: 900_000_000)
+                    guard !Task.isCancelled,
+                          let c = await AICategoryGuesser.guess(merchant: name, kind: catKind, context, settings: settings),
+                          !Task.isCancelled, !userPickedCategory,
+                          merchant.trimmingCharacters(in: .whitespacesAndNewlines) == name else { return }
+                    categoryID = c.id
+                    guessedFrom = name
+                    guessedByAI = true
+                }
             }
         }
     }
@@ -279,7 +301,7 @@ struct QuickAddView: View {
 
         LabeledField(label: L.t("add.category")) {
             if let guessedFrom, !userPickedCategory {
-                Label(L.t("add.guessed", guessedFrom), systemImage: "sparkles")
+                Label(L.t(guessedByAI ? "add.aiGuessed" : "add.guessed", guessedFrom), systemImage: "sparkles")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.goldText)
             }
@@ -410,7 +432,8 @@ struct QuickAddView: View {
             }
             context.insert(e)
             created.append(e)
-            if userPickedCategory, !note.isEmpty, !settleUp, let category {
+            // A category picked by hand, or a Gemini guess saved as it is, teaches the app this place.
+            if userPickedCategory || (guessedByAI && guessedFrom != nil), !note.isEmpty, !settleUp, let category {
                 EntryService.learn(merchant: note, category: category, context)
             }
         }

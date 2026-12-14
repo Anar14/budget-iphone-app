@@ -147,6 +147,9 @@ final class Entry {
     /// An Apple Pay payment the app placed by itself from its built-in shop list. Listed under
     /// Settings › Shop rules › "Check guessed payments" until the person confirms or changes the category.
     var categoryGuessed: Bool = false
+    /// Set with `categoryGuessed` when the guess came from Apple Intelligence on the phone rather than the shop list.
+    /// Confirming such a guess saves a shop rule, so the next payment there needs no guess.
+    var categoryAIGuessed: Bool = false
     /// Id shared with the website and other devices (cloud sync). Nil until first synced.
     var cloudID: String?
     var createdAt: Date = Date()
