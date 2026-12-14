@@ -70,6 +70,7 @@ struct RootView: View {
             EntryService.repairFakeCurrencies(context)
             EntryService.repairDoubledMerchants(context)
             showSummaryIfDue()
+            await AICategoryGuesser.placeWaiting(context)
         }
         .fullScreenCover(isPresented: Binding(get: { !settings.onboardingDone }, set: { _ in })) {
             OnboardingView()

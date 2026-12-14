@@ -374,6 +374,100 @@ function suggestCat(note, inc) {
   return null;
 }
 
+/* ---------- AI guesses with Google Gemini (same question as the iPhone app, BudgetKit/AICategoryPrompt.swift) ----------
+   Only for places that the shop rules and the shop list don't know. Sends the place name, the category names
+   and the shop rules; never amounts, dates, wallets or notes. The person's own Gemini key stays in this browser. */
+Object.assign(D, {
+aiTitle:['AI guesses','Süni intellekt təxminləri','Подсказки ИИ'],
+aiNoKey:['Off: add a Gemini key to turn on','Söndürülüb: açmaq üçün Gemini açarı əlavə et','Выключено: добавьте ключ Gemini, чтобы включить'],
+aiOn:['On: Gemini picks a category for new places','Açıqdır: yeni yerlər üçün kateqoriyanı Gemini seçir','Включено: категорию для новых мест выбирает Gemini'],
+aiHint:["When your shop rules and the app's shop list don't know a place, Google Gemini picks the category. The iPhone app does the same for Apple Pay payments.",'Mağaza qaydaların və tətbiqin mağaza siyahısı yeri tanımayanda kateqoriyanı Google Gemini seçir. iPhone tətbiqi Apple Pay ödənişləri üçün eyni şeyi edir.','Если ни ваши правила, ни список магазинов приложения не знают место, категорию выбирает Google Gemini. Приложение на iPhone делает то же для платежей Apple Pay.'],
+aiKey:['Gemini API key','Gemini API açarı','Ключ Gemini API'],
+aiKeyPh:['Paste the key (AIza…)','Açarı yapışdır (AIza…)','Вставьте ключ (AIza…)'],
+aiKeySave:['Check and save','Yoxla və yadda saxla','Проверить и сохранить'],
+aiKeyGet:['Get a free key from Google AI Studio','Google AI Studio-dan pulsuz açar al','Получить бесплатный ключ в Google AI Studio'],
+aiKeySaved:['Key saved in this browser','Açar bu brauzerdə saxlanılıb','Ключ сохранён в этом браузере'],
+aiKeyHint:['The key stays in this browser only; it is not synced or put in backups. The iPhone app asks for it separately.','Açar yalnız bu brauzerdə qalır: sinxronlaşdırılmır və ehtiyat nüsxəyə düşmür. iPhone tətbiqi onu ayrıca soruşur.','Ключ хранится только в этом браузере: он не синхронизируется и не попадает в резервные копии. Приложение на iPhone попросит его отдельно.'],
+aiKeyOK:['The key works. New places will get a category from Gemini.','Açar işləyir. Yeni yerlər kateqoriyanı Gemini-dən alacaq.','Ключ работает. Новые места получат категорию от Gemini.'],
+aiKeyBad:['The key did not work: {e}','Açar işləmədi: {e}','Ключ не сработал: {e}'],
+aiChecking:['Checking…','Yoxlanılır…','Проверка…'],
+aiPrivT:['What is sent to Google','Google-a nə göndərilir','Что отправляется в Google'],
+aiPriv:['Only the place name, your category names and your shop rules (for example "bravo → Groceries"). Never amounts, dates, cards, wallets or notes. On Gemini\'s free plan Google may use what it receives to improve its products.','Yalnız yerin adı, kateqoriyalarının adları və mağaza qaydaların (məsələn, «bravo → Ərzaq»). Məbləğ, tarix, kart, hesab və qeydlər heç vaxt göndərilmir. Gemini-nin pulsuz planında Google aldığı məlumatlardan öz məhsullarını yaxşılaşdırmaq üçün istifadə edə bilər.','Только название места, названия ваших категорий и ваши правила магазинов (например, «bravo → Продукты»). Суммы, даты, карты, кошельки и заметки не отправляются никогда. На бесплатном плане Gemini Google может использовать полученные данные для улучшения своих продуктов.'],
+aiGuessed:['AI guess from {m}','{m} adına görə süni intellekt təxmini','Подсказка ИИ по «{m}»'],
+});
+const AI_KEY = 'qepik-qurus-gemini-key', AI_MODEL = 'gemini-3.1-flash-lite';
+const aiKey = () => { try { return localStorage.getItem(AI_KEY) || ''; } catch (e) { return ''; } };
+const AI_INSTR = 'You sort card payments into budget categories. You get the shop name exactly as the bank wrote it. Names may be in Azerbaijani, Russian or English, written in Latin or Cyrillic letters, and may include a branch, a city or a payment company. Answer with one category from the list. If the name does not tell you what kind of place it is, answer "Other" and set sure to false.';
+const aiFold = s => String(s).toLowerCase().replace(/ə/g, 'e').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+const aiMemo = {};
+// Asks Gemini; resolves to { category, sure } or throws with Google's reason.
+async function aiAsk(key, prompt, labels, ms) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms || 8000);
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: AI_INSTR }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { category: { type: 'STRING', enum: labels }, sure: { type: 'BOOLEAN', description: 'True only when the shop name clearly shows what kind of place it is' } }, required: ['category', 'sure'], propertyOrdering: ['category', 'sure'] } },
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+    const text = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('').replace(/```(json)?/g, '').trim();
+    return JSON.parse(text);
+  } finally { clearTimeout(timer); }
+}
+// A category id for a place the app doesn't know, or null (no key, offline, not sure, "Always ask me").
+async function aiGuess(note, inc) {
+  const key = aiKey(), name = String(note || '').trim(), k = mkey(name);
+  if (!key || !k || isAsk(name)) return null;
+  const seen = new Set(), list = visCats(inc).filter(c => { const f = aiFold(cn(c.id)); if (!f || seen.has(f)) return false; seen.add(f); return true; });
+  if (list.length < 2) return null;
+  const memo = (inc ? 'i|' : 'e|') + k;
+  if (memo in aiMemo) return aiMemo[memo];
+  const labels = list.map(c => cn(c.id).trim());
+  const ex = Object.entries(S.rules).filter(([, c]) => c !== ASK && catById(c) && !catById(c).hidden && catById(c).inc === inc).slice(-30).reverse();
+  const prompt = ['Categories:', ...labels.map(l => '- ' + l), ...(ex.length ? ['', 'How this person sorted other shops:', ...ex.map(([r, c]) => `- ${r} → ${cn(c)}`)] : []), '', 'Shop: ' + name].join('\n');
+  let a; try { a = await aiAsk(key, prompt, labels); } catch (e) { return null; }
+  if (!a || !a.sure) return (aiMemo[memo] = null);
+  const f = aiFold(String(a.category || '').replace(/^["'«]+|["'».]+$/g, ''));
+  const hit = list.find(c => aiFold(cn(c.id)) === f) || list.find(c => aiFold(c.id) === f);
+  return (aiMemo[memo] = hit && hit.id !== 'other' && hit.id !== 'otherIn' ? hit.id : null);
+}
+let aiTimer = null;
+// Add sheet: once typing stops for a moment, ask about a place the shop list doesn't know.
+function aiAddGuess(q) {
+  clearTimeout(aiTimer);
+  const note = q.note.trim(); if (!aiKey() || note.length < 3 || q.catPicked || q.type === 'tr') return;
+  aiTimer = setTimeout(async () => {
+    const c = await aiGuess(note, q.type === 'inc');
+    if (!c || ui.sheet !== q || q.catPicked || q.note.trim() !== note || q.type === 'tr') return;
+    q.cat = c; q.autoCat = true; q.aiCat = true;
+    const cw = document.getElementById('catwrap'); if (cw) cw.innerHTML = catChips(q, q.type);
+  }, 900);
+}
+function sheetAI(q) {
+  const has = !!aiKey();
+  return head(t('aiTitle')) + `<p class="hint para">${t('aiHint')}</p><h2 class="h">${t('aiKey')}</h2>`
+    + (has ? `<section class="card"><div class="row"><div class="grow"><div class="t1">${t('aiKeySaved')}</div></div><button class="link" data-act="aidel">${t('del')}</button></div></section>`
+      : `<div class="field"><input class="in" type="password" id="f-ai" data-in="key" autocomplete="off" spellcheck="false" placeholder="${t('aiKeyPh')}" aria-label="${t('aiKey')}" value="${esc(q.key || '')}"></div>
+  <button class="btn wide" data-act="aisave"${q.busy ? ' disabled' : ''}>${q.busy ? t('aiChecking') : t('aiKeySave')}</button>
+  <p class="para"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${t('aiKeyGet')}</a></p>`)
+    + (q.msg ? `<p class="hint para${q.ok ? '' : ' negt'}">${esc(q.msg)}</p>` : '')
+    + `<p class="hint para">${t('aiKeyHint')}</p><h2 class="h">${t('aiPrivT')}</h2><p class="hint para">${t('aiPriv')}</p>`;
+}
+async function aiSaveKey(q) {
+  const key = (q.key || '').trim(); if (!key) return;
+  q.busy = true; q.msg = ''; renderSheet();
+  try {
+    await aiAsk(key, 'Categories:\n- Groceries\n- Transport\n\nShop: Bravo Supermarket', ['Groceries', 'Transport'], 20000);
+    try { localStorage.setItem(AI_KEY, key); } catch (e) { }
+    q.key = ''; q.ok = true; q.msg = t('aiKeyOK');
+  } catch (e) { q.ok = false; q.msg = t('aiKeyBad', { e: e.name === 'AbortError' ? 'timeout' : e.message }); }
+  q.busy = false; if (ui.sheet === q) renderSheet();
+}
+
 /* ---------- sums ---------- */
 function netOf(tx) { const n = {}; for (const w of S.wallets) n[w.id] = 0; for (const x of tx) { if (n[x.w] === undefined) n[x.w] = 0; if (x.type === 'inc') n[x.w] += x.amt; else if (x.type === 'exp') n[x.w] -= x.amt; else { n[x.w] -= x.amt; if (n[x.to] === undefined) n[x.to] = 0; n[x.to] += x.amt; } } return n; }
 const bal = () => { const n = netOf(S.tx); for (const w of S.wallets) n[w.id] = r2((n[w.id] || 0) + (w.open || 0)); return n; };
@@ -1111,7 +1205,7 @@ function catChips(q, type) {
   if (q.cat && !top.find(c => c.id === q.cat) && catById(q.cat)) top.push(catById(q.cat));
   const show = q.more ? list : top;
   // When the category came from the place name, say so above the chips; that chip gets a gold outline.
-  let html = (q.autoCat && q.cat && q.note.trim() ? `<p class="guess">${svg('spark', 'ico')}<span>${t('guessed', { m: esc(q.note.trim()) })}</span></p>` : '') + chips('scat', show.map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'));
+  let html = (q.autoCat && q.cat && q.note.trim() ? `<p class="guess">${svg('spark', 'ico')}<span>${t(q.aiCat ? 'aiGuessed' : 'guessed', { m: esc(q.note.trim()) })}</span></p>` : '') + chips('scat', show.map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'));
   if (q.autoCat && q.cat) html = html.replace(`class="chip" data-act="scat" data-v="${esc(q.cat)}"`, `class="chip auto" data-act="scat" data-v="${esc(q.cat)}"`);
   return html + (list.length > top.length || q.more ? `<button class="link" data-act="more">${q.more ? t('less') : t('more') + ' (' + list.length + ')'}</button>` : '');
 }
@@ -1203,7 +1297,7 @@ function ruleRows(rq) {
 }
 function sheetRules(q) {
   const G = guessedTx().length;
-  return head(t('shopRules')) + (G ? `<section class="card"><button class="row" data-act="guesses"><span class="ic w">${svg('check')}</span><div class="grow"><div class="t1">${t('checkGuesses')}</div><div class="t2">${esc(t('checkGuessesSub', { n: G }))}</div></div>${svg('chev', 'chev')}</button></section>` : '')
+  return head(t('shopRules')) + `<section class="card"><button class="row" data-act="ai"><span class="ic w">${svg('spark')}</span><div class="grow"><div class="t1">${t('aiTitle')}</div><div class="t2">${t(aiKey() ? 'aiOn' : 'aiNoKey')}</div></div>${svg('chev', 'chev')}</button></section>` + (G ? `<section class="card"><button class="row" data-act="guesses"><span class="ic w">${svg('check')}</span><div class="grow"><div class="t1">${t('checkGuesses')}</div><div class="t2">${esc(t('checkGuessesSub', { n: G }))}</div></div>${svg('chev', 'chev')}</button></section>` : '')
     + `<input class="in search" type="search" id="rq" placeholder="${t('rulesSearch')}" aria-label="${t('rulesSearch')}" value="${esc(q.rq)}"><div id="rl">${ruleRows(q.rq)}</div><p class="hint para">${t('rulesHint')}</p>`;
 }
 function sheetWallets() {
@@ -1250,6 +1344,7 @@ function sheetSimple(q) {
   if (q.kind === 'goaldone') { const g = S.goals[q.i]; return head(esc(g.name)) + `<p class="t2 para">${t('archiveHint', { g: esc(g.name) })}</p><p class="num"><b>${fmt0(g.saved)} / ${fmt0(g.target)} AZN</b></p><button class="btn wide" data-act="archgoal">${t('archiveGoal')}</button><div style="height:10px"></div><button class="btn sec wide" data-act="sheet" data-v="goaladd" data-i="${q.i}">+ ${t('addMoney')}</button><div style="height:10px"></div><button class="btn danger wide" data-act="rmgoal" data-v="${q.i}">${t('remove')}</button>`; }
   if (q.kind === 'wallets') return sheetWallets();
   if (q.kind === 'rules') return sheetRules(q);
+  if (q.kind === 'ai') return sheetAI(q);
   if (q.kind === 'rule') return head(esc(shopName(q.key))) + `<div class="togrow"><div class="grow"><div class="t1 para">${t('alwaysAsk')}</div><div class="t2 para">${t('alwaysAskHint')}</div></div><button class="sw" role="switch" aria-checked="${!!q.ask}" aria-label="${esc(t('alwaysAsk'))}" data-act="rask"></button></div>${q.ask ? '' : `<div class="field"><span class="lab">${t('category')}</span>${chips('scat', visCats(q.inc).map(c => [c.id, cn(c.id), c.col]), q.cat, t('category'))}</div>`}<div style="height:12px"></div><button class="btn wide" data-act="saverule">${t('save')}</button><div style="height:10px"></div><button class="btn danger wide" data-act="delrule">${t('delRule')}</button>`;
   if (q.kind === 'guesses') { const G = guessedTx(); return head(t('guessTitle')) + `<p class="hint para">${t('guessHint')}</p>${G.length ? `<section class="card">${G.map(x => `<div class="drow">${txRow(x)}<button class="link okb" data-act="guessok" data-v="${x.id}" aria-label="${esc(t('guessOk') + ': ' + (x.note || cn(x.cat)))}">${svg('check')}</button></div>`).join('')}</section>${G.length > 1 ? `<button class="btn sec wide" data-act="guessok" data-v="all">${t('guessAllOk')}</button>` : ''}` : `<p class="empty">${t('guessNone')}</p>`}`; }
   if (q.kind === 'moveq') return head(esc(q.m)) + `<p class="para">${esc(t('moveQ', { m: q.m, n: q.ids.length, c: cn(q.cat) }))}</p><button class="btn wide" data-act="moveall">${t('moveAll')}</button><div style="height:10px"></div><button class="btn sec wide" data-act="moveone">${t('moveOne')}</button>`;
@@ -1542,7 +1637,7 @@ function openAdd() {
 }
 function setType(q, v) {
   q.type = v; q.more = false; q.autoCat = false; q.catPicked = false;
-  if (v !== 'tr') { const u = usage(v); q.cat = Object.keys(u).filter(c => catById(c) && !catById(c).hidden).sort((x, y) => u[y] - u[x])[0] || (v === 'inc' ? 'salary' : 'other'); const s = suggestCat(q.note, v === 'inc'); if (s) { q.cat = s; q.autoCat = true; } }
+  if (v !== 'tr') { const u = usage(v); q.cat = Object.keys(u).filter(c => catById(c) && !catById(c).hidden).sort((x, y) => u[y] - u[x])[0] || (v === 'inc' ? 'salary' : 'other'); q.aiCat = false; const s = suggestCat(q.note, v === 'inc'); if (s) { q.cat = s; q.autoCat = true; } else { q.autoCat = false; aiAddGuess(q); } }
   if (v === 'tr' && q.to === q.w) { const o = visWallets().find(x => x.id !== q.w); if (o) q.to = o.id; }
 }
 const scrollTop = () => window.scrollTo(0, 0);
@@ -1711,7 +1806,8 @@ document.addEventListener('click', e => {
         const split = q.type === 'exp' && q.split;
         if (split && !spRowsOk(q.sp, amt)) return;
         S.tx.push({ id: id(), d, t: tm, type: q.type, cat: q.cat, amt: r2(amt), split: split ? { paid: r2(amt), f: q.sp.map(r => ({ n: r.n.trim(), a: r2(num(r.a)), s: 'o' })) } : undefined, cur: fx ? q.cur : 'AZN', orig: fx ? n : undefined, est: est || undefined, w: q.w, note, settle: q.type === 'exp' && q.settle, friend: q.friend.trim() || t('friend'), src: 'man' });
-        if (note && q.catPicked && suggestCat(note, q.type === 'inc') !== q.cat) learnRule(note, q.cat);
+        // A category picked by hand, or a Gemini guess saved as it is, teaches the app this place.
+        if (note && (q.catPicked || (q.aiCat && q.autoCat)) && suggestCat(note, q.type === 'inc') !== q.cat) learnRule(note, q.cat);
       }
       S.lastW = q.w; commit(t('savedT'), before); return;
     }
@@ -1747,6 +1843,9 @@ document.addEventListener('click', e => {
     case 'saverule': { const before = snap(); S.rules[q.key] = q.ask ? ASK : q.cat; toast(t('savedT'), before); ui.sheet = { kind: 'rules', rq: '' }; break; }
     case 'delrule': { const before = snap(); delete S.rules[q.key]; toast(t('ruleDeleted'), before); ui.sheet = { kind: 'rules', rq: '' }; break; }
     case 'guesses': ui.sheet = { kind: 'guesses' }; break;
+    case 'ai': ui.sheet = { kind: 'ai', key: '' }; break;
+    case 'aisave': aiSaveKey(q); return;
+    case 'aidel': try { localStorage.removeItem(AI_KEY); } catch (e) { } q.msg = ''; full = false; break;
     case 'guessok': { const before = snap(); const ids = v === 'all' ? guessedTx().map(x => x.id) : [+v]; for (const y of S.tx) if (ids.includes(y.id)) delete y.guess; toast(t('guessDone'), before); if (!guessedTx().length) ui.sheet = { kind: 'rules', rq: '' }; break; }
     case 'deltx': { const before = snap(); S.tx = S.tx.filter(y => y.id !== q.id); commit(t('deleted'), before); return; }
     case 'savepay': {
@@ -1896,9 +1995,11 @@ document.addEventListener('input', e => {
     if (el.dataset.in === 'azn' || el.dataset.in === 'amt') spLive(q);
     if (q.kind === 'add' && el.dataset.in === 'note' && !q.catPicked && q.type !== 'tr') {
       const s = suggestCat(el.value, q.type === 'inc');
-      if (s && s !== q.cat) { q.cat = s; q.autoCat = true; const cw = document.getElementById('catwrap'); if (cw) cw.innerHTML = catChips(q, q.type); }
-      else if (!s && q.autoCat) { q.autoCat = false; const cw = document.getElementById('catwrap'); if (cw) cw.innerHTML = catChips(q, q.type); }
+      clearTimeout(aiTimer);
+      if (s && (s !== q.cat || q.aiCat)) { q.cat = s; q.autoCat = true; q.aiCat = false; const cw = document.getElementById('catwrap'); if (cw) cw.innerHTML = catChips(q, q.type); }
+      else if (!s && q.autoCat) { q.autoCat = false; q.aiCat = false; const cw = document.getElementById('catwrap'); if (cw) cw.innerHTML = catChips(q, q.type); }
       else if (q.autoCat) { const gl = document.querySelector('#catwrap .guess span'); if (gl) gl.textContent = t('guessed', { m: el.value.trim() }); }
+      if (!s) aiAddGuess(q);
     }
   }
 });
