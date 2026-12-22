@@ -29,6 +29,9 @@ struct LogPaymentIntent: AppIntent {
         let result = try EntryService.capturePayment(amountText: amount, merchant: merchant, card: card, context)
         switch result {
         case .recorded(let e):
+            // A shop the app doesn't know: let Gemini try, briefly. If it can't, the payment waits in
+            // "Needs a category" and is tried again when the app opens.
+            await AICategoryGuesser.place(e, context, timeout: 6)
             let category = e.category?.displayName ?? ""
             let message = L.t("capture.saved", L.money(e.amountMinor), category, e.wallet?.displayName ?? "")
             return .result(dialog: IntentDialog(stringLiteral: message))

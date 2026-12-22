@@ -19,8 +19,22 @@ struct ShopRulesView: View {
         }
     }
 
+    @Environment(AppSettings.self) private var settings
+
     var body: some View {
         List {
+            Section {
+                NavigationLink { AICategoriesView() } label: {
+                    HStack(spacing: 12) {
+                        PlainIcon(systemName: "sparkles")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L.t("ai.title")).font(.body.weight(.semibold))
+                            Text(AICategoriesView.state(settings)).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(minHeight: 48)
+                }
+            }
             if !guessed.isEmpty {
                 Section {
                     NavigationLink { GuessedPaymentsView() } label: {
@@ -187,12 +201,116 @@ struct GuessedPaymentsView: View {
 
     private func confirm(_ list: [Entry]) {
         let items = Array(list)
-        for e in items { e.categoryGuessed = false }
+        for e in items {
+            // An Apple Intelligence guess that is right becomes a shop rule, so the next payment there needs no guess.
+            if e.categoryAIGuessed, let c = e.category, !e.merchant.isEmpty, !EntryService.isAlwaysAsk(merchant: e.merchant, context) {
+                EntryService.learn(merchant: e.merchant, category: c, context)
+            }
+            e.categoryGuessed = false
+            e.categoryAIGuessed = false
+        }
         try? context.save()
         let ctx = context
         undo.show(L.t("guess.confirmed")) {
             for e in items { e.categoryGuessed = true }
             try? ctx.save()
+        }
+    }
+}
+
+/// Settings › Shop rules › AI guesses: Gemini picks a category for shops the app doesn't know.
+/// The person pastes their own free Gemini API key; it stays in the iPhone's keychain.
+struct AICategoriesView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(AppSettings.self) private var settings
+    @State private var key = ""
+    @State private var hasKey = false
+    @State private var checking = false
+    @State private var result: String?
+    @State private var resultOK = false
+
+    static func state(_ settings: AppSettings) -> String {
+        if AICategoryGuesser.apiKey == nil { return L.t("ai.stateNoKey") }
+        return settings.aiCategories ? L.t("ai.stateOn") : L.t("ai.stateOff")
+    }
+
+    var body: some View {
+        @Bindable var settings = settings
+        List {
+            Section {
+                Toggle(isOn: $settings.aiCategories) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L.t("ai.toggle")).font(.body.weight(.semibold))
+                        Text(L.t("ai.toggleHint")).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(minHeight: 56)
+            }
+            Section {
+                if hasKey {
+                    HStack {
+                        Label(L.t("ai.keySaved"), systemImage: "key.fill")
+                        Spacer()
+                        Button(L.t("common.remove"), role: .destructive) {
+                            AICategoryGuesser.apiKey = nil
+                            hasKey = false
+                            result = nil
+                        }
+                    }
+                    .frame(minHeight: 48)
+                } else {
+                    SecureField(L.t("ai.keyField"), text: $key)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .frame(minHeight: 48)
+                    Button {
+                        Task { await check() }
+                    } label: {
+                        HStack {
+                            Text(L.t("ai.keySave"))
+                            if checking { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty || checking)
+                    .frame(minHeight: 48)
+                    Link(L.t("ai.keyGet"), destination: URL(string: "https://aistudio.google.com/apikey")!)
+                        .frame(minHeight: 48)
+                }
+                if let result {
+                    Text(result).font(.footnote).foregroundStyle(resultOK ? Color.secondary : Color.red)
+                }
+            } header: {
+                Text(L.t("ai.keyTitle"))
+            } footer: {
+                Text(L.t("ai.keyHint"))
+            }
+            Section {
+                Text(L.t("ai.privacy")).font(.footnote).foregroundStyle(.secondary)
+            } header: {
+                Text(L.t("ai.privacyTitle"))
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Color.screen)
+        .navigationTitle(L.t("ai.title"))
+        .onAppear { hasKey = AICategoryGuesser.apiKey != nil }
+    }
+
+    private func check() async {
+        checking = true
+        defer { checking = false }
+        let candidate = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let problem = await AICategoryGuesser.test(key: candidate) {
+            resultOK = false
+            result = L.t("ai.keyBad", problem)
+        } else {
+            AICategoryGuesser.apiKey = candidate
+            key = ""
+            hasKey = true
+            resultOK = true
+            result = L.t("ai.keyOK")
+            // Payments already waiting in "Needs a category" get a guess now.
+            await AICategoryGuesser.placeWaiting(context)
         }
     }
 }

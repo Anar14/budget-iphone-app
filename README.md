@@ -10,6 +10,7 @@ Built from the product plan and the clickable design mock-up in the "Budget plan
 - Apple Pay capture through the Shortcuts "Transaction" automation and the app's **Log Apple Pay payment** action, with a duplicate check.
 - Quick add on one screen, with "Settle up with a friend".
 - Auto-categorisation by merchant that learns from your changes.
+- AI guesses for shops the app doesn't know yet (optional): Google Gemini picks the category when your shop rules and the built-in shop list can't. Paste a free Gemini API key from <https://aistudio.google.com/apikey> under Settings › Shop rules › AI guesses (on the iPhone and on the website). Only the shop name, the category names and your shop rules are sent; never amounts, dates, cards or notes. Every AI guess lands in **Check guessed payments**, and confirming one saves a shop rule, so that shop is never asked about again.
 - Subscriptions that are recorded only when you tap **Mark as paid**, with a reminder the day before.
 - Reports by day, week (Monday to Sunday) and month, with categories, change against last period and top places.
 - Statistics, opened from Reports only when you want them: this month against last month per day, daily average and month-end forecast, weekly and monthly trends with savings rate, top spending, spending by weekday and what subscriptions cost per month and year. Made for a short history: each figure says what it is based on and charts grow week by week.

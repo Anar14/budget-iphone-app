@@ -167,12 +167,14 @@ struct EditEntryView: View {
         let oldDate = entry.date
         let oldMerchant = entry.merchant
         let oldCategoryID = entry.category?.id
+        let wasAIGuess = entry.categoryAIGuessed
         let categories = EntryService.categories(context, includeArchived: true)
         let newCategory = categories.first { $0.id == categoryID }
 
         // Saving is the check: the person has seen the AZN amount and the category, even when they stay the same.
         entry.needsAZNCheck = false
         entry.categoryGuessed = false
+        entry.categoryAIGuessed = false
         entry.kind = kind
         entry.amountMinor = amount
         if entry.isForeign, let c = entry.originalCurrency, let o = MoneyField.minor(originalText, currency: c) {
@@ -209,7 +211,8 @@ struct EditEntryView: View {
 
         var message = L.t("toast.saved")
         var others: [Entry] = []
-        if kind != .transfer, let c = newCategory, c.id != oldCategoryID, !entry.merchant.isEmpty, !entry.isSettleUp {
+        // A new category teaches the app the shop; so does saving an Apple Intelligence guess as it is.
+        if kind != .transfer, let c = newCategory, c.id != oldCategoryID || wasAIGuess, !entry.merchant.isEmpty, !entry.isSettleUp {
             if !EntryService.isAlwaysAsk(merchant: entry.merchant, context) {
                 EntryService.learn(merchant: entry.merchant, category: c, context)
                 message = L.t("toast.learned", entry.merchant, c.displayName)
